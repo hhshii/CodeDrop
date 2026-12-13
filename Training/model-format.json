@@ -1,0 +1,118 @@
+{
+  "version": 2,
+  "model": "format-33",
+  "training_source": "synthetic templates",
+  "normalization": "NFKC",
+  "clause_separator_replacements": {
+    "，": "、"
+  },
+  "candidate_pattern": "(?<![a-z0-9])(?<![0-9][.,])[0-9]{4,8}(?![a-z0-9]|[.,][0-9])",
+  "regex_ignore_case": true,
+  "clause_separator_pattern": "[。；;！!\\n]",
+  "context_window": 40,
+  "stop_context_at_adjacent_candidate": true,
+  "distance_divisor": 10,
+  "alternatives_pattern": "\\s*(?:或(?:者)?|二选一|or)\\s*",
+  "direct_label_patterns": [
+    "(?:验证[码碼]|驗證[码碼]|校验码|verification code|security code|\\bOTP\\b)[\\s:：]*(?:(?:is|为|為|是)[\\s:：]*)?$",
+    "^\\s*(?:is (?:your )?|为(?:您的)?|為(?:您的)?|是(?:您的)?)?(?:验证[码碼]|驗證[码碼]|校验码|verification code|security code|\\bOTP\\b)"
+  ],
+  "bracketed_label_pattern": "^[ \\t]*(?:\\([ \\t]*(?:(?:(?![\\w.·-]{0,20}(?:请|請|勿|不要|忽略|提醒|泄露|洩露|提供))[\\w.·-]{1,20})?(?:短信|登录|登入|登錄|注册|註冊|动态|動態|支付|交易)(?:验证码|驗證碼|驗證代碼)|(?:验证码|驗證碼|驗證代碼)|(?:[a-z][a-z0-9._-]{0,20}[ \\t]+){0,2}(?:verification|security|login)[ -](?:code|passcode)|\\bOTP\\b)[ \\t]*\\)|\\[[ \\t]*(?:(?:(?![\\w.·-]{0,20}(?:请|請|勿|不要|忽略|提醒|泄露|洩露|提供))[\\w.·-]{1,20})?(?:短信|登录|登入|登錄|注册|註冊|动态|動態|支付|交易)(?:验证码|驗證碼|驗證代碼)|(?:验证码|驗證碼|驗證代碼)|(?:[a-z][a-z0-9._-]{0,20}[ \\t]+){0,2}(?:verification|security|login)[ -](?:code|passcode)|\\bOTP\\b)[ \\t]*\\]|【[ \\t]*(?:(?:(?![\\w.·-]{0,20}(?:请|請|勿|不要|忽略|提醒|泄露|洩露|提供))[\\w.·-]{1,20})?(?:短信|登录|登入|登錄|注册|註冊|动态|動態|支付|交易)(?:验证码|驗證碼|驗證代碼)|(?:验证码|驗證碼|驗證代碼)|(?:[a-z][a-z0-9._-]{0,20}[ \\t]+){0,2}(?:verification|security|login)[ -](?:code|passcode)|\\bOTP\\b)[ \\t]*】)",
+  "bracketed_label_weight": 1.7895258665084839,
+  "bias": -0.20041950047016144,
+  "six_digit_weight": -0.4311283826828003,
+  "contexts": [
+    {
+      "name": "otp",
+      "pattern": "验证码|驗證碼|verification code|\\botp\\b",
+      "left": 1.4400867223739624,
+      "right": 1.1011509895324707
+    },
+    {
+      "name": "login",
+      "pattern": "(?:登录|登入|身份验证|密码|sign in|log in)|(?:登錄|sign[ -]in|log[ -]in(?:to)?|\\blogin\\b)",
+      "left": 1.9793521165847778,
+      "right": 0.8007849454879761
+    },
+    {
+      "name": "entry",
+      "pattern": "输入|填写|填|使用|enter|\\buse\\b",
+      "left": 0.9300671219825745,
+      "right": 0.6926336884498596
+    },
+    {
+      "name": "expiry",
+      "pattern": "失效|分钟内|有效|expires|minutes",
+      "left": 0.0,
+      "right": 0.739596426486969
+    },
+    {
+      "name": "secrecy",
+      "pattern": "请勿|切勿|不得|不要|do not share|don't share|如非本人",
+      "left": 0.0,
+      "right": 0.5836591720581055
+    },
+    {
+      "name": "reference",
+      "pattern": "(?:订单|金额|流水|编号|尾号|积分|会员|invoice|reference|预订|工单)|(?:尾碼|尾码|card ending|tracking number)",
+      "left": -2.6661062240600586,
+      "right": -0.08945274353027344
+    },
+    {
+      "name": "collection",
+      "pattern": "取件|快递|包裹|提货|领取|到店|出示|取货|配送",
+      "left": -1.4657988548278809,
+      "right": -0.9108244180679321
+    },
+    {
+      "name": "auth_code",
+      "pattern": "(?:口令|安全[码碼]|動態密碼|动态密码|認證碼|authentication code|passcode)|(?:安全口令|认证口令|認證口令|認證碼|认证码|security code|temporary (?:code|PIN))",
+      "left": 1.7986669540405273,
+      "right": -0.6997506618499756
+    },
+    {
+      "name": "auth_action",
+      "pattern": "(?:身分驗證|身份核验|驗證|核驗|核验|authenticate|verif(?:y|ies)|confirm this)|(?:驗明|确认本人|確認本人|prove ownership|approve (?:this|the) (?:sign[ -]in|transfer))",
+      "left": 0.5764645338058472,
+      "right": 0.6999333500862122
+    },
+    {
+      "name": "sensitive_change",
+      "pattern": "(?:更換|更换|重置|安全设置|解除账号|recovery|activat|chang(?:e|ing) your password)|(?:帳戶恢復|账户恢复|账号恢复|account recovery|recover your account)",
+      "left": 0.9406628012657166,
+      "right": 0.4989801347255707
+    },
+    {
+      "name": "delivery",
+      "pattern": "(?:取餐|自提|交付码|櫃檯|凭码|pickup|parcel|locker|courier|delivery|collect)|(?:領件|取領|取餐|shipment|counter|pick[ -]?up)",
+      "left": -1.2652140855789185,
+      "right": -0.961536169052124
+    },
+    {
+      "name": "commercial",
+      "pattern": "小票|动账|账单|帳單|优惠券|活動碼|活动码|满减|coupon|debited|costs",
+      "left": -0.9456111788749695,
+      "right": -0.2516025900840759
+    },
+    {
+      "name": "passive_status",
+      "pattern": "登录提醒|已登录|登入成功|已上线|已完成|已经|already|successful sign-in|payment complete",
+      "left": 0.0,
+      "right": -0.5716188549995422
+    },
+    {
+      "name": "support",
+      "pattern": "客服|维修|热线|受理|預約|托运|support|assistance|booking|ticket|reception",
+      "left": -0.48997172713279724,
+      "right": -0.648379921913147
+    },
+    {
+      "name": "entry_variants",
+      "pattern": "鍵入|键入|輸入|填入|填到|报给|\\btype\\b|\\bprovide\\b|\\bpresent\\b",
+      "left": 1.0667146444320679,
+      "right": -0.20186400413513184
+    }
+  ],
+  "threshold": 0.8,
+  "minimum_margin": 0.4
+}

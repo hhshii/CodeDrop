@@ -1,0 +1,55 @@
+import AppIntents
+
+@available(iOS 27.0, *)
+struct DismissExpiredActivityIntent: AppIntent {
+    static let title: LocalizedStringResource = "收起已过期的验证码活动"
+    static let supportedModes: IntentModes = .background
+    static let allowedExecutionTargets: IntentExecutionTargets = .main
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        await CodeInbox.dismissExpiredActivities()
+        return .result()
+    }
+}
+
+@available(iOS 27.0, *)
+struct ReadActivityCopyIntent: AppIntent {
+    static let allowedExecutionTargets: IntentExecutionTargets = .main
+    static let title: LocalizedStringResource = "读取这次复制的验证码"
+    static let supportedModes: IntentModes = .background
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
+
+    @Parameter(title: "复制请求标识")
+    var requestID: String
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("读取复制请求 \(\.$requestID) 的验证码")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<String> {
+        .result(value: try CodeInbox.shared.readBackgroundCopy(requestID: requestID))
+    }
+}
+
+@available(iOS 27.0, *)
+struct FinishActivityCopyIntent: AppIntent {
+    static let allowedExecutionTargets: IntentExecutionTargets = .main
+    static let title: LocalizedStringResource = "完成实时活动复制"
+    static let supportedModes: IntentModes = .background
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
+
+    @Parameter(title: "复制请求标识")
+    var requestID: String
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("完成复制请求 \(\.$requestID)")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        try await CodeInbox.shared.finishBackgroundCopy(requestID: requestID)
+        return .result()
+    }
+}
