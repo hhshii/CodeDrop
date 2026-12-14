@@ -8,6 +8,7 @@ struct SetupView: View {
     @AppStorage(CodeIslandLayout.preferenceKey) private var layout = CodeIslandLayout.large
     @AppStorage(ActivityDuration.preferenceKey) private var duration = ActivityDuration.selected(in: .standard)
     @AppStorage(CodeInbox.backupCopyShortcutPreference) private var zeroJumpCopyEnabled = true
+    @AppStorage(CodeInbox.crossDeviceCopyPreference) private var crossDeviceCopy = false
     @AppStorage(AppleIntelligenceOTP.preferenceKey) private var intelligenceEnabled = false
 
     @State private var editingDuration = false
@@ -42,6 +43,30 @@ struct SetupView: View {
                         }
                     }
                     .buttonStyle(PressFeedbackStyle())
+                }
+            }
+
+            SettingsSection("剪贴板", footer: "默认只在本机复制。开启后，附近登录同一 Apple 账户并开启接力的设备也可以粘贴验证码。更改仅对之后的复制生效。") {
+                SettingsCard {
+                    Toggle(isOn: $crossDeviceCopy) {
+                        SettingsLabel("跨设备复制", symbol: "macbook.and.iphone")
+                    }
+                    .tint(DesignTokens.Colors.brandAccent)
+                    .frame(minHeight: DesignTokens.Layout.actionHeight)
+
+                    if #available(iOS 27.0, *), crossDeviceCopy, let url = ShortcutCatalog.copyTemplate {
+                        SettingsDivider()
+                        ShareLink(item: url) {
+                            SettingsRow("更新「验证码复制」快捷指令", symbol: "square.and.arrow.up") {
+                                Image(systemName: "chevron.forward").font(.caption)
+                            }
+                        }
+                        .buttonStyle(PressFeedbackStyle())
+                        Text("使用旧版免跳转复制时，请停用旧自动化并导入新版一次。之后只需调整上方开关。")
+                            .font(.footnote)
+                            .foregroundStyle(DesignTokens.Colors.secondaryText)
+                            .padding(.bottom, 12)
+                    }
                 }
             }
 
@@ -459,7 +484,7 @@ private struct BackgroundAutomationSettings: View {
                     step3Detail: "在「自动化」中开启并设为立即运行"
                 )
 
-                if let url = Bundle.main.url(forResource: "CodeDropBackgroundCopy", withExtension: "shortcut") {
+                if let url = ShortcutCatalog.copyTemplate {
                     ShareLink(item: url) {
                         Label("添加免跳转复制模板", systemImage: "plus")
                             .font(.headline)
@@ -564,7 +589,7 @@ private struct BackgroundAutomationSettings: View {
                     .disabled(!inbox.notificationsAllowed && !scheduleExpiry)
                     .frame(minHeight: DesignTokens.Layout.actionHeight)
 
-                    if let url = Bundle.main.url(forResource: "CodeDropExpiry", withExtension: "shortcut") {
+                    if let url = ShortcutCatalog.expiryTemplate {
                         SettingsDivider()
                         ShareLink(item: url) {
                             SettingsRow("添加到期收起模板", symbol: "square.and.arrow.down") {

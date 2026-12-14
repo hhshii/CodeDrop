@@ -1,24 +1,103 @@
 import SwiftUI
 
-/// Expandable Wallet-style card stack for up to the 3 most recent codes.
-/// Uses crisp solid Apple surfaces inside ScrollView (avoiding scroll-glass artifacts)
-/// with generous typography and 120Hz critically-damped spring choreography.
 struct ExpandableCodeDeck: View {
     let entries: [CapturedCode]
     let copiedID: String?
     @Binding var isExpanded: Bool
     let isSceneActive: Bool
+    let revealSelection: () -> Void
     let copy: (CapturedCode) -> Void
     let delete: (CapturedCode) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.colorScheme) private var colorScheme
+    @State private var selectedID: String?
+    @GestureState(resetTransaction: Transaction(animation: .spring(duration: 0.32, bounce: 0.06)))
+    private var drag: CGSize = .zero
+    @State private var departure: Departure?
+
+    private struct Departure {
+        let id = UUID()
+        let destination: String
+        let offset: CGSize
+    }
+
+    private var movement: CGSize {
+        guard !expanded, !reduceMotion, canExpand else { return .zero }
+        return departure?.offset ?? drag
+    }
+
+    private func dominant(_ offset: CGSize) -> CGFloat {
+        abs(offset.width) > abs(offset.height) ? offset.width : offset.height
+    }
+
+    private var progress: CGFloat {
+        departure == nil ? min(abs(dominant(movement)) / 150, 0.92) : 1
+    }
+
+    private var position: Int {
+        entries.firstIndex { $0.id == selectedID } ?? 0
+    }
+
+    private var orderedEntries: [CapturedCode] {
+        guard !expanded else { return entries }
+        guard !entries.isEmpty else { return [] }
+        let current = position
+        return [0, 1, -1].prefix(entries.count).map { entries[(current + $0 + entries.count) % entries.count] }
+    }
+
+    private func finishDeparture(_ pending: Departure) {
+        guard departure?.id == pending.id else { return }
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            selectedID = pending.destination
+            departure = nil
+        }
+    }
+
+    private var switchCard: some Gesture {
+        DragGesture(minimumDistance: 8, coordinateSpace: .global)
+            .updating($drag) { value, offset, _ in
+                offset = value.translation
+            }
+            .onChanged { _ in
+                if let departure { finishDeparture(departure) }
+            }
+            .onEnded { value in
+                guard canExpand, departure == nil else { return }
+                let movement = value.translation
+                let horizontal = abs(movement.width) > abs(movement.height)
+                let distance = dominant(movement)
+                let speed = horizontal ? value.velocity.width : value.velocity.height
+                guard abs(distance) >= 44 || (abs(distance) >= 18 && abs(speed) > 400) else { return }
+                let next = (position + (distance < 0 ? 1 : -1) + entries.count) % entries.count
+                let destination = entries[next].id
+                guard !reduceMotion else {
+                    selectedID = destination
+                    return
+                }
+                let direction: CGFloat = distance < 0 ? -1 : 1
+                let travel = direction * max(abs(distance) + 50, horizontal ? 280 : 165)
+                let exit = horizontal
+                    ? CGSize(width: travel, height: movement.height)
+                    : CGSize(width: movement.width, height: travel)
+                let remaining = abs(travel - distance)
+                let duration = min(0.21, max(0.12, remaining / max(abs(speed), 850)))
+                let slope = min(2.8, max(0.4, direction * speed * duration / remaining))
+                let pending = Departure(destination: destination, offset: exit)
+                withAnimation(.timingCurve(0.28, 0.28 * slope, 0.32, 1, duration: duration)) {
+                    departure = pending
+                } completion: {
+                    finishDeparture(pending)
+                }
+            }
+    }
 
     private var canExpand: Bool { entries.count > 1 }
     private var expanded: Bool { canExpand && isExpanded }
 
-    private let collapsedCardHeight: CGFloat = 194
+    private let collapsedCardHeight: CGFloat = 218
     private let expandedCardHeight: CGFloat = 118
     private let expandedSpacing: CGFloat = 12
 
@@ -28,43 +107,75 @@ struct ExpandableCodeDeck: View {
             return CGFloat(entries.count) * expandedCardHeight
                 + CGFloat(max(0, entries.count - 1)) * expandedSpacing
         }
-        let peekOffset: CGFloat = entries.count >= 3 ? 22 : (entries.count == 2 ? 12 : 0)
-        return collapsedCardHeight + peekOffset
+        return collapsedCardHeight
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            header
+            if expanded && !typeSize.isAccessibilitySize { header }
 
             if typeSize.isAccessibilitySize {
                 VStack(spacing: 12) {
                     ForEach(entries) { entry in
-                        deckCard(entry: entry, index: 0, fixedHeight: nil)
+                        deckCard(entry: entry, fixedHeight: nil)
                     }
                 }
             } else {
                 ZStack(alignment: .top) {
-                    ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
+                    let incoming = entries.count > 2 && dominant(movement) > 0 ? 2 : 1
+                    ForEach(Array(orderedEntries.enumerated()), id: \.element.id) { index, entry in
                         let isTopOrOpen = expanded || index == 0
+                        let visible = isTopOrOpen || index == incoming
                         deckCard(
                             entry: entry,
-                            index: index,
                             fixedHeight: expanded ? expandedCardHeight : collapsedCardHeight
                         )
-                        .scaleEffect(cardScale(for: index), anchor: .bottom)
-                        .offset(y: cardOffsetY(for: index))
-                        .opacity(cardOpacity(for: index))
-                        .zIndex(Double(entries.count - index))
+                        .overlay {
+                            if index == 0 && !expanded && !reduceMotion {
+                                CardReflection(offset: movement).allowsHitTesting(false)
+                            }
+                        }
+                        .scaleEffect(isTopOrOpen ? 1 - 0.045 * progress : 0.94 + 0.06 * progress)
+                        .rotation3DEffect(
+                            .degrees(index == 0 ? -12 * tanh(Double(movement.height) / 170) : 0),
+                            axis: (x: 1, y: 0, z: 0), perspective: 0.55
+                        )
+                        .rotation3DEffect(
+                            .degrees(index == 0 ? 12 * tanh(Double(movement.width) / 190) : 0),
+                            axis: (x: 0, y: 1, z: 0), perspective: 0.55
+                        )
+                        .offset(y: expanded ? CGFloat(index) * (expandedCardHeight + expandedSpacing) : 0)
+                        .offset(index == 0 ? movement : .zero)
+                        .opacity(visible && !(index == 0 && departure != nil) ? (isTopOrOpen ? 1 : min(1, progress * 5)) : 0)
+                        .zIndex(isTopOrOpen ? Double(entries.count - index) : 0)
                         .accessibilityHidden(!isTopOrOpen)
+                        .allowsHitTesting(isTopOrOpen && departure == nil)
                     }
                 }
                 .frame(maxWidth: .infinity)
                 .frame(height: deckHeight, alignment: .top)
+                .contentShape(Rectangle())
+                .highPriorityGesture(switchCard, isEnabled: canExpand && !expanded)
                 .animation(reduceMotion ? nil : DesignTokens.Motion.spatial, value: expanded)
                 .animation(reduceMotion ? nil : DesignTokens.Motion.spatial, value: entries.map(\.id))
+
+                if !expanded && canExpand {
+                    header.padding(.top, 10)
+                    let currentID = entries[position].id
+                    WalletStack(entries: entries.filter { $0.id != currentID }, active: isSceneActive) { entry in
+                        departure = nil
+                        withAnimation(reduceMotion ? nil : DesignTokens.Motion.spatial) {
+                            selectedID = entry.id
+                            revealSelection()
+                        }
+                    }
+                }
             }
         }
         .padding(.horizontal, DesignTokens.Layout.inset)
+        .onChange(of: entries.first?.id) { selectedID = nil }
+        .onChange(of: entries.map(\.id)) { departure = nil }
+        .onChange(of: expanded) { departure = nil }
         .onChange(of: entries.count) { _, count in
             if count <= 1 && isExpanded { isExpanded = false }
         }
@@ -72,9 +183,8 @@ struct ExpandableCodeDeck: View {
 
     private var header: some View {
         HStack(spacing: 8) {
-            Text(entries.count > 1 ? "最近 \(entries.count) 条" : "最新验证码")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(DesignTokens.Colors.secondaryText)
+            Text(expanded ? "最近 \(entries.count) 条" : "其他验证码")
+                .font(.title3.bold())
             Spacer(minLength: 8)
             if canExpand && !typeSize.isAccessibilitySize {
                 Button {
@@ -90,7 +200,7 @@ struct ExpandableCodeDeck: View {
                     }
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(DesignTokens.Colors.brandAccent)
-                    .padding(.vertical, 4)
+                    .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressFeedbackStyle())
@@ -100,68 +210,173 @@ struct ExpandableCodeDeck: View {
         .padding(.horizontal, 4)
     }
 
-    private func cardOffsetY(for index: Int) -> CGFloat {
-        if expanded {
-            return CGFloat(index) * (expandedCardHeight + expandedSpacing)
-        }
-        switch index {
-        case 0: return 0
-        case 1: return 12
-        default: return 22
-        }
+    private func deckCard(entry: CapturedCode, fixedHeight: CGFloat?) -> some View {
+        CodeCard(entry: entry, copiedID: copiedID, isSceneActive: isSceneActive,
+                 expanded: expanded, fixedHeight: fixedHeight, number: (entries.firstIndex(of: entry) ?? 0) + 1,
+                 count: entries.count, copy: copy, delete: delete)
     }
+}
 
-    private func cardScale(for index: Int) -> CGFloat {
-        if expanded { return 1.0 }
-        switch index {
-        case 0: return 1.0
-        case 1: return 0.955
-        default: return 0.91
-        }
+private struct CardReflection: View {
+    let offset: CGSize
+
+    var body: some View {
+        let shift = 0.45 * tanh((offset.width + offset.height * 0.6) / 135)
+        RoundedRectangle(cornerRadius: 19, style: .continuous)
+            .fill(LinearGradient(
+                colors: [.clear, .white.opacity(0.09), .clear],
+                startPoint: UnitPoint(x: 0.32 + shift, y: 0),
+                endPoint: UnitPoint(x: 0.95 + shift, y: 0.44)
+            ))
+            .opacity(min(1, (abs(offset.width) + abs(offset.height)) / 70))
     }
+}
 
-    private func cardOpacity(for index: Int) -> Double {
-        if expanded { return 1.0 }
-        switch index {
-        case 0: return 1.0
-        case 1: return colorScheme == .dark ? 0.72 : 0.88
-        default: return colorScheme == .dark ? 0.48 : 0.68
-        }
-    }
+private struct WalletStack: View {
+    let entries: [CapturedCode]
+    let active: Bool
+    let select: (CapturedCode) -> Void
 
-    private func cardSurfaceColor(for index: Int, isCopied: Bool) -> Color {
-        if isCopied {
-            return DesignTokens.Colors.elevatedSurface
-        }
-        if !expanded && index > 0 && colorScheme == .dark {
-            return Color(red: 36 / 255, green: 36 / 255, blue: 38 / 255)
-        }
-        return DesignTokens.Colors.elevatedSurface
-    }
-
-    private func deckCard(entry: CapturedCode, index: Int, fixedHeight: CGFloat?) -> some View {
-        let isCopied = isSceneActive && copiedID == entry.id
-        let isInteractiveCopy = expanded || index == 0 || typeSize.isAccessibilitySize
-        let isHeroCollapsed = !expanded && index == 0 && !typeSize.isAccessibilitySize
-
-        return Button {
-            if isInteractiveCopy {
-                copy(entry)
-            } else {
-                withAnimation(reduceMotion ? nil : DesignTokens.Motion.spatial) {
-                    isExpanded = true
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(entries) { entry in
+                Button {
+                    select(entry)
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: entry.source == .manual ? "pencil.line" : "message.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(width: 26, height: 26)
+                            .background(.white.opacity(0.15), in: .circle)
+                            .accessibilityHidden(true)
+                        Text(active ? entry.displayOrigin : "••••")
+                            .font(.headline)
+                            .lineLimit(1)
+                            .privacySensitive()
+                        Spacer(minLength: 6)
+                        Text(entry.receivedAt, format: .dateTime.month().day().hour().minute())
+                            .font(.footnote.monospacedDigit())
+                            .fixedSize()
+                            .opacity(0.9)
+                    }
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 18)
+                    .frame(minHeight: 56)
+                    .background {
+                        WalletSurface(seed: entry.service ?? entry.id)
+                            .padding(.bottom, entry.id == entries.last?.id ? 0 : -20)
+                    }
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityHint("在顶部查看这张验证码卡片")
             }
-        } label: {
-            VStack(alignment: .leading, spacing: isHeroCollapsed ? 14 : 10) {
+        }
+    }
+}
+
+struct WalletPreview: View {
+    var body: some View {
+        ZStack {
+            WalletSurface(seed: "GitHub").rotationEffect(.degrees(-12)).offset(x: -24, y: -8)
+            WalletSurface(seed: "Google").rotationEffect(.degrees(10)).offset(x: 26, y: -6)
+            WalletSurface(seed: "Apple")
+                .overlay {
+                    VStack(alignment: .leading, spacing: 14) {
+                        Image(systemName: "message.fill").font(.title2)
+                        Text(verbatim: "•••  •••").font(.system(size: 36, weight: .bold, design: .rounded))
+                    }
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(20)
+                }
+                .offset(y: 10)
+        }
+        .aspectRatio(1.65, contentMode: .fit)
+        .frame(maxWidth: 214)
+        .accessibilityHidden(true)
+    }
+}
+
+private struct WalletSurface: View {
+    let seed: String
+
+    private var tint: Color {
+        let hash = seed.utf8.reduce(0) { ($0 &* 31) &+ Int($1) }
+        let hues = [0.54, 0.43, 0.76, 0.92, 0.51, 0.63, 0.04, 0.09, 0.59, 0.68, 0.96, 0.48, 0.83]
+        return Color(hue: hues[Int(hash.magnitude % UInt(hues.count))], saturation: 0.68, brightness: 0.46)
+    }
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 19, style: .continuous)
+        shape.fill(tint)
+            .shadow(color: .black.opacity(0.24), radius: 2, y: 2)
+            .shadow(color: .black.opacity(0.16), radius: 10, y: 7)
+            .overlay {
+                shape.fill(LinearGradient(
+                    colors: [.white.opacity(0.12), .clear, .black.opacity(0.36), .black.opacity(0.12)],
+                    startPoint: .topLeading, endPoint: .bottomTrailing
+                ))
+            }
+            .overlay {
+                Canvas { context, size in
+                    var lines = Path()
+                    for index in 0..<30 {
+                        let phase = CGFloat(index) / 29
+                        lines.move(to: CGPoint(x: size.width * (0.42 + phase * 0.5), y: -1))
+                        lines.addCurve(
+                            to: CGPoint(x: size.width * (0.54 + phase * 0.55), y: size.height + 1),
+                            control1: CGPoint(x: size.width * (1.28 - phase * 0.32), y: size.height * 0.22),
+                            control2: CGPoint(x: size.width * (0.5 + phase * 0.12), y: size.height * 0.66)
+                        )
+                    }
+                    context.stroke(lines, with: .color(.white.opacity(0.115)), lineWidth: 0.5)
+                }
+                .clipShape(shape)
+            }
+            .overlay {
+                shape.strokeBorder(
+                    LinearGradient(colors: [.white.opacity(0.5), .white.opacity(0.08), .white.opacity(0.23)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing),
+                    lineWidth: 0.8
+                )
+            }
+            .accessibilityHidden(true)
+    }
+}
+
+private struct CodeCard: View {
+    let entry: CapturedCode
+    let copiedID: String?
+    let isSceneActive: Bool
+    let expanded: Bool
+    let fixedHeight: CGFloat?
+    let number: Int
+    let count: Int
+    let copy: (CapturedCode) -> Void
+    let delete: (CapturedCode) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let isCopied = isSceneActive && copiedID == entry.id
+        let isHeroCollapsed = !expanded && !typeSize.isAccessibilitySize
+
+        return Group {
+            VStack(alignment: .leading, spacing: 8) {
                 // Header: Service glyph + origin + timestamp
                 HStack(spacing: 10) {
                     if !typeSize.isAccessibilitySize {
-                        ServiceGlyph(entry: entry, size: isHeroCollapsed ? 32 : 26)
+                        Image(systemName: entry.source == .manual ? "pencil.line" : "message.fill")
+                            .font(.system(size: isHeroCollapsed ? 16 : 13, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: isHeroCollapsed ? 32 : 26, height: isHeroCollapsed ? 32 : 26)
+                            .background(.white.opacity(0.14), in: .circle)
+                            .accessibilityHidden(true)
                     }
                     Text(isSceneActive ? entry.displayOrigin : "••••")
                         .font(isHeroCollapsed ? .headline : .subheadline.weight(.semibold))
-                        .foregroundStyle(DesignTokens.Colors.ink)
+                        .foregroundStyle(.white)
                         .lineLimit(1)
                         .privacySensitive()
 
@@ -169,120 +384,66 @@ struct ExpandableCodeDeck: View {
 
                     Text(entry.receivedAt, style: .time)
                         .font(.footnote.monospacedDigit())
-                        .foregroundStyle(DesignTokens.Colors.secondaryText)
+                        .foregroundStyle(.white.opacity(0.91))
                         .fixedSize()
                 }
 
-                if isHeroCollapsed {
-                    Spacer(minLength: 0)
-
-                    // Generous unobstructed 52pt hero digits
+                Spacer(minLength: 0)
+                let layout = isHeroCollapsed || typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                    : AnyLayout(HStackLayout(spacing: 12))
+                layout {
                     Text(verbatim: isSceneActive ? entry.groupedDisplayValue : "••• •••")
-                        .font(.system(size: 52, weight: .bold, design: .rounded))
+                        .font(.system(size: isHeroCollapsed ? 54 : 34, weight: .semibold, design: .rounded))
                         .monospacedDigit()
-                        .tracking(-1.0)
+                        .tracking(isHeroCollapsed ? 1.2 : 0)
                         .lineLimit(1)
                         .minimumScaleFactor(0.42)
-                        .foregroundStyle(isCopied ? DesignTokens.Colors.successText : DesignTokens.Colors.ink)
+                        .foregroundStyle(.white)
+                        .shadow(color: .black.opacity(0.26), radius: 1, y: 1)
                         .environment(\.layoutDirection, .leftToRight)
                         .privacySensitive()
                         .speechSpellsOutCharacters()
                         .frame(maxWidth: .infinity, alignment: .leading)
 
-                    Spacer(minLength: 0)
-
-                    // Quiet live status footer
                     HStack(spacing: 6) {
-                        if isCopied {
-                            Image(systemName: "checkmark")
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(DesignTokens.Colors.successText)
-                                .accessibilityHidden(true)
-                            Text("已复制到剪贴板")
-                                .font(.footnote.weight(.medium))
-                                .foregroundStyle(DesignTokens.Colors.successText)
-                        } else {
-                            Text("轻点卡片即可复制")
-                                .font(.footnote)
-                                .foregroundStyle(DesignTokens.Colors.secondaryText)
-                        }
-                        Spacer(minLength: 6)
-                        if canExpand {
-                            Text("1 / \(entries.count)")
+                        if isHeroCollapsed && count > 1 {
+                            Text("\(number) / \(count) · 滑动切换")
                                 .font(.caption.weight(.medium).monospacedDigit())
-                                .foregroundStyle(DesignTokens.Colors.secondaryText)
+                                .foregroundStyle(.white.opacity(0.91))
                         }
-                    }
-                    .animation(reduceMotion ? nil : DesignTokens.Motion.feedback, value: isCopied)
-                } else {
-                    Spacer(minLength: 0)
-
-                    // Expanded / compact fanned card: clear digits + crisp trailing receipt
-                    HStack(alignment: .center, spacing: 12) {
-                        Text(verbatim: isSceneActive ? entry.groupedDisplayValue : "••• •••")
-                            .font(.system(size: 34, weight: .bold, design: .rounded))
-                            .monospacedDigit()
-                            .tracking(-0.6)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.45)
-                            .foregroundStyle(isCopied ? DesignTokens.Colors.successText : DesignTokens.Colors.ink)
-                            .environment(\.layoutDirection, .leftToRight)
-                            .privacySensitive()
-                            .speechSpellsOutCharacters()
-                            .frame(maxWidth: .infinity, alignment: .leading)
-
-                        HStack(spacing: 4) {
-                            Image(systemName: isCopied ? "checkmark" : "doc.on.doc")
-                                .font(.caption.weight(.semibold))
-                                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
-                            Text(isCopied ? "已复制" : "复制")
+                        if isHeroCollapsed || typeSize.isAccessibilitySize {
+                            Spacer(minLength: 0)
+                        }
+                        Button {
+                            copy(entry)
+                        } label: {
+                            Label(isCopied ? "已复制" : "复制", systemImage: isCopied ? "checkmark" : "doc.on.doc")
                                 .font(.footnote.weight(.semibold))
-                                .contentTransition(reduceMotion ? .identity : .opacity)
+                                .foregroundStyle(isCopied ? DesignTokens.Colors.success : Color.black.opacity(0.85))
+                                .padding(.horizontal, 15)
+                                .frame(minHeight: 40)
+                                .background(.white.opacity(0.96), in: Capsule())
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
                         }
-                        .foregroundStyle(isCopied ? DesignTokens.Colors.successText : DesignTokens.Colors.brandAccent)
-                        .padding(.horizontal, 12)
-                        .frame(height: 32)
-                        .background(
-                            (isCopied ? DesignTokens.Colors.successText.opacity(0.14) : DesignTokens.Colors.accentSoft),
-                            in: Capsule()
-                        )
+                        .buttonStyle(PressFeedbackStyle())
                         .fixedSize()
                     }
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.vertical, isHeroCollapsed ? 18 : 14)
+            .padding(.vertical, isHeroCollapsed ? 20 : 10)
             .frame(maxWidth: .infinity)
             .frame(height: fixedHeight)
-            .background {
-                RoundedRectangle(cornerRadius: 26, style: .continuous)
-                    .fill(cardSurfaceColor(for: index, isCopied: isCopied))
-            }
-            .overlay {
-                if isCopied {
-                    RoundedRectangle(cornerRadius: 26, style: .continuous)
-                        .strokeBorder(DesignTokens.Colors.successText.opacity(0.45), lineWidth: 1.5)
-                } else if colorScheme == .dark {
-                    RoundedRectangle(cornerRadius: 26, style: .continuous)
-                        .strokeBorder(Color.white.opacity(index == 0 || expanded ? 0.08 : 0.05), lineWidth: 0.5)
-                }
-            }
-            .shadow(
-                color: colorScheme == .dark
-                    ? Color.black.opacity(index == 0 || expanded ? 0.42 : 0.24)
-                    : Color.black.opacity(index == 0 || expanded ? 0.065 : 0.035),
-                radius: index == 0 || expanded ? 18 : 8,
-                y: index == 0 || expanded ? 8 : 3
-            )
-            .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .background { WalletSurface(seed: entry.service ?? entry.id) }
+            .contentShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
             .animation(reduceMotion ? nil : DesignTokens.Motion.feedback, value: isCopied)
         }
-        .buttonStyle(PressFeedbackStyle())
         .contextMenu {
             Button("复制验证码", systemImage: "doc.on.doc") { copy(entry) }
             Button("删除记录", systemImage: "trash", role: .destructive) { delete(entry) }
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(isInteractiveCopy ? "轻点复制验证码" : "轻点展开全部最近验证码")
+        .accessibilityElement(children: .contain)
     }
 }

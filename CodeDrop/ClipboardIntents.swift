@@ -34,6 +34,18 @@ struct ReadActivityCopyIntent: AppIntent {
 }
 
 @available(iOS 27.0, *)
+struct ReadLocalCopyOnlyIntent: AppIntent {
+    static let allowedExecutionTargets: IntentExecutionTargets = .main
+    static let title: LocalizedStringResource = "读取验证码复制的仅限本地设置"
+    static let supportedModes: IntentModes = .background
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<Bool> {
+        .result(value: CodeInbox.localCopyOnly)
+    }
+}
+
+@available(iOS 27.0, *)
 struct FinishActivityCopyIntent: AppIntent {
     static let allowedExecutionTargets: IntentExecutionTargets = .main
     static let title: LocalizedStringResource = "完成实时活动复制"

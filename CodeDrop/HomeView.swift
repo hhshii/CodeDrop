@@ -5,20 +5,19 @@ struct HomeView: View {
     let isSelected: Bool
 
     @Environment(\.scenePhase) private var scene
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Namespace private var glassActions
     @State private var composer = CodeComposer()
     @State private var showingEditor = false
     @State private var showingSetup = false
     @State private var showingGuide = false
     @State private var deckExpanded = false
+    @State private var walletPosition = ScrollPosition(edge: .top)
     @State private var duplicateNotice = false
     @State private var targeting = false
     @State private var copyFeedback = 0
     @State private var error: LocalizedStringResource?
 
     private var recentEntries: [CapturedCode] {
-        Array(inbox.history.prefix(3))
+        Array(inbox.history.prefix(10))
     }
 
     var body: some View {
@@ -46,26 +45,33 @@ struct HomeView: View {
             }
         }
         .foregroundStyle(DesignTokens.Colors.ink)
-        .background { WaterField(focused: !inbox.history.isEmpty) }
-        .navigationTitle("CodeDrop")
+        .background(DesignTokens.Colors.groupedBackground.ignoresSafeArea())
+        .navigationTitle("验证码")
         .toolbarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("手动识别", systemImage: "square.and.pencil") {
+                Button("添加验证码", systemImage: "plus") {
                     showingEditor = true
                 }
                 .disabled(!inbox.historyLoaded || inbox.historyUnavailable)
                 .accessibilityHint("输入或粘贴短信")
             }
-        }
-        .safeAreaBar(edge: .bottom) {
-            if inbox.historyLoaded && !inbox.historyUnavailable, let latest = entries.first {
-                floatingLiquidGlassBar(latest: latest, recentCount: entries.count)
-                    .frame(maxWidth: DesignTokens.Layout.column)
-                    .padding(.horizontal, DesignTokens.Layout.inset)
-                    .padding(.top, 8)
-                    .padding(.bottom, 10)
-                    .frame(maxWidth: .infinity)
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    if inbox.historyLoaded && !inbox.historyUnavailable, let latest = entries.first {
+                        Button("复制最新验证码", systemImage: "doc.on.doc") { copy(latest) }
+                        NavigationLink {
+                            HistoryView(inbox: inbox)
+                        } label: {
+                            Label("全部历史", systemImage: "clock.arrow.circlepath")
+                        }
+                        Divider()
+                    }
+                    Button("设置自动识别", systemImage: "bolt") { showingSetup = true }
+                    Button("快捷指令教程", systemImage: "book.pages") { showingGuide = true }
+                } label: {
+                    Label("更多操作", systemImage: "ellipsis")
+                }
             }
         }
         .navigationDestination(isPresented: $showingSetup) {
@@ -125,51 +131,6 @@ struct HomeView: View {
         }
     }
 
-    // MARK: - Native iOS 26 Liquid Glass Bottom Action Bar
-
-    private func floatingLiquidGlassBar(latest: CapturedCode, recentCount: Int) -> some View {
-        let isCopied = scene == .active && inbox.copyReceipt?.codeID == latest.id
-
-        return GlassEffectContainer(spacing: 12) {
-            HStack(spacing: 10) {
-                Button {
-                    copy(latest)
-                } label: {
-                    Label(
-                        isCopied ? "已复制" : "复制最新验证码",
-                        systemImage: isCopied ? "checkmark" : "doc.on.doc"
-                    )
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .contentTransition(reduceMotion ? .identity : .opacity)
-                }
-                .buttonStyle(.glassProminent)
-                .tint(isCopied ? DesignTokens.Colors.success : DesignTokens.Colors.action)
-                .buttonBorderShape(.capsule)
-                .controlSize(.large)
-                .glassEffectID("primaryCopy", in: glassActions)
-                .animation(reduceMotion ? nil : DesignTokens.Motion.feedback, value: isCopied)
-
-                if recentCount > 1 {
-                    Button {
-                        withAnimation(reduceMotion ? nil : DesignTokens.Motion.spatial) {
-                            deckExpanded.toggle()
-                        }
-                    } label: {
-                        Image(systemName: deckExpanded ? "rectangle.compress.vertical" : "rectangle.expand.vertical")
-                            .font(.body.weight(.semibold))
-                            .frame(width: 24, height: 24)
-                    }
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.circle)
-                    .controlSize(.large)
-                    .glassEffectID("deckToggle", in: glassActions)
-                    .accessibilityLabel(deckExpanded ? "收起最近验证码" : "展开全部 \(recentCount) 条验证码")
-                }
-            }
-        }
-    }
-
     // MARK: - Expandable Deck + All History Entry
 
     private func mainDeckContent(entries: [CapturedCode]) -> some View {
@@ -180,6 +141,7 @@ struct HomeView: View {
                     copiedID: inbox.copyReceipt?.codeID,
                     isExpanded: $deckExpanded,
                     isSceneActive: scene == .active,
+                    revealSelection: { walletPosition.scrollTo(edge: .top) },
                     copy: copy,
                     delete: delete
                 )
@@ -195,10 +157,7 @@ struct HomeView: View {
                 NavigationLink {
                     HistoryView(inbox: inbox)
                 } label: {
-                    AllHistoryEntryRow(
-                        totalCount: inbox.history.count,
-                        hiddenCount: max(0, inbox.history.count - entries.count)
-                    )
+                    AllHistoryEntryRow(totalCount: inbox.history.count)
                 }
                 .buttonStyle(PressFeedbackStyle())
                 .padding(.horizontal, DesignTokens.Layout.inset)
@@ -211,6 +170,7 @@ struct HomeView: View {
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .scrollPosition($walletPosition)
         .scrollIndicators(.hidden)
     }
 
@@ -274,27 +234,17 @@ struct HomeView: View {
 
 private struct AllHistoryEntryRow: View {
     let totalCount: Int
-    let hiddenCount: Int
-    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: "clock.arrow.circlepath")
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(DesignTokens.Colors.brandAccent)
-                .frame(width: 36, height: 36)
-                .background(DesignTokens.Colors.accentSoft, in: .rect(cornerRadius: 10, style: .continuous))
+                .foregroundStyle(DesignTokens.Colors.secondaryText)
                 .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text("全部历史")
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(DesignTokens.Colors.ink)
-                Text(hiddenCount > 0 ? "另有 \(hiddenCount) 条更早记录" : "按日期查看或搜索")
-                    .font(.footnote)
-                    .foregroundStyle(DesignTokens.Colors.secondaryText)
-                    .lineLimit(1)
-            }
+            Text("全部历史")
+                .font(.body.weight(.medium))
+                .foregroundStyle(DesignTokens.Colors.ink)
 
             Spacer(minLength: 6)
 
@@ -310,12 +260,6 @@ private struct AllHistoryEntryRow: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
         .background(DesignTokens.Colors.elevatedSurface, in: .rect(cornerRadius: 20, style: .continuous))
-        .overlay {
-            if colorScheme == .dark {
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
-            }
-        }
         .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityHint("查看全部历史验证码")
@@ -331,12 +275,13 @@ private struct EmptyWelcomeHero: View {
     var body: some View {
         VStack(spacing: 0) {
             if !typeSize.isAccessibilitySize {
-                RippleView()
-                    .frame(height: min(226, max(128, height * 0.30)))
+                WalletPreview()
+                    .frame(height: min(226, max(150, height * 0.30)))
+                    .padding(.bottom, 24)
             }
             VStack(spacing: 8) {
-                Text("短信自动识别").font(.title.bold())
-                Text("设置快捷指令后，收到验证码短信时自动在灵动岛呈现并支持免跳转复制。")
+                Text("添加第一张验证码卡片").font(.title2.bold())
+                Text("轻点右上角的加号粘贴短信，或设置快捷指令，自动识别收到的验证码。")
                     .font(.body)
                     .foregroundStyle(DesignTokens.Colors.secondaryText)
                     .frame(maxWidth: 315)

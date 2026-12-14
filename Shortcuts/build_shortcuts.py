@@ -1,14 +1,8 @@
 #!/usr/bin/env python3
-"""Generate and sign CodeDrop Shortcuts automation templates.
-
-Produces:
-1. CodeDropNotification.shortcut — single WFNotificationTrigger for Messages
-   (language-agnostic; CodeDrop's on-device parser handles 30+ languages).
-2. Per-language CodeDropMessages-<lang>.shortcut — compact WFMessageTrigger
-   templates containing only the core keywords for that language.
-"""
+"""Sign each automation in every app language, independently of SMS keywords."""
 
 from pathlib import Path
+import json
 import plistlib
 import subprocess
 import tempfile
@@ -17,6 +11,22 @@ import uuid
 ROOT = Path(__file__).resolve().parents[1]
 SHORTCUTS_SRC = ROOT / "Shortcuts"
 APP_DIR = ROOT / "CodeDrop"
+OUTPUT = APP_DIR / "ShortcutTemplates"
+
+TITLES = {
+    "zh-Hans": ("验证码自动识别", "验证码复制", "验证码到期收起"),
+    "zh-Hant": ("驗證碼自動辨識", "驗證碼複製", "驗證碼到期收起"),
+    "en": ("Auto-Detect Verification Codes", "Copy Verification Code", "Dismiss Expired Verification Code"),
+    "ja": ("認証コードを自動検出", "認証コードをコピー", "期限切れの認証コードを非表示"),
+    "ko": ("인증 코드 자동 감지", "인증 코드 복사", "만료된 인증 코드 숨기기"),
+    "fr": ("Détecter automatiquement les codes de vérification", "Copier le code de vérification", "Masquer le code de vérification expiré"),
+    "de": ("Bestätigungscodes automatisch erkennen", "Bestätigungscode kopieren", "Abgelaufenen Bestätigungscode ausblenden"),
+    "es": ("Detectar códigos de verificación automáticamente", "Copiar código de verificación", "Ocultar código de verificación caducado"),
+    "it": ("Rileva automaticamente i codici di verifica", "Copia codice di verifica", "Nascondi codice di verifica scaduto"),
+    "pt": ("Detectar códigos de verificação automaticamente", "Copiar código de verificação", "Ocultar código de verificação expirado"),
+    "ru": ("Автораспознавание кодов подтверждения", "Скопировать код подтверждения", "Скрыть просроченный код подтверждения"),
+    "ar": ("اكتشاف رموز التحقق تلقائيًا", "نسخ رمز التحقق", "إخفاء رمز التحقق منتهي الصلاحية"),
+}
 
 APP_INTENT_DESCRIPTOR = {
     "AppIntentIdentifier": "ReceiveCodeIntent",
@@ -28,62 +38,50 @@ APP_INTENT_DESCRIPTOR = {
 LANGUAGE_PACKS = [
     (
         "zh-Hans",
-        "CodeDrop 短信验证码（简体中文）",
         ["验证码", "校验码", "动态码", "认证码", "动态口令", "安全码", "确认码", "OTP", "code"],
     ),
     (
         "zh-Hant",
-        "CodeDrop 簡訊驗證碼（繁體中文）",
         ["驗證碼", "認證碼", "校驗碼", "動態碼", "確認碼", "安全碼", "動態口令", "OTP", "code"],
     ),
     (
         "en",
-        "CodeDrop SMS Codes (English)",
         ["code", "OTP", "one-time", "to verify", "to sign in", "2FA", "passcode"],
     ),
     (
         "ja",
-        "CodeDrop 認証コード（日本語）",
         ["認証", "コード", "確認番号", "ワンタイム", "OTP", "code"],
     ),
     (
         "ko",
-        "CodeDrop 인증번호 (한국어)",
         ["인증", "보안 코드", "확인번호", "일회용", "OTP", "code"],
     ),
     (
         "fr",
-        "CodeDrop Codes SMS (Français)",
         ["code", "vérification", "sécurité", "OTP", "usage unique"],
     ),
     (
         "de",
-        "CodeDrop SMS-Codes (Deutsch)",
         ["Code", "Bestätigungscode", "Sicherheitscode", "Einmalcode", "OTP"],
     ),
     (
         "es",
-        "CodeDrop Códigos SMS (Español)",
         ["código", "verificación", "seguridad", "OTP", "code"],
     ),
     (
         "it",
-        "CodeDrop Codici SMS (Italiano)",
         ["codice", "verifica", "sicurezza", "OTP", "code"],
     ),
     (
         "pt",
-        "CodeDrop Códigos SMS (Português)",
         ["código", "verificação", "segurança", "OTP", "code"],
     ),
     (
         "ru",
-        "CodeDrop SMS-коды (Русский)",
         ["код", "подтверждения", "безопасности", "OTP", "code"],
     ),
     (
         "ar",
-        "CodeDrop رموز التحقق (العربية)",
         ["رمز", "كود", "التحقق", "OTP", "code"],
     ),
 ]
@@ -93,7 +91,7 @@ def deterministic_uuid(seed: str) -> str:
     return str(uuid.uuid5(uuid.NAMESPACE_URL, f"app.fawen.codedrop/shortcut/{seed}")).upper()
 
 
-def base_workflow(name: str, actions: list, triggers: list) -> dict:
+def base_workflow(actions: list, triggers: list) -> dict:
     return {
         "WFQuickActionSurfaces": [],
         "WFWorkflowActions": actions,
@@ -108,7 +106,6 @@ def base_workflow(name: str, actions: list, triggers: list) -> dict:
         "WFWorkflowInputContentItemClasses": [],
         "WFWorkflowMinimumClientVersion": 900,
         "WFWorkflowMinimumClientVersionString": "900",
-        "WFWorkflowName": name,
         "WFWorkflowOutputContentItemClasses": [],
         "WFWorkflowTriggers": triggers,
         "WFWorkflowTypes": [],
@@ -198,10 +195,10 @@ def build_notification_workflow() -> dict:
         "WFTriggerUUID": deterministic_uuid("trigger/notification-messages"),
     }
     action = receive_notification_action("notification-messages")
-    return base_workflow("CodeDrop 通知收码", [action], [trigger])
+    return base_workflow([action], [trigger])
 
 
-def build_message_workflow(lang_code: str, name: str, keywords: list[str]) -> dict:
+def build_message_workflow(lang_code: str, keywords: list[str]) -> dict:
     triggers = []
     for word in keywords:
         triggers.append(
@@ -228,31 +225,39 @@ def build_message_workflow(lang_code: str, name: str, keywords: list[str]) -> di
             }
         )
     action = receive_code_action("WFMessageTrigger", "Content", f"message/{lang_code}")
-    return base_workflow(name, [action], triggers)
+    return base_workflow([action], triggers)
 
 
-def write_and_sign(stem: str, payload: dict) -> None:
-    plist_path = SHORTCUTS_SRC / f"{stem}.plist"
-    signed_path = APP_DIR / f"{stem}.shortcut"
-    with plist_path.open("wb") as f:
-        plistlib.dump(payload, f, fmt=plistlib.FMT_XML, sort_keys=True)
-
-    with tempfile.NamedTemporaryFile(suffix=".shortcut") as tmp:
+def sign_template(job):
+    path, payload = job
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as directory:
+        source = Path(directory) / "input.shortcut"
+        source.write_bytes(plistlib.dumps(payload, fmt=plistlib.FMT_BINARY))
+        signed = Path(directory) / "signed.shortcut"
         subprocess.run(
-            ["plutil", "-convert", "binary1", "-o", tmp.name, str(plist_path)],
+            ["shortcuts", "sign", "--mode", "anyone", "--input", str(source), "--output", str(signed)],
             check=True,
         )
-        subprocess.run(
-            ["shortcuts", "sign", "--mode", "anyone", "--input", tmp.name, "--output", str(signed_path)],
-            check=True,
-        )
-    print(f"Signed {signed_path.relative_to(ROOT)} ({len(payload['WFWorkflowTriggers'])} trigger(s))")
+        path.write_bytes(signed.read_bytes())
 
 
 def main() -> None:
-    write_and_sign("CodeDropNotification", build_notification_workflow())
-    for lang_code, name, keywords in LANGUAGE_PACKS:
-        write_and_sign(f"CodeDropMessages-{lang_code}", build_message_workflow(lang_code, name, keywords))
+    templates = {"CodeDropNotification": build_notification_workflow()}
+    for lang_code, keywords in LANGUAGE_PACKS:
+        templates[f"CodeDropMessages-{lang_code}"] = build_message_workflow(lang_code, keywords)
+    for stem in ("CodeDropBackgroundCopy", "CodeDropExpiry"):
+        templates[stem] = plistlib.loads((SHORTCUTS_SRC / f"{stem}.plist").read_bytes())
+    jobs = []
+    for language, (receive, copy, expiry) in TITLES.items():
+        for stem, template in templates.items():
+            title = {"CodeDropBackgroundCopy": copy, "CodeDropExpiry": expiry}.get(stem, receive)
+            path = OUTPUT / language / stem / f"{title}.shortcut"
+            jobs.append((path, dict(template, WFWorkflowName=title)))
+    for job in jobs:
+        sign_template(job)
+    (OUTPUT / "Titles.json").write_text(json.dumps(TITLES, ensure_ascii=False, indent=2))
+    print(f"Signed {len(jobs)} templates")
 
 
 if __name__ == "__main__":

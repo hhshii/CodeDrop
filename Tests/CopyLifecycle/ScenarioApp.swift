@@ -34,6 +34,14 @@ struct ScenarioApp: App {
             }
             switch phase {
             case "seed":
+                let preference = CodeInbox.crossDeviceCopyPreference
+                UserDefaults.standard.removeObject(forKey: preference)
+                try check(CodeInbox.localCopyOnly, "local clipboard by default")
+                UserDefaults.standard.set(true, forKey: preference)
+                try check(!CodeInbox.localCopyOnly, "allow universal clipboard")
+                UserDefaults.standard.set(false, forKey: preference)
+                try check(CodeInbox.localCopyOnly, "restore local clipboard")
+                UserDefaults.standard.removeObject(forKey: preference)
                 try check(CodeIslandLayout.large.displayedCode("012345") == "012 345", "grouped six-digit code")
                 try check(CodeIslandLayout.large.displayedCode("00123456") == "0012 3456", "grouped eight-digit code")
                 try check(CodeIslandLayout.inline.displayedCode("012345") == "012345", "inline code")

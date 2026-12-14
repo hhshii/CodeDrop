@@ -6,6 +6,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		ACBF1D66DCB541EDA114F001 /* ShortcutTemplates in Resources */ = {isa = PBXBuildFile; fileRef = ACBF1D66DCB541EDA114F002 /* ShortcutTemplates */; };
 		5C0316A90CE94340B47F504D /* CodeComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0316A90CE94340B47F504E /* CodeComposer.swift */; };
 		71AA526246D2448DA793BA10 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 71AA526246D2448DA793BA11 /* AppIcon.icon */; };
 		C21FD82B01E2494880D2FABC /* RippleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494880D2FABD /* RippleView.swift */; };
@@ -172,6 +173,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		ACBF1D66DCB541EDA114F002 /* ShortcutTemplates */ = {isa = PBXFileReference; lastKnownFileType = folder; path = ShortcutTemplates; sourceTree = "<group>"; };
 		5C0316A90CE94340B47F504E /* CodeComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeComposer.swift; sourceTree = "<group>"; };
 		71AA526246D2448DA793BA11 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		C21FD82B01E2494880D2FABD /* RippleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RippleView.swift; sourceTree = "<group>"; };
@@ -385,6 +387,7 @@
 				000000000000000000000005 /* OTPParser.swift */,
 				000000000000000000000059 /* CodeDropBackgroundCopy.shortcut */,
 				00000000000000000000005B /* CodeDropExpiry.shortcut */,
+				ACBF1D66DCB541EDA114F002 /* ShortcutTemplates */,
 				000000000000000000000058 /* OTPEntities.mlmodel */,
 				000000000000000000000057 /* ClipboardIntents.swift */,
 				000000000000000000000056 /* OTPContextRanker.swift */,
@@ -522,21 +525,7 @@
 			files = (
 				00000000000000000000001E /* Assets.xcassets in Resources */,
 				71AA526246D2448DA793BA10 /* AppIcon.icon in Resources */,
-				000000000000000000000069 /* CodeDropBackgroundCopy.shortcut in Resources */,
-				00000000000000000000006B /* CodeDropExpiry.shortcut in Resources */,
-				C21FD82B01E2494882A01001 /* CodeDropNotification.shortcut in Resources */,
-				C21FD82B01E2494882A02001 /* CodeDropMessages-zh-Hans.shortcut in Resources */,
-				C21FD82B01E2494882A03001 /* CodeDropMessages-zh-Hant.shortcut in Resources */,
-				C21FD82B01E2494882A04001 /* CodeDropMessages-en.shortcut in Resources */,
-				C21FD82B01E2494882A05001 /* CodeDropMessages-ja.shortcut in Resources */,
-				C21FD82B01E2494882A06001 /* CodeDropMessages-ko.shortcut in Resources */,
-				C21FD82B01E2494882A07001 /* CodeDropMessages-fr.shortcut in Resources */,
-				C21FD82B01E2494882A08001 /* CodeDropMessages-de.shortcut in Resources */,
-				C21FD82B01E2494882A09001 /* CodeDropMessages-es.shortcut in Resources */,
-				C21FD82B01E2494882A0A001 /* CodeDropMessages-it.shortcut in Resources */,
-				C21FD82B01E2494882A0B001 /* CodeDropMessages-pt.shortcut in Resources */,
-				C21FD82B01E2494882A0C001 /* CodeDropMessages-ru.shortcut in Resources */,
-				C21FD82B01E2494882A0D001 /* CodeDropMessages-ar.shortcut in Resources */,
+				ACBF1D66DCB541EDA114F001 /* ShortcutTemplates in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

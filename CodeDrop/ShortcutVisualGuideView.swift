@@ -179,7 +179,9 @@ struct InlineShortcutVisualSteps: View {
                 Text(name)
                     .font(.system(size: 10.5, weight: .bold))
                     .foregroundStyle(DesignTokens.Colors.ink)
-                    .lineLimit(1)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
                 Text(detail)
                     .font(.system(size: 8.5))
                     .foregroundStyle(DesignTokens.Colors.secondaryText)
@@ -278,12 +280,12 @@ struct ShortcutVisualGuideView: View {
                     switch topic {
                     case .autoReceive:
                         InlineShortcutVisualSteps(
-                            shortcutName: "CodeDrop 自动收码",
+                            shortcutName: ShortcutCatalog.receiveName,
                             shortcutDetail: "收到通知或短信 → 识别验证码"
                         )
                     case .zeroJumpCopy:
                         InlineShortcutVisualSteps(
-                            shortcutName: "CodeDrop 免跳转复制",
+                            shortcutName: ShortcutCatalog.copyName,
                             shortcutDetail: "收到剪贴板请求 → 后台写入剪贴板",
                             step3Subtitle: "之后点按灵动岛或小组件「复制」将全程免跳转"
                         )

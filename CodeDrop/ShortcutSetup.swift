@@ -68,7 +68,7 @@ enum ShortcutLanguagePack: String, CaseIterable, Identifiable {
 
     var templateURL: URL? {
         guard #available(iOS 27.0, *) else { return nil }
-        return Bundle.main.url(forResource: resourceName, withExtension: "shortcut")
+        return ShortcutCatalog.url(for: resourceName, title: ShortcutCatalog.receiveName)
     }
 
     static var systemDefault: Self {
@@ -95,9 +95,33 @@ enum ShortcutLanguagePack: String, CaseIterable, Identifiable {
 }
 
 enum ShortcutCatalog {
+    private static let language = Bundle.main.preferredLocalizations.first ?? "zh-Hans"
+    private static let names: [String] = {
+        if let url = Bundle.main.url(forResource: "Titles", withExtension: "json", subdirectory: "ShortcutTemplates"),
+           let data = try? Data(contentsOf: url),
+           let titles = try? JSONDecoder().decode([String: [String]].self, from: data),
+           let localized = titles[language], localized.count == 3 {
+            return localized
+        }
+        return ["验证码自动识别", "验证码复制", "验证码到期收起"]
+    }()
+
+    static var receiveName: String { names[0] }
+    static var copyName: String { names[1] }
+    static var copyTemplate: URL? { url(for: "CodeDropBackgroundCopy", title: copyName) }
+    static var expiryTemplate: URL? { url(for: "CodeDropExpiry", title: names[2]) }
+
+    fileprivate static func url(for resource: String, title: String) -> URL? {
+        guard let file = Bundle.main.resourceURL?
+            .appending(path: "ShortcutTemplates/\(language)/\(resource)")
+            .appending(component: "\(title).shortcut"),
+              FileManager.default.fileExists(atPath: file.path) else { return nil }
+        return file
+    }
+
     static var notificationTemplate: URL? {
         guard #available(iOS 27.0, *) else { return nil }
-        return Bundle.main.url(forResource: "CodeDropNotification", withExtension: "shortcut")
+        return url(for: "CodeDropNotification", title: receiveName)
     }
 
     static func template(for mode: ShortcutTriggerMode, language: ShortcutLanguagePack) -> URL? {

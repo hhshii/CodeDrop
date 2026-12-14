@@ -366,7 +366,7 @@ struct OnboardingFlow: View {
             )
 
             InlineShortcutVisualSteps(
-                shortcutName: triggerMode == .notification ? "CodeDrop 通知收码" : "CodeDrop 短信收码",
+                shortcutName: ShortcutCatalog.receiveName,
                 shortcutDetail: triggerMode == .notification
                     ? "收到 App 通知 → 自动识别验证码"
                     : "收到包含关键词短信 → 自动识别验证码"
@@ -384,13 +384,13 @@ struct OnboardingFlow: View {
             )
 
             InlineShortcutVisualSteps(
-                shortcutName: "CodeDrop 免跳转复制",
+                shortcutName: ShortcutCatalog.copyName,
                 shortcutDetail: "收到剪贴板请求 → 后台写入剪贴板",
                 step3Subtitle: "开启后，在灵动岛或桌面点「复制」将全程免跳转"
             )
 
             if #available(iOS 27.0, *),
-               let copyURL = Bundle.main.url(forResource: "CodeDropBackgroundCopy", withExtension: "shortcut") {
+               let copyURL = ShortcutCatalog.copyTemplate {
                 ShareLink(item: copyURL) {
                     HStack(spacing: 8) {
                         Image(systemName: sharedCopyTemplate ? "checkmark" : "plus")

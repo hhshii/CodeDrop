@@ -20,7 +20,7 @@ enum CodeDropError: Error, CustomLocalizedStringResourceConvertible {
         case .unavailableCode: "验证码已过期或已被替换。"
         case .storageUnavailable: "暂时无法保存验证码，请解锁设备后再试。"
         case .clipboardUnavailable: "请回到 CodeDrop 后再试。"
-        case .copyAutomationUnavailable: "暂时无法从实时活动复制。请打开 CodeDrop，轻点验证码。"
+        case .copyAutomationUnavailable: "暂时无法从实时活动复制。请打开 CodeDrop，轻点卡片上的「复制」。"
         }
     }
 }
@@ -30,6 +30,10 @@ final class CodeInbox {
     static let shared = CodeInbox()
     static let backgroundCopyPreference = "backgroundCopyEnabled"
     static let backupCopyShortcutPreference = "backupCopyShortcutEnabled"
+    static let crossDeviceCopyPreference = "crossDeviceCopyEnabled"
+    static var localCopyOnly: Bool {
+        !UserDefaults.standard.bool(forKey: crossDeviceCopyPreference)
+    }
     static let copyNotificationTitle = "CodeDrop 剪贴板请求"
     static let expiryPreference = "scheduleActivityExpiry"
     static let expiryNotificationTitle = "CodeDrop 活动到期"
@@ -271,7 +275,7 @@ final class CodeInbox {
             ? min(code.expiresAt, .now.addingTimeInterval(45))
             : Date.now.addingTimeInterval(45)
         pasteboard.setItems([[UTType.plainText.identifier: code.value, markerType: marker]],
-                            options: [.localOnly: true, .expirationDate: expiration])
+                            options: [.localOnly: Self.localCopyOnly, .expirationDate: expiration])
         return pasteboard.data(forPasteboardType: markerType) == marker
     }
 
@@ -357,7 +361,7 @@ final class CodeInbox {
         }
         cancelBackgroundCopy()
         if writeToClipboard(code, honorCodeExpiry: false) {
-            recordCopyStatus("已直接写入本机剪贴板")
+            recordCopyStatus("已直接写入剪贴板")
             confirmCopy(of: id)
             await showCopySuccess(for: id)
             return .completed
@@ -420,7 +424,7 @@ final class CodeInbox {
         }
 
         cancelBackgroundCopy()
-        recordCopyStatus("已写入本机剪贴板")
+        recordCopyStatus("已写入剪贴板")
         confirmCopy(of: id)
         notificationCenter.removeDeliveredNotifications(withIdentifiers: [id])
         await showCopySuccess(for: id)
