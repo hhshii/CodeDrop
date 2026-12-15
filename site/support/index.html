@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>帮助与支持 · Support — CodeDrop</title>
+    <meta
+      name="description"
+      content="CodeDrop 使用指南与常见问题：配置 iPhone 信息快捷指令自动化、灵动岛与实时活动设置、跨设备复制与隐私控制。"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="CodeDrop 帮助与支持 · Support" />
+    <meta property="og:description" content="快捷指令自动化配置步骤、常见问题排查与反馈渠道。" />
+    <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      (function () {
+        var t = localStorage.getItem("codedrop-theme");
+        var dark =
+          t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.classList.add("dark");
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/entries/support.tsx"></script>
+  </body>
+</html>

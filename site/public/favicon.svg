@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FEFEFF" />
+      <stop offset="100%" stop-color="#EAF1FC" />
+    </linearGradient>
+    <linearGradient id="backCard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38E6DD" />
+      <stop offset="100%" stop-color="#20B0FD" />
+    </linearGradient>
+    <linearGradient id="frontCard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2691FF" />
+      <stop offset="100%" stop-color="#005EE9" />
+    </linearGradient>
+    <linearGradient id="dots" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#ECF4FF" />
+    </linearGradient>
+    <filter id="cardShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#0A1A3A" flood-opacity="0.22" />
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="228" fill="url(#bg)" />
+  <g transform="rotate(-10 488 434)" filter="url(#cardShadow)">
+    <path
+      d="M 288.44 211.00 L 687.56 211.00 C 769.64 211.00 815.00 256.36 815.00 338.44 L 815.00 529.56 C 815.00 611.64 769.64 657.00 687.56 657.00 L 288.44 657.00 C 206.36 657.00 161.00 611.64 161.00 529.56 L 161.00 338.44 C 161.00 256.36 206.36 211.00 288.44 211.00 Z"
+      fill="url(#backCard)"
+    />
+  </g>
+  <g filter="url(#cardShadow)">
+    <path
+      d="M 304.52 322.00 L 727.48 322.00 C 814.12 322.00 862.00 369.88 862.00 456.52 L 862.00 659.48 C 862.00 746.12 814.12 794.00 727.48 794.00 L 304.52 794.00 C 217.88 794.00 170.00 746.12 170.00 659.48 L 170.00 456.52 C 170.00 369.88 217.88 322.00 304.52 322.00 Z"
+      fill="url(#frontCard)"
+      fill-opacity="0.94"
+    />
+  </g>
+  <g fill="url(#dots)">
+    <circle cx="276" cy="558" r="32" />
+    <circle cx="362" cy="558" r="32" />
+    <circle cx="448" cy="558" r="32" />
+    <circle cx="584" cy="558" r="32" />
+    <circle cx="670" cy="558" r="32" />
+    <circle cx="756" cy="558" r="32" />
+  </g>
+</svg>

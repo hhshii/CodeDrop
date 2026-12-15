@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>使用条款 · Terms of Use — CodeDrop</title>
+    <meta
+      name="description"
+      content="CodeDrop 使用条款与服务说明：本机识别机制、服务名标识免责、快捷指令系统依赖与有效时长说明。"
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="CodeDrop 使用条款 · Terms of Use" />
+    <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      (function () {
+        var t = localStorage.getItem("codedrop-theme");
+        var dark =
+          t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.classList.add("dark");
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/entries/terms.tsx"></script>
+  </body>
+</html>
