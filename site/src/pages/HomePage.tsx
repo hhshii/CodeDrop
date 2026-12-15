@@ -156,20 +156,20 @@ export function HomePage() {
           }}
         />
 
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <div className="grid items-center gap-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14">
+        <div className="mx-auto max-w-6xl px-4 sm:px-8">
+          <div className="grid items-center gap-10 sm:gap-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14">
             {/* Editorial Copy Column */}
-            <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-[12px] font-medium text-[var(--ink-secondary)] shadow-xs">
-                <BrandMark size={16} variant="droplet" />
-                <span>
+            <div className="min-w-0">
+              <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-[12px] font-medium text-[var(--ink-secondary)] shadow-xs">
+                <BrandMark size={16} variant="droplet" className="shrink-0" />
+                <span className="truncate">
                   {isZh
                     ? `专为 iPhone ${SITE_CONFIG.minIOS}+ 设计 · 100% 端侧隐私`
                     : `Crafted for iPhone ${SITE_CONFIG.minIOS}+ · 100% On-Device`}
                 </span>
               </div>
 
-              <h1 className="mt-6 text-[38px] font-bold leading-[1.08] tracking-[-0.03em] text-[var(--ink)] sm:text-[52px]">
+              <h1 className="mt-5 text-[32px] font-bold leading-[1.12] tracking-[-0.03em] text-[var(--ink)] sm:mt-6 sm:text-[44px] lg:text-[52px] lg:leading-[1.08]">
                 {isZh ? (
                   <>
                     验证码一到，
@@ -185,19 +185,19 @@ export function HomePage() {
                 )}
               </h1>
 
-              <p className="mt-5 max-w-xl text-[17px] leading-[1.65] text-[var(--ink-secondary)]">
+              <p className="mt-4 max-w-xl text-[15px] leading-[1.68] text-[var(--ink-secondary)] sm:mt-5 sm:text-[17px]">
                 {isZh
                   ? "CodeDrop 通过 iPhone「信息」自动化在后台即时提取短信验证码，并呈现在灵动岛与实时活动中。日常收码无需打开 App，零网络请求，绝不保存短信原文。"
                   : "CodeDrop uses iPhone Messages automation to extract one-time verification codes completely on-device and surface them in Dynamic Island and Live Activities. Zero app switching, zero servers, zero SMS text stored."}
               </p>
 
               {/* CTA Buttons */}
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
                 <a
                   href={SITE_CONFIG.appStoreReady ? SITE_CONFIG.appStoreUrl : "#download"}
                   target={SITE_CONFIG.appStoreReady ? "_blank" : undefined}
                   rel={SITE_CONFIG.appStoreReady ? "noreferrer" : undefined}
-                  className="pressable inline-flex h-[52px] items-center gap-3 rounded-2xl bg-[var(--ink)] px-6 text-[15px] font-semibold text-[var(--bg-canvas)] shadow-sm hover:opacity-90 no-underline"
+                  className="pressable inline-flex min-h-[52px] w-full sm:w-auto items-center justify-center gap-3 rounded-2xl bg-[var(--ink)] px-6 text-[15px] font-semibold text-[var(--bg-canvas)] shadow-sm hover:opacity-90 no-underline"
                 >
                   <svg
                     width="20"
@@ -224,7 +224,7 @@ export function HomePage() {
 
                 <a
                   href="/support/"
-                  className="pressable inline-flex h-[52px] items-center gap-2 rounded-2xl border border-[var(--hairline-strong)] bg-[var(--bg-surface)] px-5 text-[15px] font-semibold text-[var(--ink)] hover:border-[var(--action)] no-underline"
+                  className="pressable inline-flex min-h-[52px] w-full sm:w-auto items-center justify-center gap-2 rounded-2xl border border-[var(--hairline-strong)] bg-[var(--bg-surface)] px-5 text-[15px] font-semibold text-[var(--ink)] hover:border-[var(--action)] no-underline"
                 >
                   <span>{isZh ? "快捷指令配置指南" : "Shortcuts Setup Guide"}</span>
                   <svg
@@ -243,22 +243,28 @@ export function HomePage() {
               </div>
 
               {/* Trust Strip */}
-              <div className="mt-8 grid grid-cols-3 gap-3 border-t border-[var(--hairline)] pt-6 max-w-lg">
+              <div className="mt-7 grid grid-cols-3 gap-2.5 sm:mt-8 sm:gap-3 border-t border-[var(--hairline)] pt-5 sm:pt-6 max-w-lg">
                 <div>
-                  <div className="text-[18px] font-bold text-[var(--ink)] font-code">0 KB</div>
-                  <div className="mt-0.5 text-[12px] text-[var(--ink-secondary)]">
+                  <div className="text-[17px] sm:text-[18px] font-bold text-[var(--ink)] font-code">
+                    0 KB
+                  </div>
+                  <div className="mt-0.5 text-[11px] sm:text-[12px] text-[var(--ink-secondary)]">
                     {isZh ? "数据上传" : "Data uploaded"}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[18px] font-bold text-[var(--ink)] font-code">45 s</div>
-                  <div className="mt-0.5 text-[12px] text-[var(--ink-secondary)]">
+                  <div className="text-[17px] sm:text-[18px] font-bold text-[var(--ink)] font-code">
+                    45 s
+                  </div>
+                  <div className="mt-0.5 text-[11px] sm:text-[12px] text-[var(--ink-secondary)]">
                     {isZh ? "剪贴板自动过期" : "Clipboard expiry"}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[18px] font-bold text-[var(--ink)] font-code">12</div>
-                  <div className="mt-0.5 text-[12px] text-[var(--ink-secondary)]">
+                  <div className="text-[17px] sm:text-[18px] font-bold text-[var(--ink)] font-code">
+                    12
+                  </div>
+                  <div className="mt-0.5 text-[11px] sm:text-[12px] text-[var(--ink-secondary)]">
                     {isZh ? "种语言支持" : "Languages"}
                   </div>
                 </div>
@@ -266,7 +272,7 @@ export function HomePage() {
             </div>
 
             {/* Interactive Phone & Dynamic Island Demo */}
-            <div className="flex justify-center lg:justify-end">
+            <div className="flex min-w-0 justify-center lg:justify-end">
               <DynamicIslandShowcase />
             </div>
           </div>
@@ -274,27 +280,30 @@ export function HomePage() {
       </section>
 
       {/* How It Works */}
-      <section className="py-14 sm:py-20">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      <section className="py-12 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-8">
           <div className="max-w-2xl">
             <p className="m-0 text-[13px] font-semibold uppercase tracking-[0.06em] text-[var(--action)]">
               {isZh ? "工作方式" : "How It Works"}
             </p>
-            <h2 className="mt-2 text-[28px] font-bold tracking-[-0.025em] text-[var(--ink)] sm:text-[36px]">
+            <h2 className="mt-2 text-[24px] font-bold tracking-[-0.025em] text-[var(--ink)] sm:text-[36px]">
               {isZh ? "三步无感接管，日常无需打开 App" : "Set up once. Stay in your flow."}
             </h2>
           </div>
 
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
+          <div className="mt-8 sm:mt-10 grid gap-4 sm:gap-5 md:grid-cols-3">
             {steps.map((step) => (
-              <div key={step.num} className="surface-card rounded-[26px] p-6 sm:p-7">
+              <div
+                key={step.num}
+                className="surface-card rounded-[24px] sm:rounded-[26px] p-5 sm:p-7"
+              >
                 <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--soft)] font-code text-[13px] font-bold text-[var(--action)]">
                   {step.num}
                 </span>
-                <h3 className="mt-5 text-[19px] font-bold tracking-[-0.015em] text-[var(--ink)]">
+                <h3 className="mt-4 sm:mt-5 text-[18px] sm:text-[19px] font-bold tracking-[-0.015em] text-[var(--ink)]">
                   {step.title}
                 </h3>
-                <p className="mt-2.5 m-0 text-[15px] leading-[1.65] text-[var(--ink-secondary)]">
+                <p className="mt-2.5 m-0 text-[14px] sm:text-[15px] leading-[1.65] text-[var(--ink-secondary)]">
                   {step.desc}
                 </p>
               </div>
@@ -304,22 +313,22 @@ export function HomePage() {
       </section>
 
       {/* Capabilities Grid */}
-      <section className="py-14 sm:py-20">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      <section className="py-12 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-8">
           <div className="max-w-2xl">
             <p className="m-0 text-[13px] font-semibold uppercase tracking-[0.06em] text-[var(--action)]">
               {isZh ? "核心设计" : "Capabilities"}
             </p>
-            <h2 className="mt-2 text-[28px] font-bold tracking-[-0.025em] text-[var(--ink)] sm:text-[36px]">
+            <h2 className="mt-2 text-[24px] font-bold tracking-[-0.025em] text-[var(--ink)] sm:text-[36px]">
               {isZh ? "克制、精准、为每一个验证码细节打磨" : "Engineered for every OTP edge case."}
             </h2>
           </div>
 
-          <div className="mt-10 grid gap-5 md:grid-cols-2">
+          <div className="mt-8 sm:mt-10 grid gap-4 sm:gap-5 md:grid-cols-2">
             {features.map((item) => (
               <article
                 key={item.title}
-                className="surface-card rounded-[28px] p-7 sm:p-8 flex flex-col justify-between"
+                className="surface-card rounded-[24px] sm:rounded-[28px] p-5 sm:p-8 flex flex-col justify-between"
               >
                 <div>
                   <div className="text-[12px] font-semibold tracking-[0.02em] text-[var(--action)]">
@@ -360,11 +369,11 @@ export function HomePage() {
       </section>
 
       {/* App Store Privacy Nutrition Label Card */}
-      <section className="py-14 sm:py-20">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <div className="surface-card rounded-[32px] p-7 sm:p-10">
-            <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
-              <div className="max-w-xl">
+      <section className="py-12 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-8">
+          <div className="surface-card rounded-[26px] sm:rounded-[32px] p-5 sm:p-10">
+            <div className="flex flex-col gap-7 sm:gap-8 lg:flex-row lg:items-center lg:justify-between">
+              <div className="max-w-xl min-w-0">
                 <div className="inline-flex items-center gap-2 rounded-full bg-[var(--soft)] px-3 py-1 text-[12px] font-semibold text-[var(--action)]">
                   <svg
                     width="14"
@@ -381,32 +390,32 @@ export function HomePage() {
                   <span>{isZh ? "App Store 隐私声明" : "App Store Privacy Label"}</span>
                 </div>
 
-                <h2 className="mt-4 text-[28px] font-bold tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
+                <h2 className="mt-4 text-[24px] font-bold tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
                   {isZh ? "隐私不是开关，而是架构本身。" : "Privacy by architecture, not a toggle."}
                 </h2>
-                <p className="mt-3 text-[15px] leading-[1.7] text-[var(--ink-secondary)]">
+                <p className="mt-3 text-[14px] sm:text-[15px] leading-[1.7] text-[var(--ink-secondary)]">
                   {isZh
                     ? "验证码关乎你的账户安全。CodeDrop 在代码层面不含任何网络请求、账号系统、统计分析或第三方 SDK。你收到的每一条短信都在你的 iPhone 本机完成解析并即时丢弃正文。"
                     : "Verification codes guard your accounts. CodeDrop contains zero network code, zero user accounts, zero analytics, and zero third-party SDKs. Every message stays strictly inside your iPhone and its full text is discarded immediately after extraction."}
                 </p>
 
-                <div className="mt-6 flex flex-wrap gap-3">
+                <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap gap-2.5 sm:gap-3">
                   <a
                     href="/privacy/"
-                    className="pressable inline-flex h-[44px] items-center gap-2 rounded-full bg-[var(--action)] px-5 text-[14px] font-semibold text-white hover:bg-[var(--action-hover)] no-underline"
+                    className="pressable inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[var(--action)] px-5 text-[14px] font-semibold text-white hover:bg-[var(--action-hover)] no-underline"
                   >
                     <span>{isZh ? "阅读完整隐私政策" : "Read Full Privacy Policy"}</span>
                   </a>
                   <a
                     href="/terms/"
-                    className="pressable inline-flex h-[44px] items-center rounded-full border border-[var(--hairline-strong)] px-5 text-[14px] font-medium text-[var(--ink)] hover:border-[var(--action)] no-underline"
+                    className="pressable inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded-full border border-[var(--hairline-strong)] px-5 text-[14px] font-medium text-[var(--ink)] hover:border-[var(--action)] no-underline"
                   >
                     {isZh ? "使用条款" : "Terms of Use"}
                   </a>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 sm:min-w-[340px]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:min-w-[340px]">
                 {privacyBadges.map((item) => (
                   <div
                     key={item.label}
@@ -426,29 +435,29 @@ export function HomePage() {
 
       {/* Bottom Download / Compatibility Banner */}
       <section id="download" className="pb-6 pt-4">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <div className="surface-card rounded-[32px] px-7 py-10 text-center sm:px-12 sm:py-14">
+        <div className="mx-auto max-w-6xl px-4 sm:px-8">
+          <div className="surface-card rounded-[26px] sm:rounded-[32px] px-5 py-9 text-center sm:px-12 sm:py-14">
             <div className="mx-auto flex justify-center">
               <BrandMark size={64} className="rounded-[16px] shadow-md" />
             </div>
-            <h2 className="mt-5 text-[28px] font-bold tracking-[-0.025em] text-[var(--ink)] sm:text-[36px]">
+            <h2 className="mt-5 text-[24px] font-bold tracking-[-0.025em] text-[var(--ink)] sm:text-[36px]">
               {isZh
                 ? "准备好迎接更顺手的收码体验了吗？"
                 : "Ready for effortless verification codes?"}
             </h2>
-            <p className="mx-auto mt-3 max-w-xl text-[15px] leading-[1.65] text-[var(--ink-secondary)]">
+            <p className="mx-auto mt-3 max-w-xl text-[14px] sm:text-[15px] leading-[1.65] text-[var(--ink-secondary)]">
               {isZh
                 ? `适用于运行 ${SITE_CONFIG.minIOS} 或更新版本的 iPhone。开源透明，欢迎查看源码、反馈建议或前往支持页面了解快捷指令配置。`
                 : `Requires iPhone running ${SITE_CONFIG.minIOS} or later. Transparent architecture — explore the source on GitHub or read our setup guide.`}
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-7 flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-3">
               {SITE_CONFIG.appStoreReady ? (
                 <a
                   href={SITE_CONFIG.appStoreUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="pressable inline-flex h-[48px] items-center rounded-full bg-[var(--action)] px-7 text-[15px] font-semibold text-white hover:bg-[var(--action-hover)] no-underline"
+                  className="pressable inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-full bg-[var(--action)] px-6 py-2.5 text-[14px] sm:text-[15px] font-semibold text-white hover:bg-[var(--action-hover)] no-underline"
                 >
                   {isZh ? "在 App Store 获取 CodeDrop" : "Get CodeDrop on the App Store"}
                 </a>
@@ -457,7 +466,7 @@ export function HomePage() {
                   href={SITE_CONFIG.githubUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="pressable inline-flex h-[48px] items-center gap-2 rounded-full bg-[var(--action)] px-7 text-[15px] font-semibold text-white hover:bg-[var(--action-hover)] no-underline"
+                  className="pressable inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[var(--action)] px-6 py-2.5 text-center text-[14px] sm:text-[15px] font-semibold text-white hover:bg-[var(--action-hover)] no-underline"
                 >
                   <span>
                     {isZh
@@ -469,7 +478,7 @@ export function HomePage() {
 
               <a
                 href="/support/"
-                className="pressable inline-flex h-[48px] items-center rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-canvas)] px-6 text-[15px] font-medium text-[var(--ink)] hover:border-[var(--action)] no-underline"
+                className="pressable inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-canvas)] px-6 py-2.5 text-[14px] sm:text-[15px] font-medium text-[var(--ink)] hover:border-[var(--action)] no-underline"
               >
                 {isZh ? "帮助与常见问题" : "Support & FAQ"}
               </a>

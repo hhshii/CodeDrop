@@ -166,12 +166,12 @@ export function PrivacyPage() {
 
   return (
     <SiteLayout active="privacy">
-      <div className="mx-auto max-w-3xl px-5 pt-12 pb-16 sm:px-8 sm:pt-16">
+      <div className="mx-auto max-w-3xl px-4 pt-9 pb-14 sm:px-8 sm:pt-16 sm:pb-16">
         <div className="inline-flex items-center gap-2 rounded-full bg-[var(--soft)] px-3.5 py-1 text-[12px] font-semibold text-[var(--action)]">
           <span>{isZh ? "隐私政策 · App Store 合规文档" : "Privacy Policy · App Store"}</span>
         </div>
 
-        <h1 className="mt-4 text-[34px] font-bold tracking-[-0.03em] text-[var(--ink)] sm:text-[42px]">
+        <h1 className="mt-4 text-[28px] font-bold tracking-[-0.03em] text-[var(--ink)] sm:text-[42px]">
           {isZh ? "CodeDrop 隐私政策" : "CodeDrop Privacy Policy"}
         </h1>
 

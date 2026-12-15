@@ -104,9 +104,9 @@ export function DynamicIslandShowcase() {
   const serviceName = isZh ? active.serviceZh : active.serviceEn;
 
   return (
-    <div className="flex flex-col items-center">
+    <div className="flex w-full min-w-0 flex-col items-center">
       {/* Interactive Mode Switchers */}
-      <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
+      <div className="mb-4 flex w-full flex-wrap items-center justify-center gap-2">
         <div
           className="inline-flex rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-surface)] p-1 text-[12px]"
           role="group"
@@ -176,7 +176,7 @@ export function DynamicIslandShowcase() {
 
       {/* iPhone Frame */}
       <div
-        className="relative w-full max-w-[348px] rounded-[50px] border-[8px] border-[#1d1d20] dark:border-[#2c2c30] bg-[var(--bg-canvas)] p-3.5"
+        className="relative w-full max-w-[348px] rounded-[40px] sm:rounded-[50px] border-[6px] sm:border-[8px] border-[#1d1d20] dark:border-[#2c2c30] bg-[var(--bg-canvas)] p-2.5 sm:p-3.5"
         style={{ boxShadow: "var(--shadow-phone)" }}
       >
         {/* Status Bar + Dynamic Island */}
@@ -244,8 +244,8 @@ export function DynamicIslandShowcase() {
                           <div
                             className={`font-code font-bold tracking-[0.04em] text-white ${
                               islandLayout === "large"
-                                ? "text-[28px] leading-none"
-                                : "text-[22px] leading-tight"
+                                ? "text-[22px] sm:text-[28px] leading-none"
+                                : "text-[19px] sm:text-[22px] leading-tight"
                             }`}
                           >
                             {islandLayout === "large" ? active.groupedCode : active.rawCode}
@@ -409,7 +409,7 @@ export function DynamicIslandShowcase() {
                   </span>
                 </div>
 
-                <div className="mt-2.5 text-center font-code text-[32px] font-bold tracking-[0.06em] text-[var(--ink)]">
+                <div className="mt-2.5 text-center font-code text-[26px] sm:text-[32px] font-bold tracking-[0.06em] text-[var(--ink)]">
                   {active.groupedCode}
                 </div>
 
@@ -477,7 +477,7 @@ export function DynamicIslandShowcase() {
 
       {/* Incoming SMS Sample Switcher */}
       <div className="mt-4 w-full max-w-[360px] rounded-2xl border border-[var(--hairline)] bg-[var(--bg-surface)]/80 px-3.5 py-2.5">
-        <div className="flex items-center justify-between text-[11px] font-medium text-[var(--ink-secondary)]">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] font-medium text-[var(--ink-secondary)]">
           <span>{isZh ? "模拟收到短信（点击切换体验）：" : "Simulate incoming SMS:"}</span>
           <span className="text-[var(--action)]">
             {isZh ? "点击灵动岛可收起" : "Tap island to fold"}

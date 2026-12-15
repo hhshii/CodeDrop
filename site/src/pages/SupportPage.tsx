@@ -122,12 +122,12 @@ export function SupportPage() {
 
   return (
     <SiteLayout active="support">
-      <div className="mx-auto max-w-4xl px-5 pt-12 pb-16 sm:px-8 sm:pt-16">
+      <div className="mx-auto max-w-4xl px-4 pt-9 pb-14 sm:px-8 sm:pt-16 sm:pb-16">
         <div className="inline-flex items-center gap-2 rounded-full bg-[var(--soft)] px-3.5 py-1 text-[12px] font-semibold text-[var(--action)]">
           <span>{isZh ? "帮助与支持 · App Store Support" : "Help & Support"}</span>
         </div>
 
-        <h1 className="mt-4 text-[34px] font-bold tracking-[-0.03em] text-[var(--ink)] sm:text-[42px]">
+        <h1 className="mt-4 text-[28px] font-bold tracking-[-0.03em] text-[var(--ink)] sm:text-[42px]">
           {isZh ? "配置指南与常见问题" : "Setup Guide & FAQ"}
         </h1>
 
@@ -174,9 +174,11 @@ export function SupportPage() {
                     type="button"
                     onClick={() => setOpenIndex(isOpen ? null : idx)}
                     aria-expanded={isOpen}
-                    className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left cursor-pointer hover:bg-[var(--bg-canvas)]/50 transition-colors"
+                    className="flex w-full items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5 text-left cursor-pointer hover:bg-[var(--bg-canvas)]/50 transition-colors"
                   >
-                    <span className="text-[15px] font-semibold text-[var(--ink)]">{item.q}</span>
+                    <span className="text-[14px] sm:text-[15px] font-semibold text-[var(--ink)]">
+                      {item.q}
+                    </span>
                     <svg
                       className={`shrink-0 text-[var(--ink-secondary)] transition-transform duration-200 ${
                         isOpen ? "rotate-180" : ""
@@ -194,7 +196,7 @@ export function SupportPage() {
                     </svg>
                   </button>
                   {isOpen && (
-                    <div className="px-6 pb-5 pt-0 text-[14px] leading-[1.75] text-[var(--ink-secondary)]">
+                    <div className="px-4 pb-4 sm:px-6 sm:pb-5 pt-0 text-[14px] leading-[1.75] text-[var(--ink-secondary)]">
                       {item.a}
                     </div>
                   )}
@@ -227,9 +229,9 @@ export function SupportPage() {
                   v{SITE_CONFIG.version}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4">
+              <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
                 <dt className="text-[var(--ink-secondary)]">Bundle ID</dt>
-                <dd className="m-0 font-code text-[13px] text-[var(--ink)]">
+                <dd className="m-0 font-code text-[13px] text-[var(--ink)] break-all">
                   {SITE_CONFIG.bundleId}
                 </dd>
               </div>
