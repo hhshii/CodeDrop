@@ -9,15 +9,15 @@ export function TermsPage() {
     ? [
         {
           title: "1. 服务说明",
-          body: "CodeDrop 是一款运行于 iPhone 本机的短信验证码辅助提取与复制工具。使用本应用即表示您同意本使用条款及隐私政策。",
+          body: "CodeDrop 是一款运行于 iPhone 本机的验证码辅助提取与复制工具，可用于处理您通过快捷指令或手动方式提供的短信、邮件与各类 App 通知文本。使用本应用即表示您同意本使用条款及隐私政策。",
         },
         {
           title: "2. 服务名称辨认免责声明",
-          body: "CodeDrop 会尝试从短信签名、与验证码匹配的域名或正文上下文中提取来源服务名称（例如网站或应用名）。显示的名称仅供您快速辨认，无法验证或证明短信发送方的真实身份。请始终在确认操作安全后再输入验证码，切勿向陌生人泄露任何验证码。",
+          body: "CodeDrop 会尝试从消息签名、通知标题、与验证码匹配的域名或正文上下文中提取来源服务名称（例如网站、邮箱或应用名）。显示的名称仅供您快速辨认，无法验证或证明发送方的真实身份。请始终在确认操作安全后再输入验证码，切勿向陌生人泄露任何验证码。",
         },
         {
           title: "3. 可复制时长与实际有效期",
-          body: "您在 CodeDrop 中设置的「可复制时长」（30 秒至 60 分钟）仅控制实时活动及历史记录中「复制」入口的可用期限，无法延长短信服务商或发码平台实际设定的验证码有效期。",
+          body: "您在 CodeDrop 中设置的「可复制时长」（30 秒至 60 分钟）仅控制实时活动及历史记录中「复制」入口的可用期限，无法延长发码平台实际设定的验证码有效期。",
         },
         {
           title: "4. 系统快捷指令与 iOS 平台依赖",
@@ -35,11 +35,11 @@ export function TermsPage() {
     : [
         {
           title: "1. Scope of Service",
-          body: "CodeDrop is a local utility for iPhone that helps extract and copy one-time verification codes from SMS text provided by you. By using CodeDrop, you agree to these Terms of Use and our Privacy Policy.",
+          body: "CodeDrop is a local utility for iPhone that helps extract and copy one-time verification codes from SMS, email, and app notification text provided by you. By using CodeDrop, you agree to these Terms of Use and our Privacy Policy.",
         },
         {
           title: "2. Service Name Disclaimer",
-          body: "CodeDrop attempts to infer a service name from SMS signatures, matching domains, or surrounding text. Displayed service names are for visual convenience only and do not verify or authenticate the identity of the SMS sender. Never share one-time verification codes with untrusted parties.",
+          body: "CodeDrop attempts to infer a service name from message signatures, notification titles, matching domains, or surrounding text. Displayed service names are for visual convenience only and do not verify or authenticate the identity of the sender. Never share one-time verification codes with untrusted parties.",
         },
         {
           title: "3. Copyable Duration vs. Issuer Expiration",

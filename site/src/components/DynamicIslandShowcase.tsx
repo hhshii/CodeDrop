@@ -4,6 +4,8 @@ import { BrandMark } from "./BrandMark.tsx";
 
 interface SampleCode {
   id: string;
+  channelZh: string;
+  channelEn: string;
   serviceZh: string;
   serviceEn: string;
   rawCode: string;
@@ -16,6 +18,8 @@ interface SampleCode {
 const SAMPLE_CODES: SampleCode[] = [
   {
     id: "github",
+    channelZh: "短信",
+    channelEn: "SMS",
     serviceZh: "GitHub",
     serviceEn: "GitHub",
     rawCode: "048291",
@@ -26,17 +30,21 @@ const SAMPLE_CODES: SampleCode[] = [
     initialSeconds: 168,
   },
   {
-    id: "apple",
-    serviceZh: "Apple 账户",
-    serviceEn: "Apple Account",
+    id: "gmail",
+    channelZh: "邮件通知",
+    channelEn: "Email",
+    serviceZh: "Gmail · Apple",
+    serviceEn: "Gmail · Apple",
     rawCode: "729418",
     groupedCode: "729 418",
-    smsPreviewZh: "你的 Apple 账户代码为：729418。请勿与他人共享。",
-    smsPreviewEn: "Your Apple Account Code is: 729418. Do not share it with anyone.",
+    smsPreviewZh: "邮件通知 · Apple 账户｜副标题：验证您的电子邮件地址 — 代码 729418",
+    smsPreviewEn: "Mail Notification · Apple Account | Subtitle: Verify your email — Code 729418",
     initialSeconds: 142,
   },
   {
     id: "bank",
+    channelZh: "App 通知",
+    channelEn: "App Alert",
     serviceZh: "招商银行",
     serviceEn: "CMB Bank",
     rawCode: "83912046",
@@ -496,10 +504,14 @@ export function DynamicIslandShowcase() {
         )}
       </div>
 
-      {/* Incoming SMS Sample Switcher */}
+      {/* Incoming Notification / SMS Sample Switcher */}
       <div className="mt-4 w-full max-w-[360px] rounded-2xl border border-[var(--hairline)] bg-[var(--bg-surface)]/80 px-3.5 py-2.5">
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] font-medium text-[var(--ink-secondary)]">
-          <span>{isZh ? "模拟收到短信（点击切换体验）：" : "Simulate incoming SMS:"}</span>
+          <span>
+            {isZh
+              ? "模拟收到短信 / 邮件 / 通知（点击切换）："
+              : "Simulate SMS, email & app alerts:"}
+          </span>
           <span className="text-[var(--action)]">
             {isZh ? "点击灵动岛可收起" : "Tap island to fold"}
           </span>
@@ -519,7 +531,7 @@ export function DynamicIslandShowcase() {
                   : "bg-[var(--bg-canvas)] text-[var(--ink-secondary)] hover:text-[var(--ink)]"
               }`}
             >
-              {isZh ? item.serviceZh : item.serviceEn} ·{" "}
+              {isZh ? item.channelZh : item.channelEn} ·{" "}
               <span className="font-code">{item.rawCode}</span>
             </button>
           ))}

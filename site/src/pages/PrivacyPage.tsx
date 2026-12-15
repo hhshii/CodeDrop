@@ -18,19 +18,19 @@ export function PrivacyPage() {
           id: "summary",
           title: "1. 核心承诺：不收集任何个人数据",
           paragraphs: [
-            "CodeDrop 是一款完全在您的 iPhone 本机运行的短信验证码识别与复制工具。我们不收集、不存储、不传输、不出售也不与任何第三方共享您的任何个人数据、短信内容、验证码或使用习惯。",
+            "CodeDrop 是一款完全在您的 iPhone 本机运行的验证码识别与复制工具，支持短信、邮件与各类 App 通知。我们不收集、不存储、不传输、不出售也不与任何第三方共享您的任何个人数据、通知或短信内容、验证码或使用习惯。",
             "对应 Apple App Store 的「App 隐私」标签，CodeDrop 的数据收集类别为：不收集任何数据（Data Not Collected）。",
           ],
         },
         {
           id: "sms",
-          title: "2. 短信内容如何被处理",
+          title: "2. 通知与短信内容如何被处理",
           paragraphs: [
-            "CodeDrop 无法、也不会主动扫描或读取您的「信息」收件箱。App 仅在以下两种由您主动触发的情况下，在设备内存中接收单条文本：",
+            "CodeDrop 无法、也不会主动扫描或读取您的「信息」收件箱、邮件收件箱或其他 App 的通知历史。App 仅在以下由您主动触发的情况下，在设备内存中接收单条文本（例如通知标题、副标题与正文）：",
           ],
           bullets: [
-            "您自行在系统「快捷指令」中配置并启用的「收到信息」个人自动化将符合关键词的短信正文传入 CodeDrop；",
-            "您在 App 的手动识别入口中主动输入、粘贴或拖入短信文本。",
+            "您自行在系统「快捷指令」中配置并启用的「通知」个人自动化（如信息、邮件、银行、社交等您选定的 App）或「收到信息」个人自动化将对应文本传入 CodeDrop；",
+            "您在 App 的手动识别入口中主动输入、粘贴或拖入包含验证码的文本。",
           ],
         },
         {
@@ -38,7 +38,7 @@ export function PrivacyPage() {
           title: "3. 端侧识别、Core ML 与可选 Apple Intelligence",
           paragraphs: [
             "验证码的提取、服务名称识别与歧义判断全部在您的 iPhone 本机完成（结合本地规则引擎与本机 Core ML 模型）。",
-            "若您的设备支持且您在设置中主动开启了 Apple Intelligence 辅助识别，CodeDrop 会先将文本中的非候选数字遮罩，并将候选验证码替换为占位符（例如 [C1]、[C2]），再调用系统本机的 FoundationModels（SystemLanguageModel）进行推理。整个过程均在设备端运行，不会将短信发送至开发者服务器。",
+            "若您的设备支持且您在设置中主动开启了 Apple Intelligence 辅助识别，CodeDrop 会先将文本中的非候选数字遮罩，并将候选验证码替换为占位符（例如 [C1]、[C2]），再调用系统本机的 FoundationModels（SystemLanguageModel）进行推理。整个过程均在设备端运行，不会将任何消息发送至开发者服务器。",
           ],
         },
         {
@@ -46,7 +46,7 @@ export function PrivacyPage() {
           title: "4. 本机存储与历史记录",
           paragraphs: [
             "为了在概览、灵动岛、小组件与历史记录中展示最近收到的验证码，CodeDrop 仅在您的设备受保护的本地容器 / 钥匙串（Keychain）中保存最多 200 条记录。每条记录仅包含：提取出的验证码、识别到的来源服务名（如有）、来源类型（快捷指令或手动）以及接收与到期时间。",
-            "短信完整正文绝不会被写入历史记录或持久化存储。您可以随时在「历史」页面向左轻扫删除单条记录，或点击右上角清除按钮一键清空所有历史与当前验证码；卸载 App 亦会移除本地数据。",
+            "通知与短信完整正文绝不会被写入历史记录或持久化存储。您可以随时在「历史」页面向左轻扫删除单条记录，或点击右上角清除按钮一键清空所有历史与当前验证码；卸载 App 亦会移除本地数据。",
           ],
         },
         {
@@ -93,18 +93,18 @@ export function PrivacyPage() {
           id: "summary",
           title: "1. Core Commitment: Data Not Collected",
           paragraphs: [
-            "CodeDrop is an on-device verification code utility built for iPhone. We do not collect, transmit, store on external servers, sell, or share any personal data, SMS messages, verification codes, or usage analytics.",
+            "CodeDrop is an on-device verification code utility built for iPhone supporting SMS, email, and app notifications. We do not collect, transmit, store on external servers, sell, or share any personal data, messages, notification text, verification codes, or usage analytics.",
             'For the Apple App Store "App Privacy" nutrition label, CodeDrop falls under: Data Not Collected.',
           ],
         },
         {
           id: "sms",
-          title: "2. How SMS Text Is Processed",
+          title: "2. How Notification & SMS Text Is Processed",
           paragraphs: [
-            "CodeDrop cannot and does not scan or read your Messages inbox. Message text is processed strictly in memory on your iPhone only when explicitly provided by you through:",
+            "CodeDrop cannot and does not scan or read your Messages inbox, Mail inbox, or other apps’ notification history. Text (such as a notification’s Title, Subtitle, and Body) is processed strictly in memory on your iPhone only when explicitly provided by you through:",
           ],
           bullets: [
-            "A personal Messages automation that you configure and enable in Apple Shortcuts to pass matching SMS text to CodeDrop; or",
+            "A personal Notification automation (for Messages, Mail, Gmail, banking, social, or other apps you choose) or Messages automation that you configure and enable in Apple Shortcuts; or",
             "Text you manually type, paste, or drag into CodeDrop’s manual recognition composer.",
           ],
         },
@@ -121,7 +121,7 @@ export function PrivacyPage() {
           title: "4. Local Storage & History",
           paragraphs: [
             "To display active and recent codes in the app, Live Activities, and Widgets, CodeDrop stores up to 200 records locally on your device using protected local storage and iOS Keychain. Each entry contains only the extracted code, optional detected service name, capture source (shortcut or manual), and timestamps.",
-            "Full SMS message bodies are never written to history or persisted to disk. You can swipe to delete any individual code or clear all history and active codes at any time inside the History tab. Uninstalling the app removes local storage.",
+            "Full SMS and notification bodies are never written to history or persisted to disk. You can swipe to delete any individual code or clear all history and active codes at any time inside the History tab. Uninstalling the app removes local storage.",
           ],
         },
         {

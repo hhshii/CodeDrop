@@ -11,13 +11,13 @@ export function HomePage() {
     ? [
         {
           num: "01",
-          title: "短信自动化触发",
-          desc: "通过 iPhone 系统「快捷指令」的「信息」自动化传入新短信。CodeDrop 绝不扫描或读取你的收件箱。",
+          title: "通知或短信自动化触发",
+          desc: "推荐开启「通知触发」：1 条快捷指令即可同时覆盖信息、邮件（Mail / Gmail / Outlook）、银行与社交 App，也支持传统短信关键词触发，绝不扫描收件箱。",
         },
         {
           num: "02",
           title: "本机毫秒级识别",
-          desc: "结合规则引擎、Core ML 与可选端侧 Apple Intelligence，支持 12 种语言与前导零，自动排除歧义数字。",
+          desc: "联合解析通知标题、副标题与正文，结合规则引擎、Core ML 与可选端侧 Apple Intelligence，支持 12 种语言与前导零，自动排除歧义数字。",
         },
         {
           num: "03",
@@ -28,13 +28,13 @@ export function HomePage() {
     : [
         {
           num: "01",
-          title: "Shortcuts Automation Trigger",
-          desc: "iPhone Messages automation passes incoming verification SMS directly to CodeDrop. Your inbox is never scanned.",
+          title: "Notification or SMS Trigger",
+          desc: "Use the recommended Notification trigger to cover Messages, Mail, Gmail, Outlook, banking, and social apps in one rule—or use SMS keywords. Your inbox is never scanned.",
         },
         {
           num: "02",
           title: "On-Device Extraction",
-          desc: "Combines heuristic rules, Core ML, and optional on-device Apple Intelligence across 12 languages while preserving leading zeros.",
+          desc: "Parses notification Title, Subtitle, and Body together via rules, Core ML, and optional on-device Apple Intelligence across 12 languages while preserving leading zeros.",
         },
         {
           num: "03",
@@ -46,31 +46,31 @@ export function HomePage() {
   const features = isZh
     ? [
         {
+          eyebrow: "短信 · 邮件 · 任意通知 App",
+          title: "不止短信，几乎所有通知都能接",
+          desc: "通过系统「通知」自动化同时传入标题、副标题与正文，完美兼容 Apple 邮件、Gmail、Outlook、银行与社交 App 推送的验证码；全语言免维护关键词。",
+          points: [
+            "1 条自动化覆盖信息、邮件、银行、社交等各类 App",
+            "自动读取副标题与正文（适配 Gmail / Mail 放码格式）",
+            "同样保留 12 语言短信关键词触发与手动粘贴入口",
+          ],
+        },
+        {
           eyebrow: "灵动岛与锁屏",
           title: "抬眼可见，锁屏隐匿",
           desc: "提供「并排」与「大字」两种灵动岛布局，六位和八位数字自动分组。锁屏卡片默认隐藏明文数字，解锁后方可复制。",
           points: [
-            "收起态显示水滴与连续数字",
-            "长按展开显示服务名与一键复制",
-            "确认写入剪贴板后才亮起绿色勾号",
-          ],
-        },
-        {
-          eyebrow: "精准多语言识别",
-          title: "懂前导零，也懂拒绝歧义",
-          desc: "支持 4–8 位验证码、分组数字、不同文字十进制数及 @域名 #验证码 标准格式；当正文存在多个冲突数字时主动放弃误选。",
-          points: [
-            "内建 12 种语言快捷指令模板",
-            "可选开启端侧 Apple Intelligence（数字脱敏推理）",
-            "未触发自动化时支持手动粘贴或拖入短信",
+            "收起态显示标识与连续数字，长按展开一键复制",
+            "精准识别 4–8 位验证码、前导零与 @域名 #验证码",
+            "确认写入剪贴板后才亮起绿色勾号，遇歧义主动放弃误选",
           ],
         },
         {
           eyebrow: "卡包式概览与本地历史",
-          title: "只存验证码，不存短信正文",
+          title: "只存验证码，不存通知或短信正文",
           desc: "首页可循环切换最近 10 条验证码，历史页支持按日期查看、按状态筛选和搜索最多 200 条记录；支持 30 秒至 60 分钟自定义可复制时长。",
           points: [
-            "短信原文绝不写入历史记录",
+            "通知与短信原文绝不写入历史记录",
             "向左轻扫单条删除，右上角一键清空",
             "9 档时长预设 + 任意分秒自定义",
           ],
@@ -81,38 +81,38 @@ export function HomePage() {
           desc: "每次复制最多保留 45 秒且不超过该码的有效期。需要粘贴到 Mac 或 iPad 时，可在设置中主动开启「跨设备复制」（通用剪贴板）。",
           points: [
             "默认仅限本机剪贴板（localOnly）",
-            "通知绝不携带验证码或短信正文",
+            "备用通知绝不携带验证码或通知正文",
             "受保护临时复制请求最多存活 30 秒",
           ],
         },
       ]
     : [
         {
+          eyebrow: "SMS · Email · Any Notification App",
+          title: "Beyond SMS. Works with Mail, Gmail & more.",
+          desc: "Notification automation passes Title, Subtitle, and Body together—catching OTPs from Messages, Apple Mail, Gmail, Outlook, banking, and social apps without maintaining keyword lists.",
+          points: [
+            "One rule covers Messages, Mail, banking & social apps",
+            "Reads Title + Subtitle + Body (built for Gmail & Mail)",
+            "Also supports 12-language SMS keywords & manual paste",
+          ],
+        },
+        {
           eyebrow: "Dynamic Island & Lock Screen",
           title: "Visible when active. Hidden when locked.",
           desc: "Switch between Inline and Large grouped layouts for 6- and 8-digit codes. On the Lock Screen, digits stay masked until you unlock.",
           points: [
-            "Compact pill shows droplet + code",
-            "Expanded view shows service name & Copy button",
-            "Green checkmark only after verified clipboard write",
-          ],
-        },
-        {
-          eyebrow: "12-Language On-Device Parser",
-          title: "Preserves leading zeros. Rejects ambiguity.",
-          desc: "Handles 4–8 digit codes, grouped numbers, non-Latin numerals, and @domain #code format — and safely declines when multiple codes conflict.",
-          points: [
-            "Localized Shortcut templates in 12 languages",
-            "Optional on-device Apple Intelligence with masked digits",
-            "Manual paste or drag-and-drop fallback anytime",
+            "Compact pill shows mark + code; expand to copy in one tap",
+            "Handles 4–8 digits, leading zeros, @domain #code & 12 languages",
+            "Green check only after verified write; declines ambiguous codes",
           ],
         },
         {
           eyebrow: "Wallet Deck & Local History",
-          title: "Keeps codes. Never stores SMS bodies.",
+          title: "Keeps codes. Never stores message bodies.",
           desc: "Cycle through your 10 most recent codes on Home, or search and filter up to 200 local records. Configure copyable duration from 30s to 60m.",
           points: [
-            "Full SMS text is never written to history",
+            "Full SMS & notification text is never written to history",
             "Swipe to delete individual codes or clear all",
             "9 quick presets plus custom minute/second timer",
           ],
@@ -123,7 +123,7 @@ export function HomePage() {
           desc: "Copied codes automatically expire within 45 seconds. Opt in to Cross-Device Copy whenever you want to paste straight onto your Mac or iPad.",
           points: [
             "Universal Clipboard is OFF by default",
-            "Notifications never include codes or SMS content",
+            "Fallback notifications never include codes or message text",
             "One-time local copy requests expire within 30s",
           ],
         },
@@ -134,14 +134,18 @@ export function HomePage() {
         { label: "数据收集", value: "不收集任何数据" },
         { label: "网络请求", value: "零联网 / 无服务器" },
         { label: "第三方追踪", value: "无广告 · 无分析 SDK" },
-        { label: "短信正文存储", value: "永不写入历史" },
+        { label: "原文存储", value: "永不写入历史" },
       ]
     : [
         { label: "Data Collection", value: "Data Not Collected" },
         { label: "Network Access", value: "Zero Servers / Offline" },
         { label: "Tracking", value: "No Ads · No Analytics" },
-        { label: "SMS Body Storage", value: "Never Saved" },
+        { label: "Message Text", value: "Never Saved" },
       ];
+
+  const supportedSources = isZh
+    ? ["信息短信", "邮件 / Gmail / Outlook", "银行与金融", "社交与工作 App"]
+    : ["Messages SMS", "Mail / Gmail / Outlook", "Banking", "Social & Work Apps"];
 
   return (
     <SiteLayout active="home">
@@ -187,9 +191,21 @@ export function HomePage() {
 
               <p className="hero-support-1 mt-4 max-w-xl text-[15px] leading-[1.68] text-[var(--ink-secondary)] sm:mt-5 sm:text-[17px]">
                 {isZh
-                  ? "CodeDrop 通过 iPhone「信息」自动化在后台即时提取短信验证码，并呈现在灵动岛与实时活动中。日常收码无需打开 App，零网络请求，绝不保存短信原文。"
-                  : "CodeDrop uses iPhone Messages automation to extract one-time verification codes completely on-device and surface them in Dynamic Island and Live Activities. Zero app switching, zero servers, zero SMS text stored."}
+                  ? "无论是短信、邮件（Apple 邮件 / Gmail / Outlook）还是银行与社交 App 通知，CodeDrop 通过 iPhone 快捷指令在后台本机提取验证码并呈现在灵动岛。零网络请求，绝不保存原文。"
+                  : "Whether a verification code arrives by SMS, email (Mail, Gmail, Outlook), or a banking or social app notification, CodeDrop extracts it 100% on-device into Dynamic Island. Zero app switching, zero servers, zero message text stored."}
               </p>
+
+              {/* Supported Sources Strip */}
+              <div className="hero-support-1 mt-4 flex flex-wrap gap-1.5">
+                {supportedSources.map((src) => (
+                  <span
+                    key={src}
+                    className="inline-flex items-center rounded-full border border-[var(--hairline)] bg-[var(--bg-surface)]/80 px-2.5 py-1 text-[12px] font-medium text-[var(--ink-secondary)]"
+                  >
+                    {src}
+                  </span>
+                ))}
+              </div>
 
               {/* CTA Buttons */}
               <div className="hero-support-2 mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
@@ -395,8 +411,8 @@ export function HomePage() {
                 </h2>
                 <p className="mt-3 text-[14px] sm:text-[15px] leading-[1.7] text-[var(--ink-secondary)]">
                   {isZh
-                    ? "验证码关乎你的账户安全。CodeDrop 在代码层面不含任何网络请求、账号系统、统计分析或第三方 SDK。你收到的每一条短信都在你的 iPhone 本机完成解析并即时丢弃正文。"
-                    : "Verification codes guard your accounts. CodeDrop contains zero network code, zero user accounts, zero analytics, and zero third-party SDKs. Every message stays strictly inside your iPhone and its full text is discarded immediately after extraction."}
+                    ? "验证码关乎你的账户安全。CodeDrop 在代码层面不含任何网络请求、账号系统、统计分析或第三方 SDK。你收到的每一条短信或通知都在你的 iPhone 本机完成解析并即时丢弃正文。"
+                    : "Verification codes guard your accounts. CodeDrop contains zero network code, zero user accounts, zero analytics, and zero third-party SDKs. Every SMS or notification stays strictly inside your iPhone and its full text is discarded immediately after extraction."}
                 </p>
 
                 <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap gap-2.5 sm:gap-3">
