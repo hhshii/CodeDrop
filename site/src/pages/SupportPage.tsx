@@ -180,7 +180,7 @@ export function SupportPage() {
                       {item.q}
                     </span>
                     <svg
-                      className={`shrink-0 text-[var(--ink-secondary)] transition-transform duration-200 ${
+                      className={`shrink-0 text-[var(--ink-secondary)] transition-transform duration-200 ease-out ${
                         isOpen ? "rotate-180" : ""
                       }`}
                       width="18"
@@ -195,11 +195,13 @@ export function SupportPage() {
                       <path d="m6 9 6 6 6-6" />
                     </svg>
                   </button>
-                  {isOpen && (
-                    <div className="px-4 pb-4 sm:px-6 sm:pb-5 pt-0 text-[14px] leading-[1.75] text-[var(--ink-secondary)]">
-                      {item.a}
+                  <div className="faq-panel" data-open={isOpen ? "true" : "false"}>
+                    <div>
+                      <div className="px-4 pb-4 sm:px-6 sm:pb-5 pt-0 text-[14px] leading-[1.75] text-[var(--ink-secondary)]">
+                        {item.a}
+                      </div>
                     </div>
-                  )}
+                  </div>
                 </div>
               );
             })}

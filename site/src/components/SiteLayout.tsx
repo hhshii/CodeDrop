@@ -178,7 +178,7 @@ export function SiteLayout({ active, children }: SiteLayoutProps) {
           <nav
             id="mobile-nav"
             aria-label="Mobile"
-            className="sm:hidden border-t border-[var(--hairline)] bg-[var(--bg-surface)]/95 px-4 py-3"
+            className="mobile-drawer sm:hidden border-t border-[var(--hairline)] bg-[var(--bg-surface)]/95 px-4 py-3"
           >
             <div className="flex flex-col gap-1">
               {mobileNavItems.map((item) => {
@@ -212,8 +212,8 @@ export function SiteLayout({ active, children }: SiteLayoutProps) {
 
       <main className="flex-1 min-w-0">{children}</main>
 
-      <footer className="mt-16 sm:mt-20 border-t border-[var(--hairline)] bg-[var(--bg-surface)]/70">
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-10">
+      <footer className="safe-footer mt-16 sm:mt-20 border-t border-[var(--hairline)] bg-[var(--bg-surface)]/70">
+        <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-8 sm:pt-10">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3 min-w-0">
               <BrandMark size={28} className="shrink-0 rounded-[7px]" />

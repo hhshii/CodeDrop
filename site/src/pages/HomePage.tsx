@@ -160,7 +160,7 @@ export function HomePage() {
           <div className="grid items-center gap-10 sm:gap-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14">
             {/* Editorial Copy Column */}
             <div className="min-w-0">
-              <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-[12px] font-medium text-[var(--ink-secondary)] shadow-xs">
+              <div className="hero-pill inline-flex max-w-full items-center gap-2 rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-[12px] font-medium text-[var(--ink-secondary)] shadow-xs">
                 <BrandMark size={16} variant="droplet" className="shrink-0" />
                 <span className="truncate">
                   {isZh
@@ -169,7 +169,7 @@ export function HomePage() {
                 </span>
               </div>
 
-              <h1 className="mt-5 text-[32px] font-bold leading-[1.12] tracking-[-0.03em] text-[var(--ink)] sm:mt-6 sm:text-[44px] lg:text-[52px] lg:leading-[1.08]">
+              <h1 className="hero-lead mt-5 text-[32px] font-bold leading-[1.12] tracking-[-0.03em] text-[var(--ink)] sm:mt-6 sm:text-[44px] lg:text-[52px] lg:leading-[1.08]">
                 {isZh ? (
                   <>
                     验证码一到，
@@ -185,14 +185,14 @@ export function HomePage() {
                 )}
               </h1>
 
-              <p className="mt-4 max-w-xl text-[15px] leading-[1.68] text-[var(--ink-secondary)] sm:mt-5 sm:text-[17px]">
+              <p className="hero-support-1 mt-4 max-w-xl text-[15px] leading-[1.68] text-[var(--ink-secondary)] sm:mt-5 sm:text-[17px]">
                 {isZh
                   ? "CodeDrop 通过 iPhone「信息」自动化在后台即时提取短信验证码，并呈现在灵动岛与实时活动中。日常收码无需打开 App，零网络请求，绝不保存短信原文。"
                   : "CodeDrop uses iPhone Messages automation to extract one-time verification codes completely on-device and surface them in Dynamic Island and Live Activities. Zero app switching, zero servers, zero SMS text stored."}
               </p>
 
               {/* CTA Buttons */}
-              <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
+              <div className="hero-support-2 mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
                 <a
                   href={SITE_CONFIG.appStoreReady ? SITE_CONFIG.appStoreUrl : "#download"}
                   target={SITE_CONFIG.appStoreReady ? "_blank" : undefined}
@@ -272,7 +272,7 @@ export function HomePage() {
             </div>
 
             {/* Interactive Phone & Dynamic Island Demo */}
-            <div className="flex min-w-0 justify-center lg:justify-end">
+            <div className="hero-showcase flex min-w-0 justify-center lg:justify-end">
               <DynamicIslandShowcase />
             </div>
           </div>
@@ -295,7 +295,7 @@ export function HomePage() {
             {steps.map((step) => (
               <div
                 key={step.num}
-                className="surface-card rounded-[24px] sm:rounded-[26px] p-5 sm:p-7"
+                className="surface-card card-interactive rounded-[24px] sm:rounded-[26px] p-5 sm:p-7"
               >
                 <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--soft)] font-code text-[13px] font-bold text-[var(--action)]">
                   {step.num}
@@ -328,7 +328,7 @@ export function HomePage() {
             {features.map((item) => (
               <article
                 key={item.title}
-                className="surface-card rounded-[24px] sm:rounded-[28px] p-5 sm:p-8 flex flex-col justify-between"
+                className="surface-card card-interactive rounded-[24px] sm:rounded-[28px] p-5 sm:p-8 flex flex-col justify-between"
               >
                 <div>
                   <div className="text-[12px] font-semibold tracking-[0.02em] text-[var(--action)]">

@@ -63,6 +63,7 @@ export function DynamicIslandShowcase() {
   const [islandLayout, setIslandLayout] = useState<"inline" | "large">("inline");
   const [surfaceMode, setSurfaceMode] = useState<"island" | "lockscreen">("island");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [pulseKey, setPulseKey] = useState(1);
   const [remaining, setRemaining] = useState<number[]>(() =>
     SAMPLE_CODES.map((c) => c.initialSeconds),
   );
@@ -90,6 +91,7 @@ export function DynamicIslandShowcase() {
 
   const handleCopy = (code: SampleCode) => {
     setCopiedId(code.id);
+    setPulseKey((k) => k + 1);
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(code.rawCode).catch(() => {});
     }
@@ -99,6 +101,7 @@ export function DynamicIslandShowcase() {
     setActiveIndex(index);
     setCopiedId(null);
     setIslandExpanded(true);
+    setPulseKey((k) => k + 1);
   };
 
   const serviceName = isZh ? active.serviceZh : active.serviceEn;
@@ -115,7 +118,7 @@ export function DynamicIslandShowcase() {
           <button
             type="button"
             onClick={() => setSurfaceMode("island")}
-            className={`rounded-full px-3 py-1 font-medium transition-colors cursor-pointer ${
+            className={`pressable rounded-full px-3 py-1 font-medium cursor-pointer ${
               surfaceMode === "island"
                 ? "bg-[var(--action)] text-white"
                 : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
@@ -126,7 +129,7 @@ export function DynamicIslandShowcase() {
           <button
             type="button"
             onClick={() => setSurfaceMode("lockscreen")}
-            className={`rounded-full px-3 py-1 font-medium transition-colors cursor-pointer ${
+            className={`pressable rounded-full px-3 py-1 font-medium cursor-pointer ${
               surfaceMode === "lockscreen"
                 ? "bg-[var(--action)] text-white"
                 : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
@@ -148,7 +151,7 @@ export function DynamicIslandShowcase() {
                 setIslandLayout("inline");
                 setIslandExpanded(true);
               }}
-              className={`rounded-full px-3 py-1 font-medium transition-colors cursor-pointer ${
+              className={`pressable rounded-full px-3 py-1 font-medium cursor-pointer ${
                 islandLayout === "inline"
                   ? "bg-[var(--soft)] text-[var(--action)]"
                   : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
@@ -162,7 +165,7 @@ export function DynamicIslandShowcase() {
                 setIslandLayout("large");
                 setIslandExpanded(true);
               }}
-              className={`rounded-full px-3 py-1 font-medium transition-colors cursor-pointer ${
+              className={`pressable rounded-full px-3 py-1 font-medium cursor-pointer ${
                 islandLayout === "large"
                   ? "bg-[var(--soft)] text-[var(--action)]"
                   : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
@@ -223,7 +226,10 @@ export function DynamicIslandShowcase() {
                     )}
                   </div>
 
-                  <div className="mt-3 flex items-center justify-between gap-3">
+                  <div
+                    key={`${active.id}-${islandLayout}-${String(isCopied)}`}
+                    className="state-swap mt-3 flex items-center justify-between gap-3"
+                  >
                     {isCopied ? (
                       <div className="flex items-center gap-2 py-1 text-[#42d97b]">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -311,7 +317,10 @@ export function DynamicIslandShowcase() {
 
         {/* Phone Screen Interior */}
         {surfaceMode === "lockscreen" ? (
-          <div className="mt-4 rounded-[32px] bg-gradient-to-b from-[#0f172a] via-[#132241] to-[#090d19] px-4 pb-6 pt-7 text-white min-h-[416px] flex flex-col justify-between">
+          <div
+            key="lockscreen"
+            className="state-swap mt-4 rounded-[32px] bg-gradient-to-b from-[#0f172a] via-[#132241] to-[#090d19] px-4 pb-6 pt-7 text-white min-h-[388px] sm:min-h-[416px] flex flex-col justify-between"
+          >
             <div className="text-center">
               <div className="text-[12px] font-medium text-white/70">
                 {isZh ? "12 月 16 日 星期三" : "Wednesday, December 16"}
@@ -378,8 +387,11 @@ export function DynamicIslandShowcase() {
             </div>
           </div>
         ) : (
-          <div className="mt-4 flex flex-col justify-between min-h-[416px] px-1 pb-2">
-            {/* App Overview Header + Droplet Ripple */}
+          <div
+            key="overview"
+            className="state-swap mt-4 flex flex-col justify-between min-h-[388px] sm:min-h-[416px] px-1 pb-2"
+          >
+            {/* App Overview Header + Causal Single-Shot Ripple */}
             <div>
               <div className="flex items-center justify-between px-1">
                 <span className="text-[19px] font-bold tracking-[-0.02em] text-[var(--ink)]">
@@ -391,11 +403,17 @@ export function DynamicIslandShowcase() {
                 </span>
               </div>
 
-              {/* Ripple focal point */}
+              {/* Single-shot ripple synced to incoming SMS / copy event (zero idle loop) */}
               <div className="relative my-3.5 flex items-center justify-center py-2">
                 <div className="relative flex h-12 w-12 items-center justify-center">
-                  <span className="animate-ripple absolute inset-0 rounded-full border border-[var(--action)]/45" />
-                  <span className="animate-ripple-delay absolute inset-0 rounded-full border border-[var(--action)]/30" />
+                  <span
+                    key={`r1-${pulseKey}`}
+                    className="animate-ripple-once pointer-events-none absolute inset-0 rounded-full border border-[var(--action)]/50"
+                  />
+                  <span
+                    key={`r2-${pulseKey}`}
+                    className="animate-ripple-once-delay pointer-events-none absolute inset-0 rounded-full border border-[var(--action)]/30"
+                  />
                   <BrandMark size={36} variant="droplet" className="relative z-10" />
                 </div>
               </div>
@@ -409,7 +427,10 @@ export function DynamicIslandShowcase() {
                   </span>
                 </div>
 
-                <div className="mt-2.5 text-center font-code text-[26px] sm:text-[32px] font-bold tracking-[0.06em] text-[var(--ink)]">
+                <div
+                  key={active.id}
+                  className="state-swap mt-2.5 text-center font-code text-[26px] sm:text-[32px] font-bold tracking-[0.06em] text-[var(--ink)]"
+                >
                   {active.groupedCode}
                 </div>
 
