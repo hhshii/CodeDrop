@@ -58,7 +58,7 @@ export function HomePage() {
         {
           eyebrow: "灵动岛与锁屏",
           title: "抬眼可见，锁屏隐匿",
-          desc: "提供「并排」与「大字」两种灵动岛布局，六位和八位数字自动分组。锁屏卡片默认隐藏明文数字，解锁后方可复制。",
+          desc: "灵动岛清晰并排展示验证码与一键复制按钮，六位和八位数字自动分组。锁屏卡片默认隐藏明文数字，解锁后方可复制。",
           points: [
             "收起态显示标识与连续数字，长按展开一键复制",
             "精准识别 4–8 位验证码、前导零与 @域名 #验证码",
@@ -100,7 +100,7 @@ export function HomePage() {
         {
           eyebrow: "Dynamic Island & Lock Screen",
           title: "Visible when active. Hidden when locked.",
-          desc: "Switch between Inline and Large grouped layouts for 6- and 8-digit codes. On the Lock Screen, digits stay masked until you unlock.",
+          desc: "Dynamic Island surfaces your code inline alongside a one-tap Copy button with automatic 6- and 8-digit grouping. On the Lock Screen, digits stay masked until you unlock.",
           points: [
             "Compact pill shows mark + code; expand to copy in one tap",
             "Handles 4–8 digits, leading zeros, @domain #code & 12 languages",
