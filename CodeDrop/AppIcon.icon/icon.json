@@ -3,8 +3,8 @@
     {
       "value": {
         "linear-gradient": [
-          "extended-srgb:0.18039,0.41961,1.00000,1.00000",
-          "extended-srgb:0.10980,0.14510,0.61961,1.00000"
+          "extended-srgb:0.99608,0.99608,1.00000,1.00000",
+          "extended-srgb:0.91765,0.94510,0.98824,1.00000"
         ]
       }
     },
@@ -12,8 +12,8 @@
       "appearance": "dark",
       "value": {
         "linear-gradient": [
-          "extended-srgb:0.08235,0.11373,0.23922,1.00000",
-          "extended-srgb:0.03137,0.04706,0.12157,1.00000"
+          "extended-srgb:0.14510,0.16078,0.20392,1.00000",
+          "extended-srgb:0.06275,0.07059,0.09804,1.00000"
         ]
       }
     },
@@ -31,15 +31,15 @@
     {
       "layers": [
         {
-          "image-name": "CodeMark.svg",
-          "name": "CodeMark",
+          "image-name": "CodeDots.svg",
+          "name": "CodeDots",
           "glass": true,
           "fill-specializations": [
             {
               "value": {
                 "linear-gradient": [
                   "extended-srgb:1.00000,1.00000,1.00000,1.00000",
-                  "extended-srgb:0.91765,0.94510,1.00000,1.00000"
+                  "extended-srgb:0.92549,0.95686,1.00000,1.00000"
                 ]
               }
             },
@@ -48,7 +48,7 @@
               "value": {
                 "linear-gradient": [
                   "extended-srgb:1.00000,1.00000,1.00000,1.00000",
-                  "extended-srgb:0.86275,0.90588,1.00000,1.00000"
+                  "extended-srgb:0.89020,0.93333,1.00000,1.00000"
                 ]
               }
             },
@@ -65,7 +65,7 @@
       "lighting": "combined",
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.22
+        "opacity": 0.16
       },
       "translucency": {
         "enabled": false,
@@ -75,15 +75,15 @@
     {
       "layers": [
         {
-          "image-name": "Drop.svg",
-          "name": "Drop",
+          "image-name": "FrontCard.svg",
+          "name": "FrontCard",
           "glass": true,
           "fill-specializations": [
             {
               "value": {
                 "linear-gradient": [
-                  "extended-srgb:0.47843,0.90588,1.00000,1.00000",
-                  "extended-srgb:0.29412,0.41961,1.00000,1.00000"
+                  "extended-srgb:0.14902,0.56863,1.00000,1.00000",
+                  "extended-srgb:0.00000,0.36863,0.91373,1.00000"
                 ]
               }
             },
@@ -91,8 +91,8 @@
               "appearance": "dark",
               "value": {
                 "linear-gradient": [
-                  "extended-srgb:0.43137,0.85882,1.00000,1.00000",
-                  "extended-srgb:0.27451,0.34902,1.00000,1.00000"
+                  "extended-srgb:0.20392,0.61176,1.00000,1.00000",
+                  "extended-srgb:0.03137,0.38824,0.92941,1.00000"
                 ]
               }
             },
@@ -100,8 +100,8 @@
               "appearance": "tinted",
               "value": {
                 "linear-gradient": [
-                  "extended-srgb:0.87843,0.88627,0.90980,1.00000",
-                  "extended-srgb:0.61176,0.63137,0.68235,1.00000"
+                  "extended-srgb:0.89412,0.90196,0.92549,1.00000",
+                  "extended-srgb:0.65098,0.67059,0.72157,1.00000"
                 ]
               }
             }
@@ -112,7 +112,54 @@
       "lighting": "combined",
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.3
+        "opacity": 0.28
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.3
+      }
+    },
+    {
+      "layers": [
+        {
+          "image-name": "BackCard.svg",
+          "name": "BackCard",
+          "glass": true,
+          "fill-specializations": [
+            {
+              "value": {
+                "linear-gradient": [
+                  "extended-srgb:0.21961,0.90196,0.86667,1.00000",
+                  "extended-srgb:0.12549,0.69020,0.99216,1.00000"
+                ]
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "extended-srgb:0.21176,0.87059,0.84706,1.00000",
+                  "extended-srgb:0.11765,0.63529,0.96863,1.00000"
+                ]
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "linear-gradient": [
+                  "extended-srgb:0.65098,0.66667,0.70588,1.00000",
+                  "extended-srgb:0.43922,0.45490,0.49804,1.00000"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "specular": true,
+      "lighting": "combined",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.2
       },
       "translucency": {
         "enabled": true,

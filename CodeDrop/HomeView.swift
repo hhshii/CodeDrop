@@ -5,11 +5,13 @@ struct HomeView: View {
     let isSelected: Bool
 
     @Environment(\.scenePhase) private var scene
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var composer = CodeComposer()
     @State private var showingEditor = false
     @State private var showingSetup = false
     @State private var showingGuide = false
     @State private var deckExpanded = false
+    @State private var selectedCodeID: String?
     @State private var walletPosition = ScrollPosition(edge: .top)
     @State private var duplicateNotice = false
     @State private var targeting = false
@@ -45,21 +47,24 @@ struct HomeView: View {
             }
         }
         .foregroundStyle(DesignTokens.Colors.ink)
-        .background(DesignTokens.Colors.groupedBackground.ignoresSafeArea())
+        .background { HomeAmbientBackground() }
         .navigationTitle("验证码")
         .toolbarTitleDisplayMode(.large)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("添加验证码", systemImage: "plus") {
-                    showingEditor = true
+            if #available(iOS 27.0, *) {
+                ToolbarItem(placement: .topBarPinnedTrailing) {
+                    Button("添加验证码", systemImage: "plus") {
+                        showingEditor = true
+                    }
+                    .disabled(!inbox.historyLoaded || inbox.historyUnavailable)
+                    .accessibilityHint("输入或粘贴短信")
                 }
-                .disabled(!inbox.historyLoaded || inbox.historyUnavailable)
-                .accessibilityHint("输入或粘贴短信")
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
+                ToolbarOverflowMenu {
                     if inbox.historyLoaded && !inbox.historyUnavailable, let latest = entries.first {
-                        Button("复制最新验证码", systemImage: "doc.on.doc") { copy(latest) }
+                        Button("复制最新验证码", systemImage: "doc.on.doc") {
+                            focusCard(latest.id)
+                            copy(latest)
+                        }
                         NavigationLink {
                             HistoryView(inbox: inbox)
                         } label: {
@@ -69,8 +74,34 @@ struct HomeView: View {
                     }
                     Button("设置自动识别", systemImage: "bolt") { showingSetup = true }
                     Button("快捷指令教程", systemImage: "book.pages") { showingGuide = true }
-                } label: {
-                    Label("更多操作", systemImage: "ellipsis")
+                }
+            } else {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("添加验证码", systemImage: "plus") {
+                        showingEditor = true
+                    }
+                    .disabled(!inbox.historyLoaded || inbox.historyUnavailable)
+                    .accessibilityHint("输入或粘贴短信")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        if inbox.historyLoaded && !inbox.historyUnavailable, let latest = entries.first {
+                            Button("复制最新验证码", systemImage: "doc.on.doc") {
+                                focusCard(latest.id)
+                                copy(latest)
+                            }
+                            NavigationLink {
+                                HistoryView(inbox: inbox)
+                            } label: {
+                                Label("全部历史", systemImage: "clock.arrow.circlepath")
+                            }
+                            Divider()
+                        }
+                        Button("设置自动识别", systemImage: "bolt") { showingSetup = true }
+                        Button("快捷指令教程", systemImage: "book.pages") { showingGuide = true }
+                    } label: {
+                        Label("更多操作", systemImage: "ellipsis")
+                    }
                 }
             }
         }
@@ -105,14 +136,19 @@ struct HomeView: View {
                     AccessibilityNotification.Announcement(String(localized: message)).post()
                 }
             }
-            .accessibilityHidden(scene != .active)
-            .overlay { if scene != .active { FlowBackground() } }
         }
         .sheet(isPresented: $showingGuide) {
             ShortcutVisualGuideSheet(initialTopic: .autoReceive)
         }
-        .onChange(of: inbox.history.first?.id) { _, _ in
+        .onChange(of: recentEntries.map(\.id)) { previous, current in
             duplicateNotice = false
+            if let latest = current.first, !previous.contains(latest) {
+                focusCard(latest)
+            } else if let selectedCodeID, !current.contains(selectedCodeID) {
+                let index = previous.firstIndex(of: selectedCodeID) ?? 0
+                self.selectedCodeID = current.indices.contains(index) ? current[index] : current.last
+            }
+            if current.count < 2 { deckExpanded = false }
         }
         .onChange(of: isSelected) {
             if !isSelected { duplicateNotice = false; targeting = false }
@@ -133,19 +169,29 @@ struct HomeView: View {
 
     // MARK: - Expandable Deck + All History Entry
 
+    private func focusCard(_ id: String?, expanded: Bool = false) {
+        withAnimation(reduceMotion ? nil : .snappy(duration: 0.34, extraBounce: 0)) {
+            deckExpanded = expanded
+            selectedCodeID = id
+            if !expanded {
+                walletPosition.scrollTo(edge: .top)
+            }
+        }
+    }
+
     private func mainDeckContent(entries: [CapturedCode]) -> some View {
         ScrollView {
             VStack(spacing: 18) {
                 ExpandableCodeDeck(
                     entries: entries,
                     copiedID: inbox.copyReceipt?.codeID,
-                    isExpanded: $deckExpanded,
-                    isSceneActive: scene == .active,
-                    revealSelection: { walletPosition.scrollTo(edge: .top) },
+                    isExpanded: deckExpanded,
+                    selectedID: $selectedCodeID,
+                    revealSelection: focusCard,
                     copy: copy,
                     delete: delete
                 )
-                .padding(.top, 6)
+                .padding(.top, 4)
 
                 if duplicateNotice {
                     Label("已是当前验证码", systemImage: "info")
@@ -172,6 +218,7 @@ struct HomeView: View {
         .scrollBounceBehavior(.basedOnSize)
         .scrollPosition($walletPosition)
         .scrollIndicators(.hidden)
+        .modifier(HomeScrollEnhancements())
     }
 
     // MARK: - Empty First-Time Hero
@@ -346,6 +393,39 @@ private struct HomePermissionAttention: View {
                         }
                     }
             }
+        }
+    }
+}
+
+private struct HomeAmbientBackground: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            DesignTokens.Colors.groupedBackground
+            // Static top atmospheric wash so Liquid Glass toolbars and controls refract soft light at 120Hz.
+            LinearGradient(
+                colors: [
+                    DesignTokens.Colors.sky.opacity(colorScheme == .dark ? 0.14 : 0.12),
+                    DesignTokens.Colors.brandAccent.opacity(colorScheme == .dark ? 0.05 : 0.04),
+                    .clear
+                ],
+                startPoint: .top,
+                endPoint: .center
+            )
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+private struct HomeScrollEnhancements: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 27.0, *) {
+            content.swipeActionsContainer()
+        } else {
+            content
         }
     }
 }

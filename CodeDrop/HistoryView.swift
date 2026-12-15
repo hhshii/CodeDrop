@@ -3,7 +3,6 @@ import SwiftUI
 struct HistoryView: View {
     let inbox: CodeInbox
     @Environment(\.calendar) private var calendar
-    @Environment(\.scenePhase) private var scenePhase
     @State private var confirmsClear = false
     @State private var clearFailed = false
 
@@ -50,7 +49,6 @@ struct HistoryView: View {
             Text("请稍后重试。")
         }
         .sensoryFeedback(.error, trigger: clearFailed) { _, failed in failed }
-        .accessibilityHidden(scenePhase != .active)
     }
 
     private func clear() {
@@ -227,49 +225,36 @@ private struct CodeHistoryRow: View {
     let inbox: CodeInbox
     let entry: CapturedCode
 
-    @Environment(\.scenePhase) private var scenePhase
     @State private var copyFeedback = 0
     @State private var failure: LocalizedStringResource?
     @State private var showFailure = false
 
     var body: some View {
-        let isVisible = scenePhase == .active
         let content = HistoryEntryLabel(
             entry: entry,
-            isVisible: isVisible,
-            isCopied: isVisible && inbox.copyReceipt?.codeID == entry.id
+            isCopied: inbox.copyReceipt?.codeID == entry.id
         )
-        Group {
-            if isVisible {
-                Button(action: copy) { content }
-                    .buttonStyle(PressFeedbackStyle())
-                    .accessibilityHint("轻点复制验证码")
-            } else {
-                content
-            }
-        }
-        .contextMenu {
-            if isVisible {
+        Button(action: copy) { content }
+            .buttonStyle(PressFeedbackStyle())
+            .accessibilityHint("轻点复制验证码")
+            .contextMenu {
                 Button("复制验证码", systemImage: "document.on.document", action: copy)
+                Button("删除记录", systemImage: "trash", role: .destructive, action: delete)
             }
-            Button("删除记录", systemImage: "trash", role: .destructive, action: delete)
-        }
-        .swipeActions(edge: .leading) {
-            if isVisible {
+            .swipeActions(edge: .leading) {
                 Button("复制", systemImage: "document.on.document", action: copy)
                     .tint(DesignTokens.Colors.action)
             }
-        }
-        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            Button("删除", systemImage: "trash", role: .destructive, action: delete)
-        }
-        .sensoryFeedback(.success, trigger: copyFeedback)
-        .sensoryFeedback(.error, trigger: showFailure) { _, failed in failed }
-        .alert("操作未完成", isPresented: $showFailure, presenting: failure) { _ in
-            Button("好", role: .cancel) {}
-        } message: { message in
-            Text(message)
-        }
+            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                Button("删除", systemImage: "trash", role: .destructive, action: delete)
+            }
+            .sensoryFeedback(.success, trigger: copyFeedback)
+            .sensoryFeedback(.error, trigger: showFailure) { _, failed in failed }
+            .alert("操作未完成", isPresented: $showFailure, presenting: failure) { _ in
+                Button("好", role: .cancel) {}
+            } message: { message in
+                Text(message)
+            }
     }
 
     private func copy() {
@@ -300,7 +285,6 @@ private struct CodeHistoryRow: View {
 
 private struct HistoryEntryLabel: View {
     let entry: CapturedCode
-    let isVisible: Bool
     let isCopied: Bool
 
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -312,13 +296,13 @@ private struct HistoryEntryLabel: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 9))
             : AnyLayout(HStackLayout(spacing: 10))
         HStack(alignment: stacked ? .top : .center, spacing: 14) {
-            if isVisible && !typeSize.isAccessibilitySize {
+            if !typeSize.isAccessibilitySize {
                 ServiceGlyph(entry: entry, size: 42)
                     .accessibilityHidden(true)
             }
             layout {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(verbatim: isVisible ? entry.groupedDisplayValue : "••• •••")
+                    Text(verbatim: entry.groupedDisplayValue)
                         .font(.system(.title2, weight: .semibold))
                         .monospacedDigit()
                         .environment(\.layoutDirection, .leftToRight)
@@ -331,11 +315,13 @@ private struct HistoryEntryLabel: View {
                         ? AnyLayout(VStackLayout(alignment: .leading, spacing: 3))
                         : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 6))
                     metadata {
-                        Text(isVisible ? entry.displayOrigin : "••••")
+                        Text(entry.displayOrigin)
                             .lineLimit(stacked ? nil : 2)
                             .privacySensitive()
                         if !stacked { Text(verbatim: "·").accessibilityHidden(true) }
-                        Text(entry.receivedAt, style: .time).monospacedDigit().fixedSize()
+                        SyncedTimeText(date: entry.receivedAt, includeDate: false)
+                            .monospacedDigit()
+                            .fixedSize()
                     }
                     .font(.subheadline)
                     .foregroundStyle(DesignTokens.Colors.secondaryText)

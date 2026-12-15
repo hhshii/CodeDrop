@@ -1,449 +1,539 @@
 import SwiftUI
 
+// MARK: - iOS 26 / 27 Native Liquid Glass Code Deck (120Hz ProMotion)
+
 struct ExpandableCodeDeck: View {
     let entries: [CapturedCode]
     let copiedID: String?
-    @Binding var isExpanded: Bool
-    let isSceneActive: Bool
-    let revealSelection: () -> Void
+    let isExpanded: Bool
+    @Binding var selectedID: String?
+    let revealSelection: (String?, Bool) -> Void
     let copy: (CapturedCode) -> Void
     let delete: (CapturedCode) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var selectedID: String?
-    @GestureState(resetTransaction: Transaction(animation: .spring(duration: 0.32, bounce: 0.06)))
-    private var drag: CGSize = .zero
-    @State private var departure: Departure?
-
-    private struct Departure {
-        let id = UUID()
-        let destination: String
-        let offset: CGSize
-    }
-
-    private var movement: CGSize {
-        guard !expanded, !reduceMotion, canExpand else { return .zero }
-        return departure?.offset ?? drag
-    }
-
-    private func dominant(_ offset: CGSize) -> CGFloat {
-        abs(offset.width) > abs(offset.height) ? offset.width : offset.height
-    }
-
-    private var progress: CGFloat {
-        departure == nil ? min(abs(dominant(movement)) / 150, 0.92) : 1
-    }
-
-    private var position: Int {
-        entries.firstIndex { $0.id == selectedID } ?? 0
-    }
-
-    private var orderedEntries: [CapturedCode] {
-        guard !expanded else { return entries }
-        guard !entries.isEmpty else { return [] }
-        let current = position
-        return [0, 1, -1].prefix(entries.count).map { entries[(current + $0 + entries.count) % entries.count] }
-    }
-
-    private func finishDeparture(_ pending: Departure) {
-        guard departure?.id == pending.id else { return }
-        var transaction = Transaction()
-        transaction.disablesAnimations = true
-        withTransaction(transaction) {
-            selectedID = pending.destination
-            departure = nil
-        }
-    }
-
-    private var switchCard: some Gesture {
-        DragGesture(minimumDistance: 8, coordinateSpace: .global)
-            .updating($drag) { value, offset, _ in
-                offset = value.translation
-            }
-            .onChanged { _ in
-                if let departure { finishDeparture(departure) }
-            }
-            .onEnded { value in
-                guard canExpand, departure == nil else { return }
-                let movement = value.translation
-                let horizontal = abs(movement.width) > abs(movement.height)
-                let distance = dominant(movement)
-                let speed = horizontal ? value.velocity.width : value.velocity.height
-                guard abs(distance) >= 44 || (abs(distance) >= 18 && abs(speed) > 400) else { return }
-                let next = (position + (distance < 0 ? 1 : -1) + entries.count) % entries.count
-                let destination = entries[next].id
-                guard !reduceMotion else {
-                    selectedID = destination
-                    return
-                }
-                let direction: CGFloat = distance < 0 ? -1 : 1
-                let travel = direction * max(abs(distance) + 50, horizontal ? 280 : 165)
-                let exit = horizontal
-                    ? CGSize(width: travel, height: movement.height)
-                    : CGSize(width: movement.width, height: travel)
-                let remaining = abs(travel - distance)
-                let duration = min(0.21, max(0.12, remaining / max(abs(speed), 850)))
-                let slope = min(2.8, max(0.4, direction * speed * duration / remaining))
-                let pending = Departure(destination: destination, offset: exit)
-                withAnimation(.timingCurve(0.28, 0.28 * slope, 0.32, 1, duration: duration)) {
-                    departure = pending
-                } completion: {
-                    finishDeparture(pending)
-                }
-            }
-    }
+    @State private var selectionFeedback = 0
 
     private var canExpand: Bool { entries.count > 1 }
     private var expanded: Bool { canExpand && isExpanded }
 
-    private let collapsedCardHeight: CGFloat = 218
-    private let expandedCardHeight: CGFloat = 118
-    private let expandedSpacing: CGFloat = 12
-
-    private var deckHeight: CGFloat {
-        guard !entries.isEmpty else { return 0 }
-        if expanded {
-            return CGFloat(entries.count) * expandedCardHeight
-                + CGFloat(max(0, entries.count - 1)) * expandedSpacing
+    private var activeID: String? {
+        if let selectedID, entries.contains(where: { $0.id == selectedID }) {
+            return selectedID
         }
-        return collapsedCardHeight
+        return entries.first?.id
+    }
+
+    private var otherEntries: [CapturedCode] {
+        guard let activeID else { return [] }
+        return entries.filter { $0.id != activeID }
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if expanded && !typeSize.isAccessibilitySize { header }
-
+        VStack(alignment: .leading, spacing: 18) {
             if typeSize.isAccessibilitySize {
                 VStack(spacing: 12) {
                     ForEach(entries) { entry in
-                        deckCard(entry: entry, fixedHeight: nil)
-                    }
-                }
-            } else {
-                ZStack(alignment: .top) {
-                    let incoming = entries.count > 2 && dominant(movement) > 0 ? 2 : 1
-                    ForEach(Array(orderedEntries.enumerated()), id: \.element.id) { index, entry in
-                        let isTopOrOpen = expanded || index == 0
-                        let visible = isTopOrOpen || index == incoming
-                        deckCard(
+                        HeroCodeCard(
                             entry: entry,
-                            fixedHeight: expanded ? expandedCardHeight : collapsedCardHeight
+                            isCopied: copiedID == entry.id,
+                            index: (entries.firstIndex(of: entry) ?? 0) + 1,
+                            totalCount: entries.count,
+                            isCompact: false,
+                            copy: copy,
+                            delete: delete
                         )
-                        .overlay {
-                            if index == 0 && !expanded && !reduceMotion {
-                                CardReflection(offset: movement).allowsHitTesting(false)
-                            }
-                        }
-                        .scaleEffect(isTopOrOpen ? 1 - 0.045 * progress : 0.94 + 0.06 * progress)
-                        .rotation3DEffect(
-                            .degrees(index == 0 ? -12 * tanh(Double(movement.height) / 170) : 0),
-                            axis: (x: 1, y: 0, z: 0), perspective: 0.55
-                        )
-                        .rotation3DEffect(
-                            .degrees(index == 0 ? 12 * tanh(Double(movement.width) / 190) : 0),
-                            axis: (x: 0, y: 1, z: 0), perspective: 0.55
-                        )
-                        .offset(y: expanded ? CGFloat(index) * (expandedCardHeight + expandedSpacing) : 0)
-                        .offset(index == 0 ? movement : .zero)
-                        .opacity(visible && !(index == 0 && departure != nil) ? (isTopOrOpen ? 1 : min(1, progress * 5)) : 0)
-                        .zIndex(isTopOrOpen ? Double(entries.count - index) : 0)
-                        .accessibilityHidden(!isTopOrOpen)
-                        .allowsHitTesting(isTopOrOpen && departure == nil)
                     }
                 }
-                .frame(maxWidth: .infinity)
-                .frame(height: deckHeight, alignment: .top)
-                .contentShape(Rectangle())
-                .highPriorityGesture(switchCard, isEnabled: canExpand && !expanded)
-                .animation(reduceMotion ? nil : DesignTokens.Motion.spatial, value: expanded)
-                .animation(reduceMotion ? nil : DesignTokens.Motion.spatial, value: entries.map(\.id))
+                .padding(.horizontal, DesignTokens.Layout.inset)
+            } else {
+                // 120Hz native hardware-accelerated paging carousel (zero @State drag loops)
+                HeroCodeCarousel(
+                    entries: entries,
+                    copiedID: copiedID,
+                    selectedID: $selectedID,
+                    reduceMotion: reduceMotion,
+                    onPageChanged: { selectionFeedback += 1 },
+                    copy: copy,
+                    delete: delete
+                )
 
-                if !expanded && canExpand {
-                    header.padding(.top, 10)
-                    let currentID = entries[position].id
-                    WalletStack(entries: entries.filter { $0.id != currentID }, active: isSceneActive) { entry in
-                        departure = nil
-                        withAnimation(reduceMotion ? nil : DesignTokens.Motion.spatial) {
-                            selectedID = entry.id
-                            revealSelection()
-                        }
-                    }
+                // Clean iOS grouped card list for remaining recent codes (supports iOS 27 swipe actions)
+                if canExpand {
+                    let visibleOthers = expanded ? otherEntries : Array(otherEntries.prefix(3))
+                    RecentCodesSection(
+                        allOtherCount: otherEntries.count,
+                        visibleEntries: visibleOthers,
+                        copiedID: copiedID,
+                        isExpanded: expanded,
+                        canToggleExpand: otherEntries.count > 3,
+                        toggleExpand: {
+                            selectionFeedback += 1
+                            revealSelection(activeID, !expanded)
+                        },
+                        select: { entry in
+                            selectionFeedback += 1
+                            revealSelection(entry.id, false)
+                        },
+                        copy: copy,
+                        delete: delete
+                    )
+                    .padding(.horizontal, DesignTokens.Layout.inset)
                 }
             }
         }
-        .padding(.horizontal, DesignTokens.Layout.inset)
-        .onChange(of: entries.first?.id) { selectedID = nil }
-        .onChange(of: entries.map(\.id)) { departure = nil }
-        .onChange(of: expanded) { departure = nil }
-        .onChange(of: entries.count) { _, count in
-            if count <= 1 && isExpanded { isExpanded = false }
-        }
-    }
-
-    private var header: some View {
-        HStack(spacing: 8) {
-            Text(expanded ? "最近 \(entries.count) 条" : "其他验证码")
-                .font(.title3.bold())
-            Spacer(minLength: 8)
-            if canExpand && !typeSize.isAccessibilitySize {
-                Button {
-                    withAnimation(reduceMotion ? nil : DesignTokens.Motion.spatial) {
-                        isExpanded.toggle()
-                    }
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(expanded ? "收起" : "展开全部")
-                        Image(systemName: "chevron.down")
-                            .font(.caption2.weight(.semibold))
-                            .rotationEffect(.degrees(expanded ? 180 : 0))
-                    }
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(DesignTokens.Colors.brandAccent)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(PressFeedbackStyle())
-                .accessibilityLabel(expanded ? "收起叠放" : "展开全部 \(entries.count) 条验证码")
-            }
-        }
-        .padding(.horizontal, 4)
-    }
-
-    private func deckCard(entry: CapturedCode, fixedHeight: CGFloat?) -> some View {
-        CodeCard(entry: entry, copiedID: copiedID, isSceneActive: isSceneActive,
-                 expanded: expanded, fixedHeight: fixedHeight, number: (entries.firstIndex(of: entry) ?? 0) + 1,
-                 count: entries.count, copy: copy, delete: delete)
+        .sensoryFeedback(.selection, trigger: selectionFeedback)
     }
 }
 
-private struct CardReflection: View {
-    let offset: CGSize
+// MARK: - 120Hz Native Horizontal Paging Carousel with GPU ScrollTransition
 
-    var body: some View {
-        let shift = 0.45 * tanh((offset.width + offset.height * 0.6) / 135)
-        RoundedRectangle(cornerRadius: 19, style: .continuous)
-            .fill(LinearGradient(
-                colors: [.clear, .white.opacity(0.09), .clear],
-                startPoint: UnitPoint(x: 0.32 + shift, y: 0),
-                endPoint: UnitPoint(x: 0.95 + shift, y: 0.44)
-            ))
-            .opacity(min(1, (abs(offset.width) + abs(offset.height)) / 70))
-    }
-}
-
-private struct WalletStack: View {
+private struct HeroCodeCarousel: View {
     let entries: [CapturedCode]
-    let active: Bool
-    let select: (CapturedCode) -> Void
+    let copiedID: String?
+    @Binding var selectedID: String?
+    let reduceMotion: Bool
+    let onPageChanged: () -> Void
+    let copy: (CapturedCode) -> Void
+    let delete: (CapturedCode) -> Void
+
+    @State private var scrollID: String?
 
     var body: some View {
-        VStack(spacing: 0) {
-            ForEach(entries) { entry in
-                Button {
-                    select(entry)
-                } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: entry.source == .manual ? "pencil.line" : "message.fill")
-                            .font(.subheadline.weight(.semibold))
-                            .frame(width: 26, height: 26)
-                            .background(.white.opacity(0.15), in: .circle)
-                            .accessibilityHidden(true)
-                        Text(active ? entry.displayOrigin : "••••")
-                            .font(.headline)
-                            .lineLimit(1)
-                            .privacySensitive()
-                        Spacer(minLength: 6)
-                        Text(entry.receivedAt, format: .dateTime.month().day().hour().minute())
-                            .font(.footnote.monospacedDigit())
-                            .fixedSize()
-                            .opacity(0.9)
+        let count = entries.count
+        let allowMotion = !reduceMotion
+
+        VStack(spacing: 10) {
+            ScrollView(.horizontal) {
+                LazyHStack(spacing: 12) {
+                    ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
+                        HeroCodeCard(
+                            entry: entry,
+                            isCopied: copiedID == entry.id,
+                            index: index + 1,
+                            totalCount: count,
+                            isCompact: false,
+                            copy: copy,
+                            delete: delete
+                        )
+                        .containerRelativeFrame(.horizontal)
+                        .id(entry.id)
+                        .scrollTransition(.interactive, axis: .horizontal) { content, phase in
+                            content
+                                .scaleEffect(allowMotion ? (phase.isIdentity ? 1.0 : 0.945) : 1.0)
+                                .opacity(phase.isIdentity ? 1.0 : 0.74)
+                                .rotation3DEffect(
+                                    .degrees(allowMotion ? phase.value * -7.5 : 0),
+                                    axis: (x: 0, y: 1, z: 0),
+                                    perspective: 0.65
+                                )
+                        }
                     }
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 18)
-                    .frame(minHeight: 56)
-                    .background {
-                        WalletSurface(seed: entry.service ?? entry.id)
-                            .padding(.bottom, entry.id == entries.last?.id ? 0 : -20)
-                    }
-                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint("在顶部查看这张验证码卡片")
+                .scrollTargetLayout()
+            }
+            .contentMargins(.horizontal, DesignTokens.Layout.inset, for: .scrollContent)
+            .scrollTargetBehavior(.viewAligned)
+            .scrollIndicators(.hidden)
+            .scrollPosition(id: $scrollID)
+            .scrollClipDisabled()
+            .onAppear {
+                scrollID = selectedID ?? entries.first?.id
+            }
+            .onChange(of: selectedID) { _, newValue in
+                let target = newValue ?? entries.first?.id
+                if scrollID != target {
+                    withAnimation(reduceMotion ? nil : .snappy(duration: 0.34, extraBounce: 0)) {
+                        scrollID = target
+                    }
+                }
+            }
+            .onChange(of: scrollID) { _, newValue in
+                guard let newValue, newValue != selectedID else { return }
+                selectedID = newValue
+                onPageChanged()
+            }
+
+            if count > 1 {
+                CarouselPageIndicator(
+                    entries: entries,
+                    activeID: scrollID ?? selectedID ?? entries.first?.id
+                ) { targetID in
+                    withAnimation(reduceMotion ? nil : .snappy(duration: 0.34, extraBounce: 0)) {
+                        scrollID = targetID
+                        selectedID = targetID
+                    }
+                    onPageChanged()
+                }
             }
         }
     }
 }
 
-struct WalletPreview: View {
+private struct CarouselPageIndicator: View {
+    let entries: [CapturedCode]
+    let activeID: String?
+    let select: (String) -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
-        ZStack {
-            WalletSurface(seed: "GitHub").rotationEffect(.degrees(-12)).offset(x: -24, y: -8)
-            WalletSurface(seed: "Google").rotationEffect(.degrees(10)).offset(x: 26, y: -6)
-            WalletSurface(seed: "Apple")
-                .overlay {
-                    VStack(alignment: .leading, spacing: 14) {
-                        Image(systemName: "message.fill").font(.title2)
-                        Text(verbatim: "•••  •••").font(.system(size: 36, weight: .bold, design: .rounded))
-                    }
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(20)
-                }
-                .offset(y: 10)
+        HStack(spacing: 6) {
+            ForEach(entries) { entry in
+                let active = entry.id == activeID
+                Capsule()
+                    .fill(active ? DesignTokens.Colors.brandAccent : DesignTokens.Colors.ink.opacity(0.18))
+                    .frame(width: active ? 18 : 6, height: 6)
+                    .animation(reduceMotion ? nil : .snappy(duration: 0.24), value: active)
+                    .onTapGesture { select(entry.id) }
+            }
         }
-        .aspectRatio(1.65, contentMode: .fit)
-        .frame(maxWidth: 214)
+        .padding(.vertical, 2)
         .accessibilityHidden(true)
     }
 }
 
-private struct WalletSurface: View {
-    let seed: String
+// MARK: - Clean Apple Surface Hero Code Card with Native Liquid Glass Actions
 
-    private var tint: Color {
-        let hash = seed.utf8.reduce(0) { ($0 &* 31) &+ Int($1) }
-        let hues = [0.54, 0.43, 0.76, 0.92, 0.51, 0.63, 0.04, 0.09, 0.59, 0.68, 0.96, 0.48, 0.83]
-        return Color(hue: hues[Int(hash.magnitude % UInt(hues.count))], saturation: 0.68, brightness: 0.46)
-    }
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 19, style: .continuous)
-        shape.fill(tint)
-            .shadow(color: .black.opacity(0.24), radius: 2, y: 2)
-            .shadow(color: .black.opacity(0.16), radius: 10, y: 7)
-            .overlay {
-                shape.fill(LinearGradient(
-                    colors: [.white.opacity(0.12), .clear, .black.opacity(0.36), .black.opacity(0.12)],
-                    startPoint: .topLeading, endPoint: .bottomTrailing
-                ))
-            }
-            .overlay {
-                Canvas { context, size in
-                    var lines = Path()
-                    for index in 0..<30 {
-                        let phase = CGFloat(index) / 29
-                        lines.move(to: CGPoint(x: size.width * (0.42 + phase * 0.5), y: -1))
-                        lines.addCurve(
-                            to: CGPoint(x: size.width * (0.54 + phase * 0.55), y: size.height + 1),
-                            control1: CGPoint(x: size.width * (1.28 - phase * 0.32), y: size.height * 0.22),
-                            control2: CGPoint(x: size.width * (0.5 + phase * 0.12), y: size.height * 0.66)
-                        )
-                    }
-                    context.stroke(lines, with: .color(.white.opacity(0.115)), lineWidth: 0.5)
-                }
-                .clipShape(shape)
-            }
-            .overlay {
-                shape.strokeBorder(
-                    LinearGradient(colors: [.white.opacity(0.5), .white.opacity(0.08), .white.opacity(0.23)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing),
-                    lineWidth: 0.8
-                )
-            }
-            .accessibilityHidden(true)
-    }
-}
-
-private struct CodeCard: View {
+private struct HeroCodeCard: View {
     let entry: CapturedCode
-    let copiedID: String?
-    let isSceneActive: Bool
-    let expanded: Bool
-    let fixedHeight: CGFloat?
-    let number: Int
-    let count: Int
+    let isCopied: Bool
+    let index: Int
+    let totalCount: Int
+    let isCompact: Bool
     let copy: (CapturedCode) -> Void
     let delete: (CapturedCode) -> Void
+
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
-        let isCopied = isSceneActive && copiedID == entry.id
-        let isHeroCollapsed = !expanded && !typeSize.isAccessibilitySize
+    private var cardRadius: CGFloat { 26 }
 
-        return Group {
-            VStack(alignment: .leading, spacing: 8) {
-                // Header: Service glyph + origin + timestamp
-                HStack(spacing: 10) {
-                    if !typeSize.isAccessibilitySize {
-                        Image(systemName: entry.source == .manual ? "pencil.line" : "message.fill")
-                            .font(.system(size: isHeroCollapsed ? 16 : 13, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: isHeroCollapsed ? 32 : 26, height: isHeroCollapsed ? 32 : 26)
-                            .background(.white.opacity(0.14), in: .circle)
-                            .accessibilityHidden(true)
-                    }
-                    Text(isSceneActive ? entry.displayOrigin : "••••")
-                        .font(isHeroCollapsed ? .headline : .subheadline.weight(.semibold))
-                        .foregroundStyle(.white)
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: cardRadius, style: .continuous)
+
+        VStack(alignment: .leading, spacing: 14) {
+            // Top bar: service glyph, origin name, timestamp & subtle index pill
+            HStack(spacing: 10) {
+                if !typeSize.isAccessibilitySize {
+                    ServiceGlyph(entry: entry, size: 36)
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(entry.displayOrigin)
+                        .font(.headline)
+                        .foregroundStyle(DesignTokens.Colors.ink)
                         .lineLimit(1)
                         .privacySensitive()
 
-                    Spacer(minLength: 6)
-
-                    Text(entry.receivedAt, style: .time)
-                        .font(.footnote.monospacedDigit())
-                        .foregroundStyle(.white.opacity(0.91))
+                    SyncedTimeText(date: entry.receivedAt, includeDate: true)
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(DesignTokens.Colors.secondaryText)
                         .fixedSize()
                 }
 
-                Spacer(minLength: 0)
-                let layout = isHeroCollapsed || typeSize.isAccessibilitySize
-                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-                    : AnyLayout(HStackLayout(spacing: 12))
-                layout {
-                    Text(verbatim: isSceneActive ? entry.groupedDisplayValue : "••• •••")
-                        .font(.system(size: isHeroCollapsed ? 54 : 34, weight: .semibold, design: .rounded))
-                        .monospacedDigit()
-                        .tracking(isHeroCollapsed ? 1.2 : 0)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.42)
-                        .foregroundStyle(.white)
-                        .shadow(color: .black.opacity(0.26), radius: 1, y: 1)
-                        .environment(\.layoutDirection, .leftToRight)
-                        .privacySensitive()
-                        .speechSpellsOutCharacters()
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                Spacer(minLength: 6)
 
-                    HStack(spacing: 6) {
-                        if isHeroCollapsed && count > 1 {
-                            Text("\(number) / \(count) · 滑动切换")
-                                .font(.caption.weight(.medium).monospacedDigit())
-                                .foregroundStyle(.white.opacity(0.91))
-                        }
-                        if isHeroCollapsed || typeSize.isAccessibilitySize {
-                            Spacer(minLength: 0)
-                        }
-                        Button {
-                            copy(entry)
-                        } label: {
-                            Label(isCopied ? "已复制" : "复制", systemImage: isCopied ? "checkmark" : "doc.on.doc")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(isCopied ? DesignTokens.Colors.success : Color.black.opacity(0.85))
-                                .padding(.horizontal, 15)
-                                .frame(minHeight: 40)
-                                .background(.white.opacity(0.96), in: Capsule())
-                                .frame(minHeight: 44)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(PressFeedbackStyle())
-                        .fixedSize()
-                    }
+                if totalCount > 1 {
+                    Text("\(index) / \(totalCount)")
+                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(DesignTokens.Colors.secondaryText)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4)
+                        .background(DesignTokens.Colors.ink.opacity(0.06), in: Capsule())
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, isHeroCollapsed ? 20 : 10)
-            .frame(maxWidth: .infinity)
-            .frame(height: fixedHeight)
-            .background { WalletSurface(seed: entry.service ?? entry.id) }
-            .contentShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
+
+            // Primary focal element: unobstructed high-contrast OTP digits
+            Text(verbatim: entry.groupedDisplayValue)
+                .font(.system(size: typeSize.isAccessibilitySize ? 40 : 54, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .tracking(typeSize.isAccessibilitySize ? 0 : 1.0)
+                .lineLimit(1)
+                .minimumScaleFactor(0.42)
+                .foregroundStyle(isCopied ? DesignTokens.Colors.successText : DesignTokens.Colors.ink)
+                .environment(\.layoutDirection, .leftToRight)
+                .privacySensitive()
+                .speechSpellsOutCharacters()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 4)
+                .animation(reduceMotion ? nil : DesignTokens.Motion.feedback, value: isCopied)
+
+            // Action row: native iOS 26/27 Liquid Glass buttons inside GlassEffectContainer
+            GlassEffectContainer(spacing: 10) {
+                HStack(spacing: 10) {
+                    Button {
+                        copy(entry)
+                    } label: {
+                        Label {
+                            Text(isCopied ? "已复制" : "复制验证码")
+                                .font(.subheadline.weight(.semibold))
+                        } icon: {
+                            Image(systemName: isCopied ? "checkmark" : "doc.on.doc")
+                                .contentTransition(.symbolEffect(.replace))
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.glassProminent)
+                    .tint(isCopied ? DesignTokens.Colors.success : DesignTokens.Colors.action)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.large)
+                    .accessibilityLabel(isCopied ? "已复制验证码" : "复制验证码")
+
+                    Button(role: .destructive) {
+                        delete(entry)
+                    } label: {
+                        Image(systemName: "trash")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(width: 22, height: 22)
+                    }
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.circle)
+                    .controlSize(.large)
+                    .accessibilityLabel("删除这条验证码")
+                }
+            }
             .animation(reduceMotion ? nil : DesignTokens.Motion.feedback, value: isCopied)
         }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            shape
+                .fill(DesignTokens.Colors.elevatedSurface.opacity(colorScheme == .dark ? 0.90 : 0.94))
+                .shadow(
+                    color: .black.opacity(colorScheme == .dark ? 0 : 0.05),
+                    radius: 10,
+                    y: 4
+                )
+        }
+        .overlay {
+            shape.strokeBorder(
+                LinearGradient(
+                    colors: colorScheme == .dark
+                        ? [.white.opacity(0.16), .white.opacity(0.05)]
+                        : [.white.opacity(0.95), .black.opacity(0.05)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                ),
+                lineWidth: 0.75
+            )
+        }
+        .contentShape(shape)
         .contextMenu {
             Button("复制验证码", systemImage: "doc.on.doc") { copy(entry) }
             Button("删除记录", systemImage: "trash", role: .destructive) { delete(entry) }
         }
         .accessibilityElement(children: .contain)
+    }
+}
+
+// MARK: - Grouped Recent Codes Card (Clean Native Surface + iOS 27 Swipe Actions)
+
+private struct RecentCodesSection: View {
+    let allOtherCount: Int
+    let visibleEntries: [CapturedCode]
+    let copiedID: String?
+    let isExpanded: Bool
+    let canToggleExpand: Bool
+    let toggleExpand: () -> Void
+    let select: (CapturedCode) -> Void
+    let copy: (CapturedCode) -> Void
+    let delete: (CapturedCode) -> Void
+
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Text("其他验证码")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(DesignTokens.Colors.secondaryText)
+                Spacer(minLength: 8)
+                if canToggleExpand {
+                    Button(action: toggleExpand) {
+                        HStack(spacing: 4) {
+                            Text(isExpanded ? "收起" : "查看全部 \(allOtherCount) 条")
+                            Image(systemName: "chevron.down")
+                                .font(.caption2.weight(.semibold))
+                                .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                        }
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(DesignTokens.Colors.brandAccent)
+                        .frame(minHeight: 32)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressFeedbackStyle())
+                }
+            }
+            .padding(.horizontal, 4)
+
+            VStack(spacing: 0) {
+                ForEach(Array(visibleEntries.enumerated()), id: \.element.id) { idx, entry in
+                    RecentCodeRow(
+                        entry: entry,
+                        isCopied: copiedID == entry.id,
+                        select: { select(entry) },
+                        copy: { copy(entry) },
+                        delete: { delete(entry) }
+                    )
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        Button("删除", systemImage: "trash", role: .destructive) {
+                            delete(entry)
+                        }
+                    }
+                    .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                        Button("复制", systemImage: "doc.on.doc") {
+                            copy(entry)
+                        }
+                        .tint(DesignTokens.Colors.action)
+                    }
+
+                    if idx < visibleEntries.count - 1 {
+                        Divider()
+                            .padding(.leading, 62)
+                    }
+                }
+            }
+            .background(DesignTokens.Colors.elevatedSurface, in: shape)
+            .clipShape(shape)
+            .overlay {
+                if colorScheme == .dark {
+                    shape.strokeBorder(Color.white.opacity(0.07), lineWidth: 0.5)
+                }
+            }
+            .animation(reduceMotion ? nil : .snappy(duration: 0.30), value: isExpanded)
+        }
+    }
+}
+
+private struct RecentCodeRow: View {
+    let entry: CapturedCode
+    let isCopied: Bool
+    let select: () -> Void
+    let copy: () -> Void
+    let delete: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Button(action: select) {
+                HStack(spacing: 12) {
+                    ServiceGlyph(entry: entry, size: 36)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(entry.displayOrigin)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(DesignTokens.Colors.ink)
+                            .lineLimit(1)
+                            .privacySensitive()
+
+                        SyncedTimeText(date: entry.receivedAt, includeDate: true)
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(DesignTokens.Colors.secondaryText)
+                            .fixedSize()
+                    }
+
+                    Spacer(minLength: 6)
+
+                    Text(verbatim: entry.groupedDisplayValue)
+                        .font(.system(.title3, design: .rounded, weight: .semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(isCopied ? DesignTokens.Colors.successText : DesignTokens.Colors.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.65)
+                        .environment(\.layoutDirection, .leftToRight)
+                        .privacySensitive()
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("切换到顶部聚焦查看")
+
+            Button(action: copy) {
+                Image(systemName: isCopied ? "checkmark" : "doc.on.doc")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(isCopied ? DesignTokens.Colors.successText : DesignTokens.Colors.brandAccent)
+                    .contentTransition(.symbolEffect(.replace))
+                    .frame(width: 36, height: 36)
+                    .background(
+                        isCopied ? DesignTokens.Colors.successText.opacity(0.14) : DesignTokens.Colors.accentSoft,
+                        in: .circle
+                    )
+                    .frame(width: 44, height: 44)
+                    .contentShape(Circle())
+            }
+            .buttonStyle(PressFeedbackStyle())
+            .animation(reduceMotion ? nil : DesignTokens.Motion.feedback, value: isCopied)
+            .accessibilityLabel(isCopied ? "已复制验证码" : "复制 \(entry.displayOrigin) 验证码")
+        }
+        .padding(.leading, 14)
+        .padding(.trailing, 8)
+        .padding(.vertical, 8)
+        .contextMenu {
+            Button("复制验证码", systemImage: "doc.on.doc", action: copy)
+            Button("删除记录", systemImage: "trash", role: .destructive, action: delete)
+        }
+    }
+}
+
+// MARK: - Native Liquid Glass Welcome Card Preview (Empty Hero)
+
+struct WalletPreview: View {
+    var body: some View {
+        ZStack {
+            // Subtle ambient brand tint behind Liquid Glass so refraction shines naturally
+            Circle()
+                .fill(DesignTokens.Colors.sky.opacity(0.24))
+                .frame(width: 150, height: 150)
+                .blur(radius: 36)
+                .offset(x: -44, y: -12)
+
+            Circle()
+                .fill(DesignTokens.Colors.brandAccent.opacity(0.20))
+                .frame(width: 140, height: 140)
+                .blur(radius: 36)
+                .offset(x: 48, y: 18)
+
+            GlassEffectContainer(spacing: 18) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .fill(.clear)
+                        .frame(width: 196, height: 122)
+                        .glassEffect(.regular.tint(DesignTokens.Colors.sky.opacity(0.14)), in: .rect(cornerRadius: 22))
+                        .rotationEffect(.degrees(-8))
+                        .offset(x: -18, y: -12)
+
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack(spacing: 8) {
+                            CodeActivityMark(size: 24)
+                            Text("CodeDrop")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(DesignTokens.Colors.ink.opacity(0.82))
+                            Spacer(minLength: 0)
+                            Image(systemName: "doc.on.doc")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(DesignTokens.Colors.brandAccent)
+                        }
+
+                        Text(verbatim: "482 916")
+                            .font(.system(size: 32, weight: .bold, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundStyle(DesignTokens.Colors.ink)
+                    }
+                    .padding(18)
+                    .frame(width: 214, height: 128, alignment: .leading)
+                    .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                    .offset(x: 6, y: 8)
+                }
+            }
+        }
+        .frame(maxWidth: 256, maxHeight: 176)
+        .accessibilityHidden(true)
     }
 }

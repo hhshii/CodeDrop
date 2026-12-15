@@ -23,89 +23,71 @@ struct CodeActivityMark: View {
     }
 
     var body: some View {
+        let backW = size * 0.80
+        let backH = size * 0.54
+        let frontW = size * 0.86
+        let frontH = size * 0.58
+        let corner = size * 0.16
+
         ZStack {
-            // Mathematically G1-smooth symmetric droplet
-            DropPlane.body.fill(.linearGradient(
-                colors: [tone(0x6EDBFF, 0x70E0FF), tone(0x1687FF, 0x2B95FF), tone(0x0058CC, 0x0A6FE8)],
-                startPoint: .top, endPoint: .bottom))
+            // Back tilted mint-cyan card (mirrors AppIcon.icon BackCard)
+            RoundedRectangle(cornerRadius: corner, style: .continuous)
+                .fill(.linearGradient(
+                    colors: [tone(0x38E6DD, 0x36DED8), tone(0x20B0FD, 0x1EA2F7)],
+                    startPoint: .top, endPoint: .bottom))
+                .frame(width: backW, height: backH)
+                .rotationEffect(.degrees(-10))
+                .offset(x: -size * 0.03, y: -size * 0.11)
 
-            if size >= 28 {
-                DropPlane.body.stroke(.linearGradient(
-                    colors: [.white.opacity(scheme == .dark ? 0.42 : 0.68), .clear],
-                    startPoint: .top, endPoint: .bottom), lineWidth: max(0.75, size * 0.022))
+            // Front Apple system blue translucent card (mirrors AppIcon.icon FrontCard)
+            RoundedRectangle(cornerRadius: corner, style: .continuous)
+                .fill(.linearGradient(
+                    colors: [tone(0x2691FF, 0x349CFF).opacity(0.92), tone(0x005EE9, 0x0863ED).opacity(0.96)],
+                    startPoint: .top, endPoint: .bottom))
+                .overlay {
+                    if size >= 24 {
+                        RoundedRectangle(cornerRadius: corner, style: .continuous)
+                            .strokeBorder(.linearGradient(
+                                colors: [.white.opacity(scheme == .dark ? 0.36 : 0.58), .white.opacity(0.08)],
+                                startPoint: .top, endPoint: .bottom), lineWidth: max(0.6, size * 0.02))
+                    }
+                }
+                .frame(width: frontW, height: frontH)
+                .offset(x: size * 0.01, y: size * 0.08)
+
+            // Crisp OTP dots (3 bold dots at tiny Dynamic Island size, 3+3 grouped dots at larger sizes)
+            Group {
+                if size < 26 {
+                    HStack(spacing: size * 0.085) {
+                        ForEach(0..<3, id: \.self) { _ in
+                            Circle()
+                                .fill(.white)
+                                .frame(width: size * 0.145, height: size * 0.145)
+                        }
+                    }
+                } else {
+                    HStack(spacing: size * 0.10) {
+                        HStack(spacing: size * 0.045) {
+                            ForEach(0..<3, id: \.self) { _ in
+                                Circle()
+                                    .fill(.white)
+                                    .frame(width: size * 0.082, height: size * 0.082)
+                            }
+                        }
+                        HStack(spacing: size * 0.045) {
+                            ForEach(0..<3, id: \.self) { _ in
+                                Circle()
+                                    .fill(.white)
+                                    .frame(width: size * 0.082, height: size * 0.082)
+                            }
+                        }
+                    }
+                }
             }
-
-            // Crisp rounded "#" code glyph
-            DropPlane.codeHash(compact: size < 24).fill(.linearGradient(
-                colors: [.white, tone(0xE8F0FF, 0xDCE7FF)],
-                startPoint: .top, endPoint: .bottom))
-                .shadow(color: tone(0x16207A, 0x070B30).opacity(size >= 28 ? 0.22 : 0),
-                        radius: size * 0.035, y: size * 0.02)
+            .offset(x: size * 0.01, y: size * 0.08)
         }
         .frame(width: size, height: size)
-        #if !CODEDROP_WIDGET
-        .drawingGroup()
-        #endif
         .accessibilityElement(children: .ignore)
-    }
-}
-
-/// G1-smooth symmetric Bézier droplet + rounded "#" code glyph sharing AppIcon.icon’s 1024-unit artboard.
-private enum DropPlane: Shape {
-    case body, codeHash(compact: Bool)
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        switch self {
-        case .body:
-            let cx: CGFloat = 512
-            let cy: CGFloat = 592
-            let r: CGFloat = 266
-            let yTip: CGFloat = 128
-            let h = cy - yTip
-            let alpha = asin(r / h)
-            let rx = cx + r * cos(alpha)
-            let ry = cy - r * sin(alpha)
-            let lx = cx - r * cos(alpha)
-            let ly = ry
-            let vx = cx - rx
-            let vy = yTip - ry
-            let vlen = hypot(vx, vy)
-            let ux = vx / vlen
-            let uy = vy / vlen
-            let yApex: CGFloat = 154
-            let tCtrl = 0.42 * vlen
-            let aCtrl: CGFloat = 48 * (-ux) * 0.52
-
-            path.move(to: CGPoint(x: cx, y: yApex))
-            path.addCurve(to: CGPoint(x: rx, y: ry),
-                          control1: CGPoint(x: cx + aCtrl, y: yApex),
-                          control2: CGPoint(x: rx + ux * tCtrl, y: ry + uy * tCtrl))
-            path.addArc(center: CGPoint(x: cx, y: cy), radius: r,
-                        startAngle: .radians(-alpha), endAngle: .radians(.pi + alpha), clockwise: false)
-            path.addCurve(to: CGPoint(x: cx, y: yApex),
-                          control1: CGPoint(x: lx - ux * tCtrl, y: ly + uy * tCtrl),
-                          control2: CGPoint(x: cx - aCtrl, y: yApex))
-            path.closeSubpath()
-
-        case .codeHash(let compact):
-            let strokeWidth: CGFloat = compact ? 74 : 54
-            let segments: [(CGPoint, CGPoint)] = [
-                (CGPoint(x: 464, y: 464), CGPoint(x: 434, y: 724)),
-                (CGPoint(x: 590, y: 464), CGPoint(x: 560, y: 724)),
-                (CGPoint(x: 384, y: 542), CGPoint(x: 646, y: 542)),
-                (CGPoint(x: 372, y: 646), CGPoint(x: 634, y: 646)),
-            ]
-            for (a, b) in segments {
-                var line = Path()
-                line.move(to: a)
-                line.addLine(to: b)
-                path.addPath(line.strokedPath(StrokeStyle(lineWidth: strokeWidth, lineCap: .round)))
-            }
-        }
-        let unit = rect.width / 740
-        return path.applying(CGAffineTransform(a: unit, b: 0, c: 0, d: unit,
-                                                tx: rect.midX - 512 * unit, ty: rect.midY - 506 * unit))
     }
 }
 

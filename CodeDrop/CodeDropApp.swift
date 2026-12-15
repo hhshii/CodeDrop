@@ -26,7 +26,6 @@ private struct AppTabs: View {
     @State private var showingOnboarding = false
     @State private var pendingCopyID: String?
     @State private var autoCopyHaptic = 0
-    @Environment(\.scenePhase) private var phase
 
     var body: some View {
         TabView(selection: $selection) {
@@ -37,24 +36,11 @@ private struct AppTabs: View {
                 NavigationStack { SetupView(inbox: inbox) }
             }
         }
-        .accessibilityHidden(phase != .active)
-        .overlay {
-            if phase != .active {
-                FlowBackground().overlay { CodeActivityMark(size: 54) }
-                    .accessibilityHidden(true)
-            }
-        }
+        .tabBarMinimizeBehavior(.onScrollDown)
         .fullScreenCover(isPresented: $showingOnboarding) {
             OnboardingFlow(inbox: inbox) {
                 hasCompletedOnboarding = true
                 showingOnboarding = false
-            }
-            .accessibilityHidden(phase != .active)
-            .overlay {
-                if phase != .active {
-                    FlowBackground().overlay { CodeActivityMark(size: 54) }
-                        .accessibilityHidden(true)
-                }
             }
         }
         .onOpenURL { url in
