@@ -1,82 +1,50 @@
-# CodeDrop
+<p align="center">
+  <img src="site/public/favicon.svg" width="112" height="112" alt="CodeDrop app icon">
+</p>
 
-CodeDrop 通过 iPhone 的「信息」自动化接收符合条件的新短信，在设备上提取验证码，通过实时活动或备用通知提醒。日常收码无需打开 App。
+<h1 align="center">CodeDrop</h1>
 
-## 运行
+<p align="center">On-device verification code catcher for iPhone and iPad.</p>
 
-用 Xcode 打开 `CodeDrop.xcodeproj`，选择 `CodeDrop` scheme，运行在 iOS 26 或更新版本的 iPhone 上。真机运行时，为 App 和 `CodeDropActivity` 扩展选择同一个签名团队。
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a>
+</p>
 
-## 日常使用
+<p align="center">
+  <a href="https://codedrop-app.pages.dev"><strong>Website & Setup Guide</strong></a><br>
+  iOS 26+ and iPadOS 26+
+</p>
 
-第一次使用，在「概览」点「设置快捷指令」，按下方步骤启用「信息」自动化。CodeDrop 在后台识别短信。打开 App 可查看当前验证码、最近一次自动收码的来源和时间，以及实时活动和备用通知的权限。
+## About
 
-「最近自动收码」取自本机历史中最新的快捷指令记录，手动输入不会更新它。删除、清空或淘汰旧记录后，概览会随之更新。没有记录时仍可设置快捷指令。自动化当前是否开启，请在系统「快捷指令」中查看。
+CodeDrop extracts verification codes on your device from SMS, email, and app notifications passed through Apple Shortcuts, then surfaces them in Dynamic Island, Live Activities, and Home Screen widgets so you can copy without switching apps.
 
-首页可循环查看最近 10 条验证码。在顶部卡片上向左或向上滑动查看下一条，向右或向下滑动查看上一条。轻点下方卡头可将这张卡调到顶部，轻点「展开全部」可按时间查看这些记录。轻点卡片本身不会复制，点卡片上的「复制」可复制该条验证码，右上角更多菜单中的「复制最新验证码」始终复制最新一条。
+## Features
 
-## 手动识别
+- **Notification and SMS automations.** Use a single Notification automation to cover Messages, Apple Mail, Gmail, Outlook, banking, and social apps, or switch to 12-language SMS keyword templates and manual paste.
+- **Dynamic Island and Lock Screen.** See grouped 4–8 digit codes in Dynamic Island and copy with one tap without leaving your current app. Lock Screen banners hide digits until you unlock.
+- **Card stack, widgets, and history.** Browse recent codes in a swipeable card stack or Home Screen widgets, search and filter up to 200 local records, and configure how long Live Activities stay visible.
+- **On-device parsing and clipboard safety.** Combines heuristic rules, Core ML, and optional on-device Apple Intelligence while preserving leading zeros and declining ambiguous matches. Copied codes expire within 45 seconds, with Universal Clipboard off by default.
 
-如果某条短信没有触发自动化，点「概览」右上角的书写图标，可以输入短信、填写 4 至 8 位数字或使用系统「粘贴」。也可以直接拖入一条短信。输入时会显示来源和数字，点「复制验证码」保存并复制，点「只识别」仅保存。系统粘贴会直接尝试提取，不会主动改写剪贴板。识别失败会保留原文，便于修改。
+## Privacy
 
-CodeDrop 会先找出 4 至 8 位数字，再结合前后的认证用语、输入动作和用途判断。它可以处理「认证码」「動態口令」、分组数字、不同文字的十进制数字，以及带有 `@域名 #数字` 的短信。识别会保留开头的零。若有两个不同的明确验证码，或正文和域名行的码冲突，CodeDrop 会放弃选择。此时可以手动输入需要的数字。
+CodeDrop never scans your Messages or Mail inbox and never writes full message text to history. All parsing runs locally on your device with zero network requests, no accounts, and no third-party analytics. See the [privacy policy](https://codedrop-app.pages.dev/privacy/).
 
-## 接入短信自动化
+## Development
 
-CodeDrop 无法扫描短信收件箱。可从「概览」或「设置」→「快捷指令」进入同一套设置。有自动收码记录时，点「管理快捷指令」→「打开快捷指令」，可以在系统中查看和修改自动化。如需重新导入，可展开「重新设置自动化」。分享模板后还需在系统「快捷指令」中完成添加和启用。
-
-在 iOS 27 上，点「添加快捷指令」。在分享菜单中选「快捷指令」，点「添加快捷指令」，再启用「信息」自动化，选择「立即运行」。也可以先保存到「文件」，再从那里打开模板。模板会匹配「验证码」「认证码」「認證碼」「动态口令」「OTP」「code」「認証」「인증」等关键词，再把正文传入 CodeDrop。同一正文在 5 秒内重复触发时，会合并为一条记录。
-
-更新 App 不会修改已在「快捷指令」里安装的触发器。若要更新触发条件，请重新导入新版模板并停用旧的同类自动化。仅修改名称无需重新导入。若某条短信没有触发词，可手动粘贴，或为常见用语另加「收到信息」条件。
-
-也可以手动设置：
-
-1. 点「打开快捷指令」，在「自动化」标签页新建个人自动化。iOS 27 可以先从 CodeDrop「设置」→「快捷指令」→「手动创建自动化」查看步骤。
-2. 添加「收到信息」触发器，将条件设为包含「验证码」。
-3. 添加 CodeDrop 的「识别验证码短信」操作，将「短信正文」绑定到「自动化输入」中的信息内容。旧版快捷指令中，这个变量叫「快捷指令输入」。
-4. 启用自动化并允许立即运行。若要锁屏时接收，在快捷指令的隐私设置中允许锁定时运行。
-
-新导入的快捷指令按 App 语言命名，简体中文下分别为「验证码自动识别」「验证码复制」和「验证码到期收起」。短信关键词语言独立选择。切换语言不会重命名已安装的自动化。
-
-修改 [模板生成器](Shortcuts/build_shortcuts.py)、复制或到期收起的 plist 后，在 macOS 上重新生成并签名。
+Open `CodeDrop.xcodeproj` in Xcode, choose the `CodeDrop` scheme, and select an iPhone or iPad simulator. On a physical device, assign the same signing team to both `CodeDrop` and `CodeDropActivity`. Run the parser regression suite from the repository root.
 
 ```sh
-python3 Shortcuts/build_shortcuts.py
+./Tests/OTPParser/run.sh
 ```
 
-「设置」→「通知状态」显示实时活动和备用通知权限。点「备用通知」可申请权限或打开系统通知设置。实时活动不可用时，备用通知只提醒你收到验证码。锁屏卡片隐藏验证码，复制需要解锁。使用合成验证码短信测试真实触发，模拟器可通过手动入口验证其余流程。
+Additional checks and tooling live in the repository:
 
-## 从实时活动直接复制
+- `./Tests/CopyLifecycle/run.sh <UDID>` runs simulator lifecycle checks against a booted iPhone simulator.
+- `python3 Tests/Design/contrast.py` verifies light and dark mode contrast against [DESIGN.md](DESIGN.md).
+- `python3 Shortcuts/build_shortcuts.py` regenerates and signs the bundled Shortcuts templates on macOS.
+- See [Training/README.md](Training/README.md) for Core ML model evaluation and [site/README.md](site/README.md) for the website in `site/`.
 
-在「设置」→「剪贴板」中开启「跨设备复制」，即可允许附近使用同一 Apple 账户、已开启接力的设备通过通用剪贴板粘贴验证码。默认关闭。开关只影响之后的复制，无法撤回已经共享的内容。
+## Support
 
-使用旧版免跳转复制时，停用旧的复制自动化，从开关下方导入新版「验证码复制」并启用一次。新版在每次写入剪贴板前读取设置。「验证码自动识别」和「验证码到期收起」无需更新。
-
-在 iOS 27 上，实时活动的「复制」按钮优先在后台写入剪贴板，通过同一次写入的随机标记确认写入成功后收起活动。
-
-部分设备或系统状态可能拒绝后台剪贴板操作。先在「通知状态」允许备用通知，再到「设置」→「快捷指令」→「更多选项」点「添加备用复制模板」并导入快捷指令，启用其中的通知自动化，作为备用路径。备用通知只携带一次性请求编号和剪贴板到期时间。请求在本机受保护的文件中最多有效 30 秒，且不会超过验证码的截止时间。快捷指令写入成功后通知 App 收起对应活动。复制状态只显示最后执行的阶段，不记录短信或验证码。
-
-在「设置」→「灵动岛样式」直接选择「并排」或「大字」。默认的「并排」显示完整验证码和带文字的复制按钮。「大字」把六至八位码分组放大，右侧保留复制图标。切换会更新当前活动，也会应用到下一条验证码。
-
-灵动岛收起时显示水滴图标和连续的验证码。长按展开后，服务名称显示在摄像头下方。复制完成后，活动短暂显示勾号再收起。锁屏卡片隐藏验证码。服务名称取自短信签名、与验证码匹配的域名或正文里紧邻认证用语的品牌。无法确定时会省略名称。显示的名称仅供辨认，无法证明发送方身份。
-
-## 可复制时长和历史记录
-
-在「设置」→「灵动岛样式」→「可复制时长」中，点选 9 档预设之一会立即保存。也可以在同一页的「自定义」区域按分、秒设置 30 秒到 60 分钟之间的任意时长，点「完成」保存。默认 3 分钟，保留旧版选择。新时长从下一条验证码起生效。到期后复制入口失效。此设置只影响 CodeDrop 的复制期限，无法延长服务商设定的验证码有效期。
-
-iOS 27 上若要在使用其他 App 时也收起灵动岛，先允许备用通知，再到「设置」→「快捷指令」→「更多选项」中打开「后台到期收起」。点「添加到期收起模板」，分享到「快捷指令」，添加后启用其中的「通知」自动化。此设置从下一条验证码开始生效。到期时，一条本地通知触发「收起已过期的验证码活动」，只移除已过期的活动。实际收起时间取决于系统何时运行自动化。未配置自动化时，若系统挂起 CodeDrop，活动可能保留到 App 下次运行。
-
-在底部点「历史」，按日期查看记录，按「全部」「可复制」「已过期」筛选，或搜索来源和验证码。点未过期的记录即可复制。过期后仍可查看，不能再复制。向左轻扫可删除单条记录。短信正文不会写入历史。旧版本仅缓存当前一条码，所以升级时只可迁移仍留在缓存里的那一条。点历史页右上角的垃圾桶并确认，可清除历史和当前验证码。
-
-复制到本机剪贴板后，验证码最多保留 45 秒，且不会超过这次的可复制时限。通知不包含验证码或短信正文。
-
-## 设计与交互
-
-[设计规范](DESIGN.md) 定义不同状态下的主动作、复制回执、隐私与动效。[参考研究](Docs/DesignResearch.md) 记录原文、嵌入演示和延伸资料。
-
-用 `python3 Tests/Design/contrast.py` 对照设计规范、Swift 配色和资源目录，核对浅色与深色的文字对比度。
-
-## 模拟器回归
-
-`Tests/CopyLifecycle/run.sh <已启动的模拟器 UDID>` 会在专用测试 App 容器中调用 CodeDrop 的短信操作，验证多语言输入、歧义拒绝、重复触发、连续粘贴、旧码去重和服务名解析，然后重启测试 App 验证请求恢复、一次性读取、过期、替换、收起、删除和清空。真实交互需要另外从灵动岛或锁屏点「复制」，并在另一个 App 里粘贴检查。
-
-[项目讨论：iOS 验证码复制器方案](https://chatgpt.com/share/6b1ab734-dae4-83ee-9af2-336582268028)
+For setup help, see the [support guide](https://codedrop-app.pages.dev/support/). For questions or feedback, open a [GitHub issue](https://github.com/hhshii/CodeDrop/issues) or [email CodeDrop support](mailto:sngfw123@gmail.com).
