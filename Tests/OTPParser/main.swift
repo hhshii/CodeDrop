@@ -207,5 +207,73 @@ for check in textChecks {
     }
 }
 
+// Option 3 regressions: colon-clause boundary, mixed CJK+ASCII script-mask fast path,
+// and direct OTPCandidateScorer.evaluate checks.
+let colonClauseCases: [(name: String, message: String, expected: String?)] = [
+    ("冒号前取件提醒不污染后续登录验证码", "【快递】取件提醒：您的登录验证码为 123456", "123456"),
+    ("英文冒号紧邻配送确认码仍拒绝", "Your delivery confirmation code: 123456", nil),
+    ("中文冒号紧邻取件码仍拒绝", "取件码：123456", nil),
+]
+for test in colonClauseCases {
+    let actual = OTPParser.code(in: test.message)
+    if actual != test.expected {
+        failures += 1
+        print("失败 [冒号子句边界] \(test.name)。期望 \(test.expected ?? "nil")，实际 \(actual ?? "nil")。")
+    }
+}
+
+let mixedScriptCases: [(name: String, message: String, expectedCode: String, expectedService: String)] = [
+    ("中英混排 Apple 登录验证码", "【Apple】您的登录验证码是 482916，请勿泄露。", "482916", "Apple"),
+    ("中英混排 GitHub 安全验证码", "【GitHub】安全验证码 918273", "918273", "GitHub"),
+]
+for test in mixedScriptCases {
+    let normalized = OTPText.normalized(test.message)
+    let mask = OTPLexiconAutomaton.scriptMask(of: normalized)
+    if !mask.contains(.han) || !mask.contains(.asciiLetter)
+        || !mask.isDisjoint(with: [.latinExtended, .cyrillic, .otherScript]) {
+        failures += 1
+        print("失败 [脚本掩码快路径] \(test.name)，mask=\(mask.rawValue)")
+    }
+    guard case let .found(code, service) = OTPParser.recognize(in: test.message, acceptsBareCode: false),
+          code == test.expectedCode, service == test.expectedService else {
+        failures += 1
+        print("失败 [中英混排识别] \(test.name)")
+        continue
+    }
+}
+
+let scorerAcceptCases: [(name: String, message: String, expectedCode: String)] = [
+    ("连字符分组零分词识别", "请在登录页面填入 014-275 完成验证", "014275"),
+    ("双空格分组零分词识别", "请在登录页面填入 01 42 75 完成验证", "014275"),
+    ("中文无空格紧贴数字识别", "为继续登录请输入014275", "014275"),
+]
+for test in scorerAcceptCases {
+    let decision = OTPCandidateScorer.evaluate(in: OTPText.normalized(test.message))
+    if case let .accept(code, _) = decision, code == test.expectedCode {
+        continue
+    }
+    failures += 1
+    print("失败 [Scorer Accept] \(test.name)。期望 .accept(\(test.expectedCode))，实际 \(decision)。")
+}
+
+let scorerRejectCases: [(name: String, message: String)] = [
+    ("词边界负样本 barcode", "barcode 123456"),
+    ("词边界负样本 shipping", "shipping 482916"),
+    ("词边界负样本 photoshop", "photoshop 654321"),
+    ("已完成状态负样本", "Your login was successful. Please enter 014275 in the form."),
+    ("多候选二选一冲突拒绝", "登录验证码：014275 或 918273，5分钟内有效。"),
+    ("双有效验证码低间隔冲突拒绝", "登录验证码 014275，注册验证码 918273。"),
+    ("URL 内嵌参数硬负样本拒绝", "Verify your login at https://example.com/auth?code=014275"),
+    ("发送目标号码硬负样本拒绝", "请将短信发至 106900 完成身份核验。"),
+]
+for test in scorerRejectCases {
+    let decision = OTPCandidateScorer.evaluate(in: OTPText.normalized(test.message))
+    if decision != .reject {
+        failures += 1
+        print("失败 [Scorer Reject] \(test.name)。期望 .reject，实际 \(decision)。")
+    }
+}
+
+let option3Count = colonClauseCases.count + mixedScriptCases.count + scorerAcceptCases.count + scorerRejectCases.count
 if failures > 0 { exit(1) }
-print("\(cases.count + CodeFixtures.cases.count + 2) 项验证码识别 + \(serviceCases.count + ServiceFixtures.cases.count + ServiceFixtures.selected.count) 项服务商识别 + \(digitSets.count * 5) 项跨文字数字组合 + \(refused.count) 项拒绝回退 + \(textChecks.count) 项掩码和范围检查全部通过")
+print("\(cases.count + CodeFixtures.cases.count + 2) 项验证码识别 + \(serviceCases.count + ServiceFixtures.cases.count + ServiceFixtures.selected.count) 项服务商识别 + \(digitSets.count * 5) 项跨文字数字组合 + \(refused.count) 项拒绝回退 + \(textChecks.count) 项掩码和范围检查 + \(option3Count) 项 Option 3 专项回归全部通过")

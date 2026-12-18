@@ -99,6 +99,7 @@
 		C21FD82B01E2494882A0B001 /* CodeDropMessages-pt.shortcut in Resources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494882A0B002 /* CodeDropMessages-pt.shortcut */; };
 		C21FD82B01E2494882A0C001 /* CodeDropMessages-ru.shortcut in Resources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494882A0C002 /* CodeDropMessages-ru.shortcut */; };
 		C21FD82B01E2494882A0D001 /* CodeDropMessages-ar.shortcut in Resources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494882A0D002 /* CodeDropMessages-ar.shortcut */; };
+		C21FD82B01E2494884010001 /* GuideAutoReceive.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494884010002 /* GuideAutoReceive.mp4 */; };
 		000000000000000000000064 /* OTPText.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = 000000000000000000000054 /* OTPText.swift */;
@@ -115,13 +116,21 @@
 			isa = PBXBuildFile;
 			fileRef = 000000000000000000000056 /* OTPContextRanker.swift */;
 		};
+		000000000000000000000078 /* OTPLexiconAutomaton.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 00000000000000000000005C /* OTPLexiconAutomaton.swift */;
+		};
+		00000000000000000000006C /* OTPGBDTModel.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 00000000000000000000005D /* OTPGBDTModel.swift */;
+		};
+		00000000000000000000006D /* OTPCandidateScorer.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 00000000000000000000005E /* OTPCandidateScorer.swift */;
+		};
 		000000000000000000000067 /* ClipboardIntents.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = 000000000000000000000057 /* ClipboardIntents.swift */;
-		};
-		000000000000000000000068 /* OTPEntities.mlmodel in Sources */ = {
-			isa = PBXBuildFile;
-			fileRef = 000000000000000000000058 /* OTPEntities.mlmodel */;
 		};
 		000000000000000000000069 /* CodeDropBackgroundCopy.shortcut in Resources */ = {
 			isa = PBXBuildFile;
@@ -146,6 +155,19 @@
 		C21FD82B01E2494883010001 /* WidgetCodeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494883010002 /* WidgetCodeStore.swift */; };
 		C21FD82B01E2494883010003 /* WidgetCodeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494883010002 /* WidgetCodeStore.swift */; };
 		C21FD82B01E2494883020001 /* CodeDropWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494883020002 /* CodeDropWidget.swift */; };
+		AF0020260000000000000011 /* AutoFillCodeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF0020260000000000000001 /* AutoFillCodeStore.swift */; };
+		AF0020260000000000000012 /* AutoFillCodeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF0020260000000000000001 /* AutoFillCodeStore.swift */; };
+		AF0020260000000000000013 /* AutoFillBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF0020260000000000000002 /* AutoFillBridge.swift */; };
+		AF0020260000000000000014 /* CredentialProviderViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF0020260000000000000003 /* CredentialProviderViewController.swift */; };
+		AF0020260000000000000015 /* CodeDropAutoFill.appex in Embed App Extensions */ = {
+			isa = PBXBuildFile;
+			fileRef = AF0020260000000000000006 /* CodeDropAutoFill.appex */;
+			settings = {
+				ATTRIBUTES = (
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -156,6 +178,13 @@
 			remoteGlobalIDString = 00000000000000000000002F;
 			remoteInfo = CodeDropActivity;
 		};
+		AF0020260000000000000027 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000033 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AF0020260000000000000026;
+			remoteInfo = CodeDropAutoFill;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -164,6 +193,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				000000000000000000000020 /* CodeDropActivity.appex in Embed App Extensions */,
+				AF0020260000000000000015 /* CodeDropAutoFill.appex in Embed App Extensions */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			dstPath = "";
@@ -293,6 +323,8 @@
 		C21FD82B01E2494882A0B002 /* CodeDropMessages-pt.shortcut */ = {isa = PBXFileReference; lastKnownFileType = file; path = "CodeDropMessages-pt.shortcut"; sourceTree = "<group>"; };
 		C21FD82B01E2494882A0C002 /* CodeDropMessages-ru.shortcut */ = {isa = PBXFileReference; lastKnownFileType = file; path = "CodeDropMessages-ru.shortcut"; sourceTree = "<group>"; };
 		C21FD82B01E2494882A0D002 /* CodeDropMessages-ar.shortcut */ = {isa = PBXFileReference; lastKnownFileType = file; path = "CodeDropMessages-ar.shortcut"; sourceTree = "<group>"; };
+		C21FD82B01E2494884010002 /* GuideAutoReceive.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "GuideAutoReceive.mp4"; sourceTree = "<group>"; };
+		C21FD82B01E2494884020002 /* GuideZeroJumpCopy.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "GuideZeroJumpCopy.mp4"; sourceTree = "<group>"; };
 		000000000000000000000054 /* OTPText.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -315,6 +347,24 @@
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = OTPContextRanker.swift;
+			sourceTree = "<group>";
+		};
+		00000000000000000000005C /* OTPLexiconAutomaton.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = OTPLexiconAutomaton.swift;
+			sourceTree = "<group>";
+		};
+		00000000000000000000005D /* OTPGBDTModel.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = OTPGBDTModel.swift;
+			sourceTree = "<group>";
+		};
+		00000000000000000000005E /* OTPCandidateScorer.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = OTPCandidateScorer.swift;
 			sourceTree = "<group>";
 		};
 		000000000000000000000057 /* ClipboardIntents.swift */ = {
@@ -355,6 +405,17 @@
 		};
 		C21FD82B01E2494883010002 /* WidgetCodeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetCodeStore.swift; sourceTree = "<group>"; };
 		C21FD82B01E2494883020002 /* CodeDropWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeDropWidget.swift; sourceTree = "<group>"; };
+		AF0020260000000000000001 /* AutoFillCodeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoFillCodeStore.swift; sourceTree = "<group>"; };
+		AF0020260000000000000002 /* AutoFillBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoFillBridge.swift; sourceTree = "<group>"; };
+		AF0020260000000000000003 /* CredentialProviderViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialProviderViewController.swift; sourceTree = "<group>"; };
+		AF0020260000000000000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AF0020260000000000000005 /* CodeDropAutoFill.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CodeDropAutoFill.entitlements; sourceTree = "<group>"; };
+		AF0020260000000000000006 /* CodeDropAutoFill.appex */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.app-extension;
+			path = CodeDropAutoFill.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -363,6 +424,7 @@
 			children = (
 				00000000000000000000000D /* CodeDrop.app */,
 				00000000000000000000000E /* CodeDropActivity.appex */,
+				AF0020260000000000000006 /* CodeDropAutoFill.appex */,
 			);
 			sourceTree = "<group>";
 			name = Products;
@@ -391,9 +453,13 @@
 				000000000000000000000058 /* OTPEntities.mlmodel */,
 				000000000000000000000057 /* ClipboardIntents.swift */,
 				000000000000000000000056 /* OTPContextRanker.swift */,
+				00000000000000000000005C /* OTPLexiconAutomaton.swift */,
+				00000000000000000000005D /* OTPGBDTModel.swift */,
+				00000000000000000000005E /* OTPCandidateScorer.swift */,
 				000000000000000000000055 /* OTPEntityTagger.swift */,
 				00000000000000000000005A /* AppleIntelligenceOTP.swift */,
 				000000000000000000000006 /* CodeInbox.swift */,
+				AF0020260000000000000002 /* AutoFillBridge.swift */,
 				000000000000000000000052 /* HistoryView.swift */,
 				000000000000000000000051 /* CodeHistory.swift */,
 				000000000000000000000007 /* ReceiveCodeIntent.swift */,
@@ -412,6 +478,8 @@
 				C21FD82B01E2494882A0B002 /* CodeDropMessages-pt.shortcut */,
 				C21FD82B01E2494882A0C002 /* CodeDropMessages-ru.shortcut */,
 				C21FD82B01E2494882A0D002 /* CodeDropMessages-ar.shortcut */,
+				C21FD82B01E2494884010002 /* GuideAutoReceive.mp4 */,
+				C21FD82B01E2494884020002 /* GuideZeroJumpCopy.mp4 */,
 			);
 			sourceTree = "<group>";
 			path = CodeDrop;
@@ -422,6 +490,7 @@
 				000000000000000000000008 /* CodeActivityAttributes.swift */,
 				000000000000000000000077 /* CodeActivityViews.swift */,
 				C21FD82B01E2494883010002 /* WidgetCodeStore.swift */,
+				AF0020260000000000000001 /* AutoFillCodeStore.swift */,
 				000000000000000000000009 /* RequestActivityCopyIntent.swift */,
 				000000000000000000000054 /* OTPText.swift */,
 			);
@@ -438,12 +507,23 @@
 			sourceTree = "<group>";
 			path = CodeDropActivity;
 		};
+		AF0020260000000000000020 /* CodeDropAutoFill */ = {
+			isa = PBXGroup;
+			children = (
+				AF0020260000000000000003 /* CredentialProviderViewController.swift */,
+				AF0020260000000000000004 /* Info.plist */,
+				AF0020260000000000000005 /* CodeDropAutoFill.entitlements */,
+			);
+			sourceTree = "<group>";
+			path = CodeDropAutoFill;
+		};
 		000000000000000000000013 /* Root */ = {
 			isa = PBXGroup;
 			children = (
 				000000000000000000000010 /* CodeDrop */,
 				000000000000000000000011 /* Shared */,
 				000000000000000000000012 /* CodeDropActivity */,
+				AF0020260000000000000020 /* CodeDropAutoFill */,
 				00000000000000000000000F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -467,6 +547,22 @@
 			productReference = 00000000000000000000000E /* CodeDropActivity.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		AF0020260000000000000026 /* CodeDropAutoFill */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AF0020260000000000000025 /* CodeDropAutoFill target settings */;
+			buildPhases = (
+				AF0020260000000000000021 /* Sources */,
+				AF0020260000000000000022 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CodeDropAutoFill;
+			productName = CodeDropAutoFill;
+			productReference = AF0020260000000000000006 /* CodeDropAutoFill.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		000000000000000000000032 /* CodeDrop */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 00000000000000000000002B /* CodeDrop target settings */;
@@ -479,6 +575,7 @@
 			);
 			dependencies = (
 				000000000000000000000031 /* PBXTargetDependency */,
+				AF0020260000000000000028 /* PBXTargetDependency */,
 			);
 			name = CodeDrop;
 			productName = CodeDrop;
@@ -508,12 +605,19 @@
 			targets = (
 				000000000000000000000032 /* CodeDrop */,
 				00000000000000000000002F /* CodeDropActivity */,
+				AF0020260000000000000026 /* CodeDropAutoFill */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		000000000000000000000072 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AF0020260000000000000022 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = ();
@@ -526,6 +630,7 @@
 				00000000000000000000001E /* Assets.xcassets in Resources */,
 				71AA526246D2448DA793BA10 /* AppIcon.icon in Resources */,
 				ACBF1D66DCB541EDA114F001 /* ShortcutTemplates in Resources */,
+				C21FD82B01E2494884010001 /* GuideAutoReceive.mp4 in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -551,19 +656,23 @@
 				5C0316A90CE94340B47F504D /* CodeComposer.swift in Sources */,
 				000000000000000000000017 /* SetupView.swift in Sources */,
 				000000000000000000000018 /* OTPParser.swift in Sources */,
-				000000000000000000000068 /* OTPEntities.mlmodel in Sources */,
 				000000000000000000000067 /* ClipboardIntents.swift in Sources */,
 				000000000000000000000066 /* OTPContextRanker.swift in Sources */,
+				000000000000000000000078 /* OTPLexiconAutomaton.swift in Sources */,
+				00000000000000000000006C /* OTPGBDTModel.swift in Sources */,
+				00000000000000000000006D /* OTPCandidateScorer.swift in Sources */,
 				000000000000000000000065 /* OTPEntityTagger.swift in Sources */,
 				00000000000000000000006A /* AppleIntelligenceOTP.swift in Sources */,
 				000000000000000000000064 /* OTPText.swift in Sources */,
 				000000000000000000000019 /* CodeInbox.swift in Sources */,
+				AF0020260000000000000013 /* AutoFillBridge.swift in Sources */,
 				000000000000000000000062 /* HistoryView.swift in Sources */,
 				000000000000000000000061 /* CodeHistory.swift in Sources */,
 				00000000000000000000001A /* ReceiveCodeIntent.swift in Sources */,
 				00000000000000000000001B /* CodeActivityAttributes.swift in Sources */,
 				000000000000000000000075 /* CodeActivityViews.swift in Sources */,
 				C21FD82B01E2494883010001 /* WidgetCodeStore.swift in Sources */,
+				AF0020260000000000000011 /* AutoFillCodeStore.swift in Sources */,
 				00000000000000000000001C /* RequestActivityCopyIntent.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -581,6 +690,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AF0020260000000000000021 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AF0020260000000000000014 /* CredentialProviderViewController.swift in Sources */,
+				AF0020260000000000000012 /* AutoFillCodeStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -588,6 +706,11 @@
 			isa = PBXTargetDependency;
 			target = 00000000000000000000002F /* CodeDropActivity */;
 			targetProxy = 000000000000000000000030 /* PBXContainerItemProxy */;
+		};
+		AF0020260000000000000028 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AF0020260000000000000026 /* CodeDropAutoFill */;
+			targetProxy = AF0020260000000000000027 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -624,7 +747,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = CodeDrop/CodeDrop.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				DEVELOPMENT_TEAM = ZT785TJU38;
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -636,7 +759,6 @@
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UIRequiresFullScreen = NO;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
@@ -649,7 +771,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = CodeDrop/CodeDrop.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				DEVELOPMENT_TEAM = ZT785TJU38;
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -661,7 +783,6 @@
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UIRequiresFullScreen = NO;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
@@ -674,7 +795,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = CodeDropActivity/CodeDropActivity.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				DEVELOPMENT_TEAM = ZT785TJU38;
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -694,7 +815,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = CodeDropActivity/CodeDropActivity.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				DEVELOPMENT_TEAM = ZT785TJU38;
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -706,6 +827,48 @@
 				PRODUCT_BUNDLE_IDENTIFIER = app.fawen.codedrop.Activity;
 				SKIP_INSTALL = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) CODEDROP_WIDGET";
+			};
+			name = Release;
+		};
+		AF0020260000000000000023 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = CodeDropAutoFill/CodeDropAutoFill.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 16;
+				DEVELOPMENT_TEAM = ZT785TJU38;
+				ENABLE_DEBUG_DYLIB = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CodeDropAutoFill/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.fawen.codedrop.AutoFill;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		AF0020260000000000000024 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = CodeDropAutoFill/CodeDropAutoFill.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 16;
+				DEVELOPMENT_TEAM = ZT785TJU38;
+				ENABLE_DEBUG_DYLIB = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CodeDropAutoFill/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.fawen.codedrop.AutoFill;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
 			};
 			name = Release;
 		};
@@ -735,6 +898,15 @@
 			buildConfigurations = (
 				00000000000000000000002C /* Debug */,
 				00000000000000000000002D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AF0020260000000000000025 /* CodeDropAutoFill target settings */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AF0020260000000000000023 /* Debug */,
+				AF0020260000000000000024 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -16,16 +16,16 @@ export function TermsPage() {
           body: "CodeDrop 会尝试从消息签名、通知标题、与验证码匹配的域名或正文上下文中提取来源服务名称（例如网站、邮箱或应用名）。显示的名称仅供您快速辨认，无法验证或证明发送方的真实身份。请始终在确认操作安全后再输入验证码，切勿向陌生人泄露任何验证码。",
         },
         {
-          title: "3. 可复制时长与实际有效期",
-          body: "您在 CodeDrop 中设置的「可复制时长」（30 秒至 60 分钟）仅控制实时活动及历史记录中「复制」入口的可用期限，无法延长发码平台实际设定的验证码有效期。",
+          title: "3. 灵动岛停留时长与实际有效期",
+          body: "您在 CodeDrop 中设置的「灵动岛停留时长」（30 秒至 60 分钟）仅控制实时活动在灵动岛和锁屏上的展示时长（到期后自动收起），无法延长发码平台实际设定的验证码有效期；App 内与历史记录仍可随时复制。",
         },
         {
-          title: "4. 系统快捷指令与 iOS 平台依赖",
-          body: "自动收码、后台免跳转复制及后台到期收起功能依赖于 Apple iOS 系统的「快捷指令」自动化、实时活动与通知机制。受系统电源管理、权限配置或未来 iOS 版本变更影响，后台执行时机可能有所延迟，您始终可以通过 App 内的手动入口完成识别与复制。",
+          title: "4. 系统快捷指令、自动填充与 iOS 平台依赖",
+          body: "自动收码、收码自动复制、到期自动收起、后台免跳转复制及系统自动填充功能依赖于 Apple iOS 的「快捷指令」自动化、自动填充凭证提供扩展（CodeDropAutoFill）、实时活动与通知机制。受系统电源管理、权限配置或未来 iOS 版本变更影响，后台执行时机可能有所延迟，您始终可以通过 App 内的手动入口完成识别与复制。",
         },
         {
           title: "5. 责任限制",
-          body: "CodeDrop 按「现状」（AS IS）提供。在适用法律允许的最大范围内，开发者不对因短信格式变化、系统自动化未触发、剪贴板自动过期或第三方服务异常导致的登录延误或间接损失承担责任。",
+          body: "CodeDrop 按「现状」（AS IS）提供。在适用法律允许的最大范围内，开发者不对因消息或通知格式变化、系统自动化未触发、剪贴板自动过期或第三方服务异常导致的登录延误或间接损失承担责任。",
         },
         {
           title: "6. 条款更新与联系方式",
@@ -42,16 +42,16 @@ export function TermsPage() {
           body: "CodeDrop attempts to infer a service name from message signatures, notification titles, matching domains, or surrounding text. Displayed service names are for visual convenience only and do not verify or authenticate the identity of the sender. Never share one-time verification codes with untrusted parties.",
         },
         {
-          title: "3. Copyable Duration vs. Issuer Expiration",
-          body: 'The "Copyable Duration" setting (30 seconds to 60 minutes) only controls how long CodeDrop keeps the Copy action enabled. It does not extend the actual expiration time enforced by the service issuing the verification code.',
+          title: "3. Live Activity Duration vs. Issuer Expiration",
+          body: 'The "Live Activity Duration" setting (30 seconds to 60 minutes) only controls how long a code remains displayed on Dynamic Island and the Lock Screen before automatic dismissal—it does not extend the actual expiration enforced by the issuing service. Codes remain copyable in-app and in History.',
         },
         {
-          title: "4. Dependency on Apple Shortcuts & iOS",
-          body: "Automatic capture, background copy, and background activity dismissal rely on Apple iOS Shortcuts automations, Live Activities, and system scheduling. Execution timing may vary depending on iOS permissions or system power states; manual entry remains available inside the app at any time.",
+          title: "4. Dependency on Apple Shortcuts, AutoFill & iOS",
+          body: "Automatic capture, auto-copy on receive, automatic expiry dismissal, zero-jump background copy, and System AutoFill rely on Apple iOS Shortcuts automations, the AutoFill Credential Provider extension (CodeDropAutoFill), Live Activities, and local notifications. Execution timing may vary with iOS permissions or system power states; manual entry remains available inside the app at any time.",
         },
         {
           title: "5. Limitation of Liability",
-          body: 'CodeDrop is provided "AS IS" without warranty of any kind. To the maximum extent permitted by applicable law, the developer is not liable for indirect or incidental damages arising from unrecognized SMS formats, system automation delays, clipboard expiration, or third-party service issues.',
+          body: 'CodeDrop is provided "AS IS" without warranty of any kind. To the maximum extent permitted by applicable law, the developer is not liable for indirect or incidental damages arising from unrecognized message or notification formats, system automation delays, clipboard expiration, or third-party service issues.',
         },
         {
           title: "6. Updates & Contact",

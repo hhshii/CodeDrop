@@ -175,11 +175,11 @@ struct ShortcutAutomationContent: View {
     private var notificationCard: some View {
         NumberedThreeStepsCard(
             step1Title: "点击添加",
-            step1Detail: "点下方按钮打开分享菜单",
-            step2Title: "选择快捷指令，保存",
-            step2Detail: "选「快捷指令」并确认添加",
-            step3Title: "自动化开启",
-            step3Detail: "在「自动化」中开启并设为立即运行"
+            step1Detail: "轻点下方按钮打开分享菜单",
+            step2Title: "选择快捷指令并保存",
+            step2Detail: "选择「快捷指令」并确认添加",
+            step3Title: "在自动化中打开开关",
+            step3Detail: "在快捷指令「资料库 → 自动化」中打开开关"
         )
     }
 
@@ -220,11 +220,11 @@ struct ShortcutAutomationContent: View {
 
             NumberedThreeStepsCard(
                 step1Title: "点击添加",
-                step1Detail: "点下方按钮添加「\(language.displayName)」模板",
-                step2Title: "选择快捷指令，保存",
-                step2Detail: "选「快捷指令」并确认添加",
-                step3Title: "自动化开启",
-                step3Detail: "在「自动化」中开启并设为立即运行"
+                step1Detail: "轻点下方按钮添加「\(language.displayName)」模板",
+                step2Title: "选择快捷指令并保存",
+                step2Detail: "选择「快捷指令」并确认添加",
+                step3Title: "在自动化中打开开关",
+                step3Detail: "在快捷指令「资料库 → 自动化」中打开开关"
             )
         }
     }
@@ -235,7 +235,7 @@ struct ShortcutAutomationContent: View {
             ShareLink(item: template) {
                 Label(
                     mode == .notification
-                        ? "添加通知收码模板"
+                        ? "添加全能自动收码模板"
                         : "添加\(language.displayName)短信模板",
                     systemImage: "plus"
                 )
@@ -269,13 +269,13 @@ struct ManualShortcutSetup: View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 14) {
                 ShortcutStep(icon: "bell.badge", title: "方式一：通知触发（推荐，全语言）",
-                             detail: "在「快捷指令」→「自动化」新建「通知」自动化，选「信息」App（不限关键词），传入通知「正文」到「识别验证码短信」。")
+                             detail: "在「快捷指令 → 自动化」新建「通知」自动化，选择「信息」或其他 App（不限关键词），将通知内容传入「识别验证码短信」。")
                 Divider().overlay(DesignTokens.Colors.hairline)
                 ShortcutStep(icon: "message", title: "方式二：收到信息关键词",
                              detail: "新建「信息」自动化，设为包含当前语言的关键词（如「验证码」），将「短信正文」绑定到「自动化输入」的内容。")
                 Divider().overlay(DesignTokens.Colors.hairline)
                 ShortcutStep(icon: "bolt.fill", title: "立即运行",
-                             detail: "保存并启用。若要锁屏时自动接收，请在快捷指令隐私设置中允许锁定时运行。")
+                             detail: "保存并启用。若希望在锁屏时自动接收，请在快捷指令隐私设置中允许锁定时运行。")
             }
             .padding(16)
             .background(DesignTokens.Colors.elevatedSurface, in: .rect(cornerRadius: 20, style: .continuous))

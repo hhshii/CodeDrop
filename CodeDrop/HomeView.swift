@@ -11,7 +11,6 @@ struct HomeView: View {
     @State private var showingSetup = false
     @State private var showingGuide = false
     @State private var deckExpanded = false
-    @State private var selectedCodeID: String?
     @State private var walletPosition = ScrollPosition(edge: .top)
     @State private var duplicateNotice = false
     @State private var targeting = false
@@ -49,10 +48,21 @@ struct HomeView: View {
         .foregroundStyle(DesignTokens.Colors.ink)
         .background { HomeAmbientBackground() }
         .navigationTitle("验证码")
-        .toolbarTitleDisplayMode(.large)
+        .toolbarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Text("验证码")
+                    .font(.title.bold())
+                    .foregroundStyle(DesignTokens.Colors.ink)
+                    .fixedSize()
+                    .accessibilityAddTraits(.isHeader)
+            }
+            .sharedBackgroundVisibility(.hidden)
+            ToolbarItem(placement: .principal) {
+                EmptyView()
+            }
             if #available(iOS 27.0, *) {
-                ToolbarItem(placement: .topBarPinnedTrailing) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button("添加验证码", systemImage: "plus") {
                         showingEditor = true
                     }
@@ -62,7 +72,6 @@ struct HomeView: View {
                 ToolbarOverflowMenu {
                     if inbox.historyLoaded && !inbox.historyUnavailable, let latest = entries.first {
                         Button("复制最新验证码", systemImage: "doc.on.doc") {
-                            focusCard(latest.id)
                             copy(latest)
                         }
                         NavigationLink {
@@ -72,7 +81,7 @@ struct HomeView: View {
                         }
                         Divider()
                     }
-                    Button("设置自动识别", systemImage: "bolt") { showingSetup = true }
+                    Button("配置自动收码", systemImage: "bolt") { showingSetup = true }
                     Button("快捷指令教程", systemImage: "book.pages") { showingGuide = true }
                 }
             } else {
@@ -87,7 +96,6 @@ struct HomeView: View {
                     Menu {
                         if inbox.historyLoaded && !inbox.historyUnavailable, let latest = entries.first {
                             Button("复制最新验证码", systemImage: "doc.on.doc") {
-                                focusCard(latest.id)
                                 copy(latest)
                             }
                             NavigationLink {
@@ -97,7 +105,7 @@ struct HomeView: View {
                             }
                             Divider()
                         }
-                        Button("设置自动识别", systemImage: "bolt") { showingSetup = true }
+                        Button("配置自动收码", systemImage: "bolt") { showingSetup = true }
                         Button("快捷指令教程", systemImage: "book.pages") { showingGuide = true }
                     } label: {
                         Label("更多操作", systemImage: "ellipsis")
@@ -143,10 +151,10 @@ struct HomeView: View {
         .onChange(of: recentEntries.map(\.id)) { previous, current in
             duplicateNotice = false
             if let latest = current.first, !previous.contains(latest) {
-                focusCard(latest)
-            } else if let selectedCodeID, !current.contains(selectedCodeID) {
-                let index = previous.firstIndex(of: selectedCodeID) ?? 0
-                self.selectedCodeID = current.indices.contains(index) ? current[index] : current.last
+                withAnimation(reduceMotion ? nil : .snappy(duration: 0.34, extraBounce: 0)) {
+                    deckExpanded = false
+                    walletPosition.scrollTo(edge: .top)
+                }
             }
             if current.count < 2 { deckExpanded = false }
         }
@@ -167,17 +175,7 @@ struct HomeView: View {
         }
     }
 
-    // MARK: - Expandable Deck + All History Entry
-
-    private func focusCard(_ id: String?, expanded: Bool = false) {
-        withAnimation(reduceMotion ? nil : .snappy(duration: 0.34, extraBounce: 0)) {
-            deckExpanded = expanded
-            selectedCodeID = id
-            if !expanded {
-                walletPosition.scrollTo(edge: .top)
-            }
-        }
-    }
+    // MARK: - Latest Code Card + Recent Codes + All History Entry
 
     private func mainDeckContent(entries: [CapturedCode]) -> some View {
         ScrollView {
@@ -186,8 +184,11 @@ struct HomeView: View {
                     entries: entries,
                     copiedID: inbox.copyReceipt?.codeID,
                     isExpanded: deckExpanded,
-                    selectedID: $selectedCodeID,
-                    revealSelection: focusCard,
+                    toggleExpand: {
+                        withAnimation(reduceMotion ? nil : .snappy(duration: 0.34, extraBounce: 0)) {
+                            deckExpanded.toggle()
+                        }
+                    },
                     copy: copy,
                     delete: delete
                 )
@@ -328,7 +329,7 @@ private struct EmptyWelcomeHero: View {
             }
             VStack(spacing: 8) {
                 Text("添加第一张验证码卡片").font(.title2.bold())
-                Text("轻点右上角的加号粘贴短信，或设置快捷指令，自动识别收到的验证码。")
+                Text("轻点右上角「+」粘贴短信，或配置快捷指令，自动识别收到的验证码。")
                     .font(.body)
                     .foregroundStyle(DesignTokens.Colors.secondaryText)
                     .frame(maxWidth: 315)

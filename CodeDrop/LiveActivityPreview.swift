@@ -32,10 +32,12 @@ struct LiveActivityPreviewStage: View {
     var sampleService: String = "Apple"
     var sampleCode: String = "482916"
     var allowInteractiveCopy: Bool = true
+    var isAutoCycling: Bool = true
 
     @State private var surface: ActivityPreviewSurface = .expanded
     @State private var simulatedCopied = false
     @State private var copyCount = 0
+    @State private var manualSelectionFeedback = 0
     @State private var manualPauseGeneration = 0
     @State private var resetTask: Task<Void, Never>?
     @Namespace private var morph
@@ -62,6 +64,7 @@ struct LiveActivityPreviewStage: View {
             get: { surface },
             set: { next in
                 guard next != surface else { return }
+                manualSelectionFeedback += 1
                 manualPauseGeneration += 1
                 switchSurface(to: next)
             }
@@ -104,11 +107,11 @@ struct LiveActivityPreviewStage: View {
                 }
             }
             .pickerStyle(.segmented)
-            .sensoryFeedback(.selection, trigger: surface)
+            .sensoryFeedback(.selection, trigger: manualSelectionFeedback)
         }
         .sensoryFeedback(.success, trigger: copyCount)
-        .task(id: "\(manualPauseGeneration)-\(scenePhase == .active)-\(reduceMotion)") {
-            guard scenePhase == .active, !reduceMotion else { return }
+        .task(id: "\(manualPauseGeneration)-\(scenePhase == .active)-\(reduceMotion)-\(isAutoCycling)") {
+            guard isAutoCycling, scenePhase == .active, !reduceMotion else { return }
             if manualPauseGeneration > 0 {
                 do { try await Task.sleep(for: .seconds(5.5)) } catch { return }
             }
@@ -216,6 +219,7 @@ struct LiveActivityPreviewStage: View {
 
     private var compactContent: some View {
         Button {
+            manualSelectionFeedback += 1
             manualPauseGeneration += 1
             switchSurface(to: .expanded)
         } label: {

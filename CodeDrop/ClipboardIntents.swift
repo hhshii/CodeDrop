@@ -33,9 +33,9 @@ struct ReadActivityCopyIntent: AppIntent {
     }
 }
 
-@available(iOS 27.0, *)
 struct ReadLocalCopyOnlyIntent: AppIntent {
-    static let allowedExecutionTargets: IntentExecutionTargets = .main
+    @available(iOS 27.0, *)
+    static var allowedExecutionTargets: IntentExecutionTargets { .main }
     static let title: LocalizedStringResource = "读取验证码复制的仅限本地设置"
     static let supportedModes: IntentModes = .background
 
@@ -62,6 +62,27 @@ struct FinishActivityCopyIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         try await CodeInbox.shared.finishBackgroundCopy(requestID: requestID)
+        return .result()
+    }
+}
+
+struct ConfirmShortcutCopyIntent: AppIntent {
+    @available(iOS 27.0, *)
+    static var allowedExecutionTargets: IntentExecutionTargets { .main }
+    static let title: LocalizedStringResource = "确认验证码复制完成"
+    static let isDiscoverable = false
+    static let supportedModes: IntentModes = .background
+
+    @Parameter(title: "通知内容")
+    var message: String
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("确认来自 \(\.$message) 的复制")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        await CodeInbox.shared.confirmAutomationCopy(message)
         return .result()
     }
 }

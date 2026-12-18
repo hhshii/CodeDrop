@@ -30,11 +30,31 @@ final class CodeInbox {
     static let shared = CodeInbox()
     static let backgroundCopyPreference = "backgroundCopyEnabled"
     static let backupCopyShortcutPreference = "backupCopyShortcutEnabled"
+    static let localCopyOnlyPreference = "localCopyOnly"
     static let crossDeviceCopyPreference = "crossDeviceCopyEnabled"
+    static let autoCopyOnReceivePreference = "autoCopyOnReceiveEnabled"
+    static let receiveShortcutVerifiedKey = "receiveShortcutVerified"
+    static let copyShortcutVerifiedKey = "copyShortcutVerified"
     static var localCopyOnly: Bool {
-        !UserDefaults.standard.bool(forKey: crossDeviceCopyPreference)
+        get {
+            if let explicit = UserDefaults.standard.object(forKey: localCopyOnlyPreference) as? Bool {
+                return explicit
+            }
+            if let legacyCrossDevice = UserDefaults.standard.object(forKey: crossDeviceCopyPreference) as? Bool {
+                return !legacyCrossDevice
+            }
+            return true
+        }
+        set {
+            UserDefaults.standard.set(newValue, forKey: localCopyOnlyPreference)
+            UserDefaults.standard.set(!newValue, forKey: crossDeviceCopyPreference)
+        }
     }
-    static let copyNotificationTitle = "CodeDrop 剪贴板请求"
+    static var isAutoCopyOnReceiveEnabled: Bool {
+        UserDefaults.standard.object(forKey: autoCopyOnReceivePreference) as? Bool ?? true
+    }
+    nonisolated static let copyNotificationTitle = "CodeDrop 剪贴板请求"
+    nonisolated static let receiveTestNotificationTitle = "CodeDrop 收码测试"
     static let expiryPreference = "scheduleActivityExpiry"
     static let expiryNotificationTitle = "CodeDrop 活动到期"
 
@@ -44,6 +64,11 @@ final class CodeInbox {
     private(set) var notificationStatus: UNAuthorizationStatus?
     var notificationsAllowed: Bool { notificationStatus == .authorized }
     private(set) var liveActivitiesEnabled = ActivityAuthorizationInfo().areActivitiesEnabled
+    private(set) var autoFillEnabled = false
+    private(set) var receiveShortcutVerified = UserDefaults.standard.bool(forKey: CodeInbox.receiveShortcutVerifiedKey)
+    private(set) var copyShortcutVerified = UserDefaults.standard.bool(forKey: CodeInbox.copyShortcutVerifiedKey)
+    var isReceiveShortcutReady: Bool { receiveShortcutVerified || latestShortcutCode != nil }
+    var isCopyShortcutReady: Bool { copyShortcutVerified && notificationsAllowed }
     struct CopyReceipt: Equatable {
         let codeID: String
         let issuedAt: Date
@@ -64,8 +89,11 @@ final class CodeInbox {
     private let requestFile = URL.cachesDirectory.appending(path: "activity-copy-request.json")
     private let historyStorage = CodeHistory()
     private let notificationCenter = UNUserNotificationCenter.current()
+    @ObservationIgnored private let notificationPresenter = ForegroundNotificationPresenter()
 
-    private init() {}
+    private init() {
+        notificationCenter.delegate = notificationPresenter
+    }
 
     private struct ClipboardRequest: Codable {
         let id: String
@@ -110,6 +138,7 @@ final class CodeInbox {
             historyUnavailable = true
         }
         syncWidgetSnapshot()
+        await AutoFillBridge.sync(history: history)
         // Restore visible content before waiting on ActivityKit and notification services.
         await Self.dismissExpiredActivities()
         await refreshSystemStatus()
@@ -117,7 +146,68 @@ final class CodeInbox {
 
     func refreshSystemStatus() async {
         liveActivitiesEnabled = ActivityAuthorizationInfo().areActivitiesEnabled
+        autoFillEnabled = await AutoFillBridge.isEnabled()
         await refreshNotificationPermission()
+    }
+
+    private static func parseNotificationFields(_ text: String) -> (title: String, subtitle: String, body: String)? {
+        let lines = text.components(separatedBy: "\n")
+        guard lines.count >= 2 else { return nil }
+        let title = lines[0].trimmingCharacters(in: .whitespacesAndNewlines)
+        if lines.count >= 3 {
+            let subtitle = lines[1].trimmingCharacters(in: .whitespacesAndNewlines)
+            let body = lines.dropFirst(2).joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+            return (title, subtitle, body)
+        }
+        let body = lines[1].trimmingCharacters(in: .whitespacesAndNewlines)
+        return (title, "", body)
+    }
+
+    /// Processes an incoming automation notification or SMS message.
+    /// Unified 3-in-1 notification automation routes:
+    /// - expiry trigger -> dismisses expired Live Activities and returns nil
+    /// - background copy trigger -> validates unlocked request and returns code to copy
+    /// - external SMS/app notification -> parses OTP, starts Live Activity, returns code when auto-copy is enabled
+    func receiveForAutomation(_ text: String) async throws -> String? {
+        if let fields = Self.parseNotificationFields(text) {
+            if fields.title == Self.expiryNotificationTitle {
+                await Self.dismissExpiredActivities()
+                return nil
+            }
+            if fields.title == Self.copyNotificationTitle {
+                recordCopyStatus("合一自动化已收到剪贴板请求")
+                guard UIApplication.shared.isProtectedDataAvailable, !fields.body.isEmpty else {
+                    recordCopyStatus("设备未解锁或请求标识为空")
+                    return nil
+                }
+                return try? readBackgroundCopy(requestID: fields.body)
+            }
+            if fields.title == String(localized: "收到验证码") {
+                return nil
+            }
+        }
+
+        let previousID = current?.id
+        _ = try await receive(text, fromAutomation: true)
+        guard Self.isAutoCopyOnReceiveEnabled,
+              let code = current,
+              code.expiresAt > .now else {
+            return nil
+        }
+        if let previousID, previousID == code.id {
+            return nil
+        }
+        return code.value
+    }
+
+    /// Runs after the unified shortcut finishes writing to the system clipboard.
+    func confirmAutomationCopy(_ text: String) async {
+        guard let fields = Self.parseNotificationFields(text),
+              fields.title == Self.copyNotificationTitle,
+              !fields.body.isEmpty else {
+            return
+        }
+        try? await finishBackgroundCopy(requestID: fields.body)
     }
 
     func receive(_ text: String, fromAutomation: Bool, id: String = UUID().uuidString) async throws -> Bool {
@@ -134,9 +224,12 @@ final class CodeInbox {
             service = name
         case .rejected: throw CodeDropError.unrecognizedCode
         case .unresolved(let normalized):
-            if let code = OTPContextRanker.code(in: normalized) {
+            switch OTPContextRanker.evaluate(in: normalized) {
+            case .accept(let code, _):
                 value = code
-            } else {
+            case .reject:
+                throw CodeDropError.unrecognizedCode
+            case .grayZone:
                 guard let code = await AppleIntelligenceOTP.resolve(normalized),
                       generation == historyGeneration, !Task.isCancelled,
                       UserDefaults.standard.bool(forKey: AppleIntelligenceOTP.preferenceKey) else {
@@ -167,12 +260,18 @@ final class CodeInbox {
             }
             try historyStorage.save(updatedHistory)
             history = updatedHistory
+            if fromAutomation {
+                markReceiveShortcutVerified()
+            }
             syncWidgetSnapshot()
         } catch {
             throw CodeDropError.storageUnavailable
         }
 
-        guard history.first?.id == code.id else { return false }
+        guard history.first?.id == code.id else {
+            await AutoFillBridge.sync(history: history)
+            return false
+        }
         let previousCodeID = current?.id ?? history.dropFirst().first?.id
         lastAutomaticDigest = digest
         cancelBackgroundCopy()
@@ -202,10 +301,12 @@ final class CodeInbox {
         )
 
         lastAutomaticActivity = fromAutomation ? activity : nil
-        if let activity, UserDefaults.standard.bool(forKey: Self.expiryPreference) {
+        let shouldScheduleExpiry = (UserDefaults.standard.object(forKey: Self.expiryPreference) as? Bool) ?? copyShortcutVerified
+        if let activity, shouldScheduleExpiry, notificationsAllowed {
             await scheduleDismissal(for: activity.attributes.codeID, at: code.expiresAt)
         }
         await Self.endActivities(for: previousIDs, hasActivities: !previousActivities.isEmpty)
+        await AutoFillBridge.sync(history: history)
 
         if activity != nil { return true }
         guard fromAutomation, current?.id == code.id else { return false }
@@ -318,6 +419,7 @@ final class CodeInbox {
         notificationCenter.removePendingNotificationRequests(withIdentifiers: [code.id])
         notificationCenter.removeDeliveredNotifications(withIdentifiers: [code.id])
         syncWidgetSnapshot()
+        await AutoFillBridge.sync(history: history)
         await Self.endActivities(for: [code.id])
     }
 
@@ -340,6 +442,7 @@ final class CodeInbox {
             await Self.endActivities(for: [id])
         }
         syncWidgetSnapshot()
+        await AutoFillBridge.sync(history: history)
     }
 
     enum ActivityCopyOutcome {
@@ -492,9 +595,20 @@ final class CodeInbox {
             throw CodeDropError.unavailableCode
         }
         cancelBackgroundCopy()
+        markCopyShortcutVerified()
         recordCopyStatus("免跳转复制已完成")
         confirmCopy(of: request.codeID)
         await showCopySuccess(for: request.codeID)
+    }
+
+    private func markReceiveShortcutVerified() {
+        receiveShortcutVerified = true
+        UserDefaults.standard.set(true, forKey: Self.receiveShortcutVerifiedKey)
+    }
+
+    private func markCopyShortcutVerified() {
+        copyShortcutVerified = true
+        UserDefaults.standard.set(true, forKey: Self.copyShortcutVerifiedKey)
     }
 
     nonisolated private func showCopySuccess(for id: String) async {
@@ -576,6 +690,7 @@ final class CodeInbox {
                     if pendingRequest()?.id != requestID { break }
                     try? await Task.sleep(for: .milliseconds(80))
                 }
+                markCopyShortcutVerified()
                 return .fullSuccess(testCodeID: testID)
             }
             if pendingRequest()?.id == requestID {
@@ -590,6 +705,134 @@ final class CodeInbox {
     func cleanupFlowTest(id: String?) async {
         guard let id else { return }
         try? await deleteHistory(id: id)
+    }
+
+    enum ReceiveTestOutcome: Equatable {
+        case matched(testCodeID: String, code: String)
+        case shortcutNotResponding
+        case missingNotifications
+        case failed(String)
+
+        var testCodeID: String? {
+            if case .matched(let id, _) = self { return id }
+            return nil
+        }
+    }
+
+    /// Posts a simulated verification-code notification from CodeDrop itself to verify
+    /// that the user's Notification Trigger shortcut detects and forwards codes into CodeInbox.
+    func runReceiveShortcutTest(previousTestID: String? = nil) async -> ReceiveTestOutcome {
+        if let previousTestID {
+            try? await deleteHistory(id: previousTestID)
+        }
+        await refreshSystemStatus()
+        guard notificationsAllowed else {
+            return .missingNotifications
+        }
+
+        let startedAt = Date.now
+        let testCode = String(format: "%06d", Int.random(in: 100_000...999_999))
+        let notificationID = "receive-test-\(UUID().uuidString)"
+
+        let content = UNMutableNotificationContent()
+        content.title = Self.receiveTestNotificationTitle
+        content.body = "【CodeDrop 测试】您的验证码是 \(testCode)，用于验证自动识别快捷指令。"
+        content.sound = .default
+        content.interruptionLevel = .active
+
+        do {
+            try await notificationCenter.add(
+                UNNotificationRequest(identifier: notificationID, content: content, trigger: nil)
+            )
+        } catch {
+            return .failed("无法发送测试通知，请稍后重试。")
+        }
+
+        for _ in 0..<35 {
+            try? await Task.sleep(for: .milliseconds(100))
+            if let matched = history.first(where: {
+                $0.source == .shortcut &&
+                $0.value == testCode &&
+                $0.receivedAt >= startedAt.addingTimeInterval(-1)
+            }) {
+                markReceiveShortcutVerified()
+                notificationCenter.removeDeliveredNotifications(withIdentifiers: [notificationID])
+                return .matched(testCodeID: matched.id, code: matched.value)
+            }
+        }
+
+        return .shortcutNotResponding
+    }
+
+    enum UnifiedTestOutcome: Equatable {
+        case fullSuccess(testCodeID: String, code: String)
+        case receiveOnly(testCodeID: String, code: String)
+        case shortcutNotResponding
+        case missingNotifications
+        case failed(String)
+
+        var testCodeID: String? {
+            switch self {
+            case .fullSuccess(let id, _), .receiveOnly(let id, _):
+                return id
+            case .shortcutNotResponding, .missingNotifications, .failed:
+                return nil
+            }
+        }
+
+        var isPassed: Bool {
+            switch self {
+            case .fullSuccess, .receiveOnly: true
+            case .shortcutNotResponding, .missingNotifications, .failed: false
+            }
+        }
+    }
+
+    /// Verifies the unified 3-in-1 notification automation in one pass:
+    /// 1) Posts a simulated code notification to verify auto-receive + Live Activity
+    /// 2) Posts a background copy request on that code to verify zero-jump clipboard write
+    func runUnifiedAutomationTest(previousTestID: String? = nil) async -> UnifiedTestOutcome {
+        let receiveOutcome = await runReceiveShortcutTest(previousTestID: previousTestID)
+        switch receiveOutcome {
+        case .missingNotifications:
+            return .missingNotifications
+        case .shortcutNotResponding:
+            return .shortcutNotResponding
+        case .failed(let reason):
+            return .failed(reason)
+        case .matched(let testID, let code):
+            // Let the first shortcut invocation finish its auto-copy steps before firing the copy trigger.
+            try? await Task.sleep(for: .milliseconds(900))
+            do {
+                let requestID = try await requestShortcutCopy(id: testID)
+                var pickedUp = false
+                for _ in 0..<35 {
+                    try? await Task.sleep(for: .milliseconds(100))
+                    guard let currentRequest = pendingRequest(), currentRequest.id == requestID else {
+                        pickedUp = true
+                        break
+                    }
+                    if currentRequest.wasRead {
+                        pickedUp = true
+                        break
+                    }
+                }
+                if pickedUp {
+                    for _ in 0..<20 {
+                        if pendingRequest()?.id != requestID { break }
+                        try? await Task.sleep(for: .milliseconds(80))
+                    }
+                    markCopyShortcutVerified()
+                    return .fullSuccess(testCodeID: testID, code: code)
+                }
+                if pendingRequest()?.id == requestID {
+                    cancelBackgroundCopy()
+                }
+                return .receiveOnly(testCodeID: testID, code: code)
+            } catch {
+                return .receiveOnly(testCodeID: testID, code: code)
+            }
+        }
     }
 
     func requestNotificationPermission() async throws {
@@ -618,6 +861,7 @@ final class CodeInbox {
         notificationCenter.removePendingNotificationRequests(withIdentifiers: Array(notificationIDs))
         notificationCenter.removeDeliveredNotifications(withIdentifiers: Array(notificationIDs))
         syncWidgetSnapshot()
+        await AutoFillBridge.clear()
         await Self.endActivities(for: activeIDs)
     }
 
@@ -683,6 +927,7 @@ final class CodeInbox {
         notificationCenter.removePendingNotificationRequests(withIdentifiers: [code.id])
         notificationCenter.removeDeliveredNotifications(withIdentifiers: [code.id])
         syncWidgetSnapshot()
+        await AutoFillBridge.sync(history: history)
         await Self.endActivities(for: [code.id])
     }
 
@@ -752,5 +997,21 @@ final class CodeInbox {
         } catch {
             return false
         }
+    }
+}
+
+private final class ForegroundNotificationPresenter: NSObject, UNUserNotificationCenterDelegate, Sendable {
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification
+    ) async -> UNNotificationPresentationOptions {
+        let title = notification.request.content.title
+        if title == CodeInbox.receiveTestNotificationTitle {
+            return [.banner, .list, .sound]
+        }
+        if title == CodeInbox.copyNotificationTitle {
+            return [.list]
+        }
+        return []
     }
 }

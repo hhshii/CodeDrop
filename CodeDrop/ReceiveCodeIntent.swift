@@ -13,12 +13,14 @@ struct ReceiveCodeIntent: LiveActivityIntent {
     }
 
     @MainActor
-    func perform() async throws -> some IntentResult {
+    func perform() async throws -> some IntentResult & ReturnsValue<String?> {
+        let codeToCopy: String?
         do {
-            _ = try await CodeInbox.shared.receive(message, fromAutomation: true)
+            codeToCopy = try await CodeInbox.shared.receiveForAutomation(message)
         } catch CodeDropError.unrecognizedCode {
             // A message can match a trigger word without containing a usable code.
+            codeToCopy = nil
         }
-        return .result()
+        return .result(value: codeToCopy)
     }
 }

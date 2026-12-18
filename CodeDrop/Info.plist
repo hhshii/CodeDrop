@@ -19,5 +19,7 @@
 	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>CodeDropKeychainAccessGroup</key>
+	<string>$(AppIdentifierPrefix)app.fawen.codedrop.shared</string>
 </dict>
 </plist>

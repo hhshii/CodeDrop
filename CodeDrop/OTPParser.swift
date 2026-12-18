@@ -151,16 +151,18 @@ enum OTPParser {
     // The span is the name of the credential, never the brand or the digits.
     // Keep label matching independent of sentence order and number formatting.
     static func labelRanges(in text: String) -> [Range<String.Index>] {
+        let mask = OTPLexiconAutomaton.scriptMask(of: text)
         let expression: NSRegularExpression
-        if text.utf8.allSatisfy({ $0 < 128 }) {
+        if mask.isDisjoint(with: [.han, .kana, .hangul, .cyrillic, .otherScript]) {
             expression = latinLabel
-        } else if text.unicodeScalars.allSatisfy({ scalar in
-            switch scalar.value {
-            case 0...64, 91...96, 123...127, 0x3000...0x301F, 0x4E00...0x9FFF: true
-            default: false
-            }
-        }) {
+        } else if mask.isDisjoint(with: [.asciiLetter, .latinExtended, .cyrillic, .otherScript]) {
             expression = hanLabels
+        } else if mask.isDisjoint(with: [.latinExtended, .cyrillic, .otherScript]) {
+            expression = cjkAsciiLabels
+        } else if mask.isDisjoint(with: [.cyrillic, .otherScript]) {
+            expression = cjkLatinLabels
+        } else if mask.isDisjoint(with: [.han, .kana, .hangul, .otherScript]) {
+            expression = cyrillicLatinLabels
         } else {
             expression = allLabels
         }
@@ -205,6 +207,9 @@ enum OTPParser {
     // Japanese labels such as 確認番号 can be written entirely in Han characters.
     private static let hanLabels = regex(([chinese] + eastAsian).joined(separator: "|"))
     private static let latinLabel = regex((latin + otherLatin).joined(separator: "|"))
+    private static let cjkAsciiLabels = regex(([chinese] + eastAsian + latin).joined(separator: "|"))
+    private static let cjkLatinLabels = regex(([chinese] + eastAsian + latin + otherLatin).joined(separator: "|"))
+    private static let cyrillicLatinLabels = regex(([cyrillic] + latin + otherLatin).joined(separator: "|"))
     private static let allLabels = regex(
         ([chinese] + eastAsian + latin + [cyrillic] + otherLatin + otherScripts).joined(separator: "|")
     )
@@ -244,6 +249,23 @@ enum OTPParser {
         private static let link = regex(#"(?:https?://|www\.|[?&](?:code|otp|pin)=)[^\s<>]*$"#)
         private static let reversePurpose = regex(#"^ *(?:is (?:your |the )?|为|為|是|[\[(【])"#)
         private static let clause = "。、，,;；!?！？\r\n"
+        private static let pureSeparators = " \t([【「『\"'#=-—"
+
+        private static func clauseStart(in left: Substring) -> Substring.Index {
+            var start = left.lastIndex(where: Self.clause.contains).map { left.index(after: $0) } ?? left.startIndex
+            var cursor = start
+            while cursor < left.endIndex {
+                let ch = left[cursor]
+                let next = left.index(after: cursor)
+                if ch == ":" || ch == "：" {
+                    if !left[next...].allSatisfy({ Self.pureSeparators.contains($0) }) {
+                        start = next
+                    }
+                }
+                cursor = next
+            }
+            return start
+        }
 
         var isReference: Bool {
             if !left.isEmpty {
@@ -251,7 +273,7 @@ enum OTPParser {
                 if left.utf8.contains(47) || left.utf8.contains(46) || left.utf8.contains(61) {
                     if Self.link.matches(left) { return true }
                 }
-                let start = left.lastIndex(where: Self.clause.contains).map { left.index(after: $0) } ?? left.startIndex
+                let start = Self.clauseStart(in: left)
                 if Self.otherPurpose.matches(left[start...]) { return true }
             }
             guard let first = right.first, !Self.clause.contains(first) else { return false }

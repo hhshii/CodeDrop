@@ -96,7 +96,7 @@ private struct CodeDropWidgetView: View {
         .containerBackground(for: .widget) {
             widgetBackground
         }
-        .widgetURL(recent.first.flatMap { URL(string: "codedrop://copy/\($0.id)") })
+        .widgetURL(URL(string: "codedrop://open"))
     }
 
     private var widgetBackground: some View {
@@ -145,36 +145,49 @@ private struct CodeDropWidgetView: View {
         if let code {
             let copied = entry.snapshot.isCopied(code.id, at: entry.date)
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 6) {
-                    CodeActivityMark(size: 18)
-                    Text(code.displayOrigin)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(primaryInk)
-                        .lineLimit(1)
-                        .privacySensitive()
-                    Spacer(minLength: 2)
-                    Text(code.receivedAt, style: .time)
+                HStack(alignment: .center, spacing: 6) {
+                    CodeActivityMark(size: 20)
+                    Spacer(minLength: 6)
+                    Text(code.formattedTime)
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(secondaryInk)
+                        .lineLimit(1)
+                        .fixedSize()
                 }
+                .layoutPriority(2)
+
+                Spacer(minLength: 4)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(code.providerLabel)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(primaryInk)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+                        .truncationMode(.tail)
+                        .multilineTextAlignment(.leading)
+                        .privacySensitive()
+
+                    Text(verbatim: code.groupedValue)
+                        .font(.system(.title, design: .rounded, weight: .bold))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.55)
+                        .foregroundStyle(primaryInk)
+                        .environment(\.layoutDirection, .leftToRight)
+                        .privacySensitive()
+                        .widgetAccentable()
+                        .layoutPriority(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .layoutPriority(1)
 
                 Spacer(minLength: 6)
 
-                Text(verbatim: code.groupedValue)
-                    .font(.system(.title2, design: .rounded, weight: .bold))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .foregroundStyle(primaryInk)
-                    .environment(\.layoutDirection, .leftToRight)
-                    .privacySensitive()
-                    .widgetAccentable()
-
-                Spacer(minLength: 8)
-
-                widgetCopyButton(codeID: code.id, copied: copied, compact: false)
-                    .frame(maxWidth: .infinity)
+                widgetCopyButton(codeID: code.id, copied: copied, style: .fullWidth)
+                    .layoutPriority(2)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         } else {
             VStack(alignment: .leading, spacing: 8) {
                 CodeActivityMark(size: 30)
@@ -212,7 +225,7 @@ private struct CodeDropWidgetView: View {
                         .foregroundStyle(primaryInk)
                     if let service = entry.snapshot.latestShortcutService,
                        let date = entry.snapshot.latestShortcutDate {
-                        Text("最近自动收码：\(service) · \(date, style: .time)")
+                        Text("最近自动收码：\(service) · \(date.formatted(date: .omitted, time: .shortened))")
                             .font(.subheadline)
                             .foregroundStyle(secondaryInk)
                             .lineLimit(2)
@@ -229,47 +242,63 @@ private struct CodeDropWidgetView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         } else if codes.count == 1, let code = codes.first {
             let copied = entry.snapshot.isCopied(code.id, at: entry.date)
-            HStack(spacing: 14) {
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 7) {
-                        CodeActivityMark(size: 20)
-                        Text(code.displayOrigin)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(primaryInk)
-                            .lineLimit(1)
-                            .privacySensitive()
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .center, spacing: 7) {
+                    CodeActivityMark(size: 20)
+                    if code.hasResolvedProvider {
                         Text("验证码")
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(secondaryInk)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
                             .background(rowSurface, in: Capsule())
+                            .fixedSize()
                     }
-
-                    Text(verbatim: code.groupedValue)
-                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .foregroundStyle(primaryInk)
-                        .environment(\.layoutDirection, .leftToRight)
-                        .privacySensitive()
-                        .widgetAccentable()
-
-                    Text(code.receivedAt, style: .time)
+                    Spacer(minLength: 6)
+                    Text(code.formattedTime)
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(secondaryInk)
+                        .lineLimit(1)
+                        .fixedSize()
                 }
+                .layoutPriority(2)
 
-                Spacer(minLength: 4)
+                Spacer(minLength: 6)
 
-                widgetCopyButton(codeID: code.id, copied: copied, compact: false)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(code.providerLabel)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(primaryInk)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .privacySensitive()
+
+                    HStack(alignment: .center, spacing: 12) {
+                        Text(verbatim: code.groupedValue)
+                            .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .foregroundStyle(primaryInk)
+                            .environment(\.layoutDirection, .leftToRight)
+                            .privacySensitive()
+                            .widgetAccentable()
+
+                        Spacer(minLength: 8)
+
+                        widgetCopyButton(codeID: code.id, copied: copied, style: .standard)
+                            .fixedSize()
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .layoutPriority(1)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         } else {
-            VStack(alignment: .leading, spacing: 6) {
+            let compactHeight = codes.count >= 3
+            VStack(alignment: .leading, spacing: compactHeight ? 4 : 6) {
                 HStack(spacing: 6) {
-                    CodeActivityMark(size: 16)
+                    CodeActivityMark(size: compactHeight ? 15 : 16)
                     Text("最近验证码")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(secondaryInk)
@@ -278,15 +307,16 @@ private struct CodeDropWidgetView: View {
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(secondaryInk)
                         .padding(.horizontal, 7)
-                        .padding(.vertical, 2)
+                        .padding(.vertical, compactHeight ? 1 : 2)
                         .background(rowSurface, in: Capsule())
                 }
 
-                VStack(spacing: 6) {
+                VStack(spacing: compactHeight ? 4 : 6) {
                     ForEach(codes.prefix(3)) { item in
-                        mediumRow(item, compactHeight: codes.count >= 3)
+                        mediumRow(item, compactHeight: compactHeight)
                     }
                 }
+                .frame(maxHeight: .infinity)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
@@ -294,82 +324,123 @@ private struct CodeDropWidgetView: View {
 
     private func mediumRow(_ item: WidgetCodeItem, compactHeight: Bool) -> some View {
         let copied = entry.snapshot.isCopied(item.id, at: entry.date)
-        return HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(item.displayOrigin)
+        return HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: compactHeight ? 0 : 1) {
+                Text(item.providerLabel)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(primaryInk)
                     .lineLimit(1)
+                    .truncationMode(.tail)
                     .privacySensitive()
-                Text(item.receivedAt, style: .time)
+                Text(item.formattedTime)
                     .font(.caption2.monospacedDigit())
                     .foregroundStyle(secondaryInk)
+                    .lineLimit(1)
             }
-            .frame(minWidth: 66, maxWidth: 96, alignment: .leading)
+            .frame(minWidth: 64, maxWidth: .infinity, alignment: .leading)
 
             Text(verbatim: item.groupedValue)
                 .font(.system(compactHeight ? .headline : .title3, design: .rounded, weight: .bold))
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.72)
+                .layoutPriority(1)
                 .foregroundStyle(primaryInk)
                 .environment(\.layoutDirection, .leftToRight)
                 .privacySensitive()
                 .widgetAccentable()
 
-            Spacer(minLength: 4)
-
-            widgetCopyButton(codeID: item.id, copied: copied, compact: true)
+            widgetCopyButton(codeID: item.id, copied: copied, style: .compact)
+                .fixedSize()
         }
         .padding(.horizontal, 10)
-        .padding(.vertical, compactHeight ? 4 : 7)
-        .background(rowSurface, in: .rect(cornerRadius: 12, style: .continuous))
+        .padding(.vertical, compactHeight ? 4 : 6)
+        .frame(maxHeight: .infinity)
+        .background(rowSurface, in: .rect(cornerRadius: compactHeight ? 10 : 12, style: .continuous))
+    }
+
+    private enum CopyButtonStyle {
+        case fullWidth
+        case standard
+        case compact
+
+        var horizontalPadding: CGFloat {
+            switch self {
+            case .fullWidth: 12
+            case .standard: 14
+            case .compact: 9
+            }
+        }
+
+        var verticalPadding: CGFloat {
+            switch self {
+            case .fullWidth: 7
+            case .standard: 8
+            case .compact: 5
+            }
+        }
+
+        var iconFont: Font {
+            switch self {
+            case .fullWidth: .caption.weight(.semibold)
+            case .standard: .caption.weight(.semibold)
+            case .compact: .caption2.weight(.semibold)
+            }
+        }
+
+        var labelFont: Font {
+            switch self {
+            case .fullWidth: .footnote.weight(.semibold)
+            case .standard: .subheadline.weight(.semibold)
+            case .compact: .caption.weight(.semibold)
+            }
+        }
     }
 
     @ViewBuilder
-    private func widgetCopyButton(codeID: String, copied: Bool, compact: Bool) -> some View {
+    private func widgetCopyButton(codeID: String, copied: Bool, style: CopyButtonStyle) -> some View {
+        let expands = style == .fullWidth
         if copied {
             HStack(spacing: 4) {
                 Image(systemName: "checkmark")
-                    .font(.caption.weight(.bold))
+                    .font(style.iconFont)
                 Text("已复制")
-                    .font(.caption.weight(.semibold))
+                    .font(style.labelFont)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
             }
             .foregroundStyle(successTint)
-            .padding(.horizontal, compact ? 9 : 12)
-            .padding(.vertical, compact ? 5 : 8)
+            .padding(.horizontal, style.horizontalPadding)
+            .padding(.vertical, style.verticalPadding)
+            .frame(maxWidth: expands ? .infinity : nil)
             .background(successTint.opacity(0.14), in: Capsule())
         } else if #available(iOS 27.0, *) {
             Button(intent: RequestActivityCopyIntent(codeID: codeID)) {
-                HStack(spacing: 4) {
-                    Image(systemName: "document.on.document")
-                        .font(compact ? .caption2.weight(.semibold) : .caption.weight(.semibold))
-                    Text("复制")
-                        .font(compact ? .caption.weight(.semibold) : .subheadline.weight(.semibold))
-                }
-                .foregroundStyle(.white)
-                .padding(.horizontal, compact ? 10 : 14)
-                .padding(.vertical, compact ? 5 : 8)
-                .frame(maxWidth: compact ? nil : .infinity)
-                .background(CodeActivityStyle.copyButtonTint, in: Capsule())
+                copyButtonLabel(style: style, expands: expands)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("复制验证码")
         } else {
             Link(destination: URL(string: "codedrop://copy/\(codeID)")!) {
-                HStack(spacing: 4) {
-                    Image(systemName: "document.on.document")
-                        .font(compact ? .caption2.weight(.semibold) : .caption.weight(.semibold))
-                    Text("复制")
-                        .font(compact ? .caption.weight(.semibold) : .subheadline.weight(.semibold))
-                }
-                .foregroundStyle(.white)
-                .padding(.horizontal, compact ? 10 : 14)
-                .padding(.vertical, compact ? 5 : 8)
-                .frame(maxWidth: compact ? nil : .infinity)
-                .background(CodeActivityStyle.copyButtonTint, in: Capsule())
+                copyButtonLabel(style: style, expands: expands)
             }
             .accessibilityLabel("复制验证码")
         }
+    }
+
+    private func copyButtonLabel(style: CopyButtonStyle, expands: Bool) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: "document.on.document")
+                .font(style.iconFont)
+            Text("复制")
+                .font(style.labelFont)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, style.horizontalPadding)
+        .padding(.vertical, style.verticalPadding)
+        .frame(maxWidth: expands ? .infinity : nil)
+        .background(CodeActivityStyle.copyButtonTint, in: Capsule())
     }
 }

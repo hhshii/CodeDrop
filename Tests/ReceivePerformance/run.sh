@@ -24,12 +24,16 @@ build() {
     (
         cd "$root"
         cp Shared/OTP*.swift Shared/CodeActivityAttributes.swift "$work/$side-src/Shared/"
+        for optional_shared in Shared/WidgetCodeStore.swift Shared/AutoFillCodeStore.swift; do
+            [[ -f "$optional_shared" ]] && cp "$optional_shared" "$work/$side-src/Shared/"
+        done
         cp CodeDrop/{AppleIntelligenceOTP,CodeHistory,CodeInbox,ReceiveCodeIntent}.swift CodeDrop/OTP*.swift CodeDrop/OTPEntities.mlmodel "$work/$side-src/CodeDrop/"
+        [[ -f CodeDrop/AutoFillBridge.swift ]] && cp CodeDrop/AutoFillBridge.swift "$work/$side-src/CodeDrop/"
         cd "$work/$side-src"
         xcrun --sdk iphonesimulator swiftc -parse-as-library -swift-version 6 -O -whole-module-optimization \
             -sdk "$sdk" -target arm64-apple-ios26.0-simulator -module-cache-path "$work/cache" \
-            Shared/OTP*.swift Shared/CodeActivityAttributes.swift \
-            CodeDrop/{AppleIntelligenceOTP,CodeHistory,CodeInbox,ReceiveCodeIntent}.swift CodeDrop/OTP*.swift \
+            Shared/*.swift \
+            CodeDrop/*.swift \
             "$here/ReceiveBenchmark.swift" -o "$app/ReceiveBenchmark"
         xcrun coremlcompiler compile CodeDrop/OTPEntities.mlmodel "$app" > /dev/null
     )

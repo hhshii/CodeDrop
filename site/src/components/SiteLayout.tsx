@@ -260,8 +260,8 @@ export function SiteLayout({ active, children }: SiteLayoutProps) {
             </p>
             <p className="m-0">
               {isZh
-                ? "Apple、iPhone、灵动岛和快捷指令是 Apple Inc. 的商标。"
-                : "Apple, iPhone, Dynamic Island, and Shortcuts are trademarks of Apple Inc."}
+                ? "Apple、iPhone、灵动岛、快捷指令和 Apple Intelligence 是 Apple Inc. 的商标。"
+                : "Apple, iPhone, Dynamic Island, Shortcuts, and Apple Intelligence are trademarks of Apple Inc."}
             </p>
           </div>
         </div>

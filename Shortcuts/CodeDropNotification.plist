@@ -8,6 +8,17 @@
 	<array>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>7B2DB2C1-E039-5D9C-8FD8-CD4D7EE6A509</string>
+				<key>WFCommentActionText</key>
+				<string>要同时识别邮件、银行等其他 App 验证码，点上方触发条件中的 App 列表勾选即可（请保留 CodeDrop 以支持免跳转复制与测试）。</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
 			<string>app.fawen.codedrop.ReceiveCodeIntent</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
@@ -89,6 +100,271 @@
 				</dict>
 			</dict>
 		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>AFCBC18E-1317-5AA7-9E81-0E3F76EE867C</string>
+				<key>WFConditions</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>WFActionParameterFilterPrefix</key>
+						<integer>0</integer>
+						<key>WFActionParameterFilterTemplates</key>
+						<array>
+							<dict>
+								<key>WFCondition</key>
+								<integer>100</integer>
+								<key>WFInput</key>
+								<dict>
+									<key>Type</key>
+									<string>Variable</string>
+									<key>Variable</key>
+									<dict>
+										<key>Value</key>
+										<dict>
+											<key>OutputName</key>
+											<string>识别验证码短信</string>
+											<key>OutputUUID</key>
+											<string>CED40901-C1B6-55B7-B9D4-ABE811A64EAF</string>
+											<key>Type</key>
+											<string>ActionOutput</string>
+										</dict>
+										<key>WFSerializationType</key>
+										<string>WFTextTokenAttachment</string>
+									</dict>
+								</dict>
+							</dict>
+						</array>
+						<key>WFContentPredicateBoundedDate</key>
+						<false/>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFContentPredicateTableTemplate</string>
+				</dict>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>app.fawen.codedrop.ReadLocalCopyOnlyIntent</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>AppIntentDescriptor</key>
+				<dict>
+					<key>AppIntentIdentifier</key>
+					<string>ReadLocalCopyOnlyIntent</string>
+					<key>BundleIdentifier</key>
+					<string>app.fawen.codedrop</string>
+					<key>Name</key>
+					<string>CodeDrop</string>
+					<key>TeamIdentifier</key>
+					<string>ZT785TJU38</string>
+				</dict>
+				<key>UUID</key>
+				<string>B6D97027-C3FE-5C91-9314-4D59A686FC92</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.adjustdate</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>0D030286-FDE8-5F1D-AF14-87605A41E29F</string>
+				<key>WFAdjustOperation</key>
+				<string>Add</string>
+				<key>WFDate</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>Type</key>
+								<string>CurrentDate</string>
+							</dict>
+						</dict>
+						<key>string</key>
+						<string>￼</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFDuration</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>Magnitude</key>
+						<string>45</string>
+						<key>Unit</key>
+						<string>sec</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFQuantityFieldValue</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.setclipboard</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>BD3719CE-6E92-5CB6-BE90-99E9C91C80D5</string>
+				<key>WFExpirationDate</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>OutputName</key>
+								<string>Adjusted Date</string>
+								<key>OutputUUID</key>
+								<string>0D030286-FDE8-5F1D-AF14-87605A41E29F</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+						</dict>
+						<key>string</key>
+						<string>￼</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputName</key>
+						<string>识别验证码短信</string>
+						<key>OutputUUID</key>
+						<string>CED40901-C1B6-55B7-B9D4-ABE811A64EAF</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+				<key>WFLocalOnly</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputName</key>
+						<string>读取验证码复制的仅限本地设置</string>
+						<key>OutputUUID</key>
+						<string>B6D97027-C3FE-5C91-9314-4D59A686FC92</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>app.fawen.codedrop.ConfirmShortcutCopyIntent</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>AppIntentDescriptor</key>
+				<dict>
+					<key>AppIntentIdentifier</key>
+					<string>ConfirmShortcutCopyIntent</string>
+					<key>BundleIdentifier</key>
+					<string>app.fawen.codedrop</string>
+					<key>Name</key>
+					<string>CodeDrop</string>
+					<key>TeamIdentifier</key>
+					<string>ZT785TJU38</string>
+				</dict>
+				<key>UUID</key>
+				<string>E94930D3-0941-55C3-8F6F-771913105982</string>
+				<key>message</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>Aggrandizements</key>
+								<array>
+									<dict>
+										<key>PropertyName</key>
+										<string>Title</string>
+										<key>Type</key>
+										<string>WFPropertyVariableAggrandizement</string>
+									</dict>
+								</array>
+								<key>TriggerIdentifier</key>
+								<string>WFNotificationTrigger</string>
+								<key>Type</key>
+								<string>TriggerOutput</string>
+							</dict>
+							<key>{2, 1}</key>
+							<dict>
+								<key>Aggrandizements</key>
+								<array>
+									<dict>
+										<key>PropertyName</key>
+										<string>Subtitle</string>
+										<key>Type</key>
+										<string>WFPropertyVariableAggrandizement</string>
+									</dict>
+								</array>
+								<key>TriggerIdentifier</key>
+								<string>WFNotificationTrigger</string>
+								<key>Type</key>
+								<string>TriggerOutput</string>
+							</dict>
+							<key>{4, 1}</key>
+							<dict>
+								<key>Aggrandizements</key>
+								<array>
+									<dict>
+										<key>PropertyName</key>
+										<string>Body</string>
+										<key>Type</key>
+										<string>WFPropertyVariableAggrandizement</string>
+									</dict>
+								</array>
+								<key>TriggerIdentifier</key>
+								<string>WFNotificationTrigger</string>
+								<key>Type</key>
+								<string>TriggerOutput</string>
+							</dict>
+						</dict>
+						<key>string</key>
+						<string>￼
+￼
+￼</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>AFCBC18E-1317-5AA7-9E81-0E3F76EE867C</string>
+				<key>UUID</key>
+				<string>9F34B72A-9A59-538B-8AAF-864F89FF62AC</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
+			</dict>
+		</dict>
 	</array>
 	<key>WFWorkflowClientVersion</key>
 	<string>5203.0.1</string>
@@ -137,17 +413,27 @@
 					<string>WFContentPredicateTableTemplate</string>
 				</dict>
 				<key>SelectedApps</key>
-				<dict>
-					<key>BundleIdentifier</key>
-					<string>com.apple.MobileSMS</string>
-					<key>Name</key>
-					<string>Messages</string>
-					<key>TeamIdentifier</key>
-					<string>0000000000</string>
-				</dict>
+				<array>
+					<dict>
+						<key>BundleIdentifier</key>
+						<string>com.apple.MobileSMS</string>
+						<key>Name</key>
+						<string>Messages</string>
+						<key>TeamIdentifier</key>
+						<string>0000000000</string>
+					</dict>
+					<dict>
+						<key>BundleIdentifier</key>
+						<string>app.fawen.codedrop</string>
+						<key>Name</key>
+						<string>CodeDrop</string>
+						<key>TeamIdentifier</key>
+						<string>ZT785TJU38</string>
+					</dict>
+				</array>
 			</dict>
 			<key>WFTriggerUUID</key>
-			<string>BE4694BE-49ED-5237-B9B6-B668224F9613</string>
+			<string>F59ADDA9-0656-5C1D-AB21-191DE9110AAD</string>
 		</dict>
 	</array>
 	<key>WFWorkflowTypes</key>

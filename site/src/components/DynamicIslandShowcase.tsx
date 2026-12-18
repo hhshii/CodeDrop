@@ -164,23 +164,27 @@ export function DynamicIslandShowcase() {
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [islandExpanded, setIslandExpanded] = useState(true);
-  const [surfaceMode, setSurfaceMode] = useState<"island" | "lockscreen">("island");
+  const [surfaceMode, setSurfaceMode] = useState<"island" | "autofill" | "lockscreen">("island");
+  const [manualMode, setManualMode] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [filledId, setFilledId] = useState<string | null>(null);
 
   const active = SAMPLE_CODES[activeIndex] ?? SAMPLE_CODES[0];
   const isCopied = copiedId === active.id;
+  const isFilled = filledId === active.id;
 
-  // Auto-alternate smoothly between Dynamic Island and Lock Screen Privacy
+  // Auto-cycle smoothly across Dynamic Island, Keyboard AutoFill, and Lock Screen
   useEffect(() => {
-    if (isHovering || copiedId) return;
+    if (isHovering || copiedId || filledId || manualMode) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    const order: Array<"island" | "autofill" | "lockscreen"> = ["island", "autofill", "lockscreen"];
     const timer = window.setInterval(() => {
-      setSurfaceMode((prev) => (prev === "island" ? "lockscreen" : "island"));
-    }, 4800);
+      setSurfaceMode((prev) => order[(order.indexOf(prev) + 1) % order.length] ?? "island");
+    }, 4600);
     return () => window.clearInterval(timer);
-  }, [isHovering, copiedId]);
+  }, [isHovering, copiedId, filledId, manualMode]);
 
   useEffect(() => {
     if (!copiedId) return;
@@ -190,6 +194,14 @@ export function DynamicIslandShowcase() {
     return () => window.clearTimeout(timeout);
   }, [copiedId]);
 
+  useEffect(() => {
+    if (!filledId) return;
+    const timeout = window.setTimeout(() => {
+      setFilledId(null);
+    }, 2600);
+    return () => window.clearTimeout(timeout);
+  }, [filledId]);
+
   const handleCopy = (code: SampleCode) => {
     setCopiedId(code.id);
     if (navigator.clipboard?.writeText) {
@@ -197,16 +209,43 @@ export function DynamicIslandShowcase() {
     }
   };
 
+  const handleAutoFill = (code: SampleCode) => {
+    setFilledId(code.id);
+  };
+
+  const handleSelectMode = (mode: "island" | "autofill" | "lockscreen") => {
+    setSurfaceMode(mode);
+    setManualMode(true);
+    if (mode === "island") {
+      setIslandExpanded(true);
+    }
+  };
+
   const handleSelectSample = (index: number) => {
     setActiveIndex(index);
     setCopiedId(null);
-    setSurfaceMode("island");
+    setFilledId(null);
     setIslandExpanded(true);
   };
 
   const serviceName = isZh ? active.serviceZh : active.serviceEn;
   const activeSynced = isZh ? active.syncedZh : active.syncedEn;
+  const isIsland = surfaceMode === "island";
+  const isAutoFill = surfaceMode === "autofill";
   const isLockScreen = surfaceMode === "lockscreen";
+  const domainHint =
+    active.id === "github" ? "github.com" : active.id === "gmail" ? "apple.com" : "cmbchina.com";
+  const digits = active.rawCode.split("");
+
+  const surfaceModes: Array<{
+    key: "island" | "autofill" | "lockscreen";
+    labelZh: string;
+    labelEn: string;
+  }> = [
+    { key: "island", labelZh: "灵动岛", labelEn: "Dynamic Island" },
+    { key: "autofill", labelZh: "键盘直填", labelEn: "AutoFill" },
+    { key: "lockscreen", labelZh: "锁屏隐私", labelEn: "Lock Screen" },
+  ];
 
   return (
     <div
@@ -214,22 +253,31 @@ export function DynamicIslandShowcase() {
       onPointerEnter={() => setIsHovering(true)}
       onPointerLeave={() => setIsHovering(false)}
     >
-      {/* Subtle passive auto-cycle caption */}
-      <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--hairline)] bg-[var(--bg-surface)]/85 px-3 py-1 text-[12px] font-medium text-[var(--ink-secondary)]">
-        <span
-          className={`h-1.5 w-1.5 rounded-full transition-colors duration-300 ${
-            isLockScreen ? "bg-[#64b5ff]" : "bg-[var(--action)]"
-          }`}
-        />
-        <span>
-          {isLockScreen
-            ? isZh
-              ? "锁屏隐私卡片"
-              : "Lock Screen Privacy"
-            : isZh
-              ? "灵动岛实时活动"
-              : "Dynamic Island Live Activity"}
-        </span>
+      {/* Interactive Surface Switcher */}
+      <div
+        role="tablist"
+        aria-label={isZh ? "切换手机预览界面" : "Switch phone preview surface"}
+        className="mb-3 inline-flex items-center gap-0.5 rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-surface)]/90 p-1 shadow-2xs"
+      >
+        {surfaceModes.map((mode) => {
+          const selected = surfaceMode === mode.key;
+          return (
+            <button
+              key={mode.key}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => handleSelectMode(mode.key)}
+              className={`pressable rounded-full px-3 py-1 text-[12px] font-medium transition-colors cursor-pointer ${
+                selected
+                  ? "bg-[var(--action)] text-white font-semibold shadow-2xs"
+                  : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
+              }`}
+            >
+              {isZh ? mode.labelZh : mode.labelEn}
+            </button>
+          );
+        })}
       </div>
 
       {/* Photorealistic Titanium iPhone Chassis — extra horizontal px-1.5 so side buttons never clip on 320px screens */}
@@ -263,11 +311,9 @@ export function DynamicIslandShowcase() {
             <div className="relative h-[564px] sm:h-[594px] w-full overflow-hidden rounded-[34.5px] sm:rounded-[40.5px] bg-[var(--bg-canvas)] ring-1 ring-white/10">
               {/* Layer 1: Authentic CodeDrop App + Inline Dynamic Island */}
               <div
-                aria-hidden={isLockScreen}
+                aria-hidden={!isIsland}
                 className={`absolute inset-0 flex flex-col bg-[var(--bg-canvas)] transition-[opacity,transform] duration-[420ms] ease-[var(--ease-drawer)] ${
-                  isLockScreen
-                    ? "pointer-events-none opacity-0 scale-[0.985]"
-                    : "opacity-100 scale-100"
+                  isIsland ? "opacity-100 scale-100" : "pointer-events-none opacity-0 scale-[0.985]"
                 }`}
               >
                 {/* Ambient subtle top glow matching HomeAmbientBackground */}
@@ -293,7 +339,7 @@ export function DynamicIslandShowcase() {
                   <div
                     onClick={() => setIslandExpanded((v) => !v)}
                     role="button"
-                    tabIndex={isLockScreen ? -1 : 0}
+                    tabIndex={isIsland ? 0 : -1}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
@@ -359,7 +405,7 @@ export function DynamicIslandShowcase() {
                             <>
                               <div className="min-w-0">
                                 <div className="font-code text-[19px] sm:text-[21px] font-bold leading-tight tracking-[0.04em] text-white">
-                                  {active.rawCode}
+                                  {active.groupedCode}
                                 </div>
                                 <div className="mt-0.5 text-[10.5px] text-white/55">
                                   {activeSynced}
@@ -368,7 +414,7 @@ export function DynamicIslandShowcase() {
 
                               <button
                                 type="button"
-                                tabIndex={isLockScreen ? -1 : 0}
+                                tabIndex={isIsland ? 0 : -1}
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   handleCopy(active);
@@ -465,7 +511,7 @@ export function DynamicIslandShowcase() {
 
                     <button
                       type="button"
-                      tabIndex={isLockScreen ? -1 : 0}
+                      tabIndex={isIsland ? 0 : -1}
                       onClick={() => handleCopy(active)}
                       className={`pressable mt-3.5 flex h-[40px] w-full items-center justify-center gap-1.5 rounded-full text-[13px] font-semibold text-white cursor-pointer ${
                         isCopied
@@ -509,7 +555,7 @@ export function DynamicIslandShowcase() {
                         <button
                           key={item.id}
                           type="button"
-                          tabIndex={isLockScreen ? -1 : 0}
+                          tabIndex={isIsland ? 0 : -1}
                           onClick={() => handleSelectSample(idx)}
                           className="pressable surface-card flex w-full items-center justify-between gap-2.5 rounded-[18px] px-3 py-2.5 text-left hover:border-[var(--action)]/50 cursor-pointer"
                         >
@@ -550,7 +596,161 @@ export function DynamicIslandShowcase() {
                 </div>
               </div>
 
-              {/* Layer 2: Photorealistic Lock Screen Privacy Surface (exact same height — zero shift) */}
+              {/* Layer 2: Zero-Clipboard System AutoFill (Safari + iOS Keyboard Bar) */}
+              <div
+                aria-hidden={!isAutoFill}
+                className={`absolute inset-0 flex flex-col bg-[var(--bg-canvas)] transition-[opacity,transform] duration-[420ms] ease-[var(--ease-drawer)] ${
+                  isAutoFill
+                    ? "opacity-100 scale-100"
+                    : "pointer-events-none opacity-0 scale-[0.985]"
+                }`}
+              >
+                {/* Status Bar + Compact Island */}
+                <div className="relative z-20 flex items-center justify-between px-5 pt-2.5 pb-1">
+                  <span className="font-code text-[12px] font-semibold tracking-[-0.01em] text-[var(--ink)]">
+                    9:41
+                  </span>
+                  <div className="h-[22px] w-[96px] rounded-full bg-[#050608] ring-1 ring-white/12 flex items-center justify-end pr-2.5">
+                    <span className="h-2 w-2 rounded-full bg-[#152038] ring-1 ring-white/15" />
+                  </div>
+                  <StatusIcons />
+                </div>
+
+                {/* Mini Safari Address Pill */}
+                <div className="px-4 pt-2">
+                  <div className="flex items-center justify-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--bg-surface)] px-3 py-1.5 text-[11px] font-medium text-[var(--ink-secondary)]">
+                    <svg
+                      width="11"
+                      height="11"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect width="18" height="11" x="3" y="11" rx="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    <span>{domainHint}</span>
+                  </div>
+                </div>
+
+                {/* OTP Verification Form */}
+                <div className="flex flex-1 flex-col items-center justify-center px-4 text-center">
+                  <ServiceBadge item={active} />
+                  <div className="mt-2.5 text-[15px] font-bold tracking-[-0.02em] text-[var(--ink)]">
+                    {isZh ? `验证 ${serviceName}` : `Verify ${serviceName}`}
+                  </div>
+                  <div className="mt-1 text-[11.5px] text-[var(--ink-secondary)]">
+                    {isFilled
+                      ? isZh
+                        ? "已直接填入 · 全程未写入剪贴板"
+                        : "Filled directly · Clipboard untouched"
+                      : isZh
+                        ? "轻点下方键盘栏建议，直接无剪贴板填入"
+                        : "Tap the keyboard bar below to fill directly"}
+                  </div>
+
+                  {/* OTP Digit Slots */}
+                  <div
+                    className={`mt-4 grid w-full max-w-[276px] gap-1.5 ${
+                      digits.length > 6 ? "grid-cols-8" : "grid-cols-6"
+                    }`}
+                  >
+                    {digits.map((digit, i) => (
+                      <div
+                        key={`${active.id}-slot-${i}`}
+                        className={`flex h-11 items-center justify-center rounded-xl border font-code text-[18px] font-bold transition-all duration-200 ${
+                          isFilled
+                            ? "border-[var(--success)]/60 bg-[var(--bg-surface)] text-[var(--ink)]"
+                            : i === 0
+                              ? "border-[var(--action)] bg-[var(--bg-surface)] text-[var(--ink)]"
+                              : "border-[var(--hairline-strong)] bg-[var(--bg-surface)] text-[var(--ink)]"
+                        }`}
+                      >
+                        {isFilled ? (
+                          <span>{digit}</span>
+                        ) : i === 0 ? (
+                          <span className="h-4 w-[2px] rounded-full bg-[var(--action)] animate-pulse" />
+                        ) : null}
+                      </div>
+                    ))}
+                  </div>
+
+                  {isFilled && (
+                    <div className="state-swap mt-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--success)]/12 px-3 py-1 text-[11px] font-semibold text-[var(--success-text)]">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 5.3-5.3 1.4 1.4-6.7 6.7z" />
+                      </svg>
+                      <span>{isZh ? "系统自动填充完成" : "Filled via System AutoFill"}</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* iOS Keyboard QuickType Bar + Numeric Pad */}
+                <div className="mt-auto border-t border-[var(--hairline)] bg-[var(--bg-surface)]/95 px-2.5 pt-2 pb-2.5">
+                  <button
+                    type="button"
+                    tabIndex={isAutoFill ? 0 : -1}
+                    onClick={() => handleAutoFill(active)}
+                    className={`pressable mx-auto flex w-full max-w-[274px] items-center justify-between gap-2 rounded-2xl border px-3 py-2 text-left cursor-pointer transition-colors ${
+                      isFilled
+                        ? "border-[var(--success)]/45 bg-[var(--success)]/10"
+                        : "border-[var(--action)]/40 bg-[var(--soft)]/80 hover:border-[var(--action)]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <BrandMark size={18} variant="droplet" className="shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-medium text-[var(--ink-secondary)] truncate">
+                          {isZh
+                            ? `来自 CodeDrop · ${serviceName}`
+                            : `From CodeDrop · ${serviceName}`}
+                        </div>
+                        <div className="font-code text-[14px] font-bold tracking-[0.04em] text-[var(--ink)]">
+                          {active.groupedCode}
+                        </div>
+                      </div>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                        isFilled
+                          ? "bg-[var(--success)] text-white"
+                          : "bg-[var(--action)] text-white"
+                      }`}
+                    >
+                      {isFilled ? (isZh ? "已填入" : "Filled") : isZh ? "填入" : "Fill"}
+                    </span>
+                  </button>
+
+                  {/* Minimalist iOS Numeric Keyboard Grid */}
+                  <div className="mt-2 grid grid-cols-3 gap-1.5 px-1" aria-hidden="true">
+                    {["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"].map((key, idx) =>
+                      key ? (
+                        <div
+                          key={`${key}-${idx}`}
+                          className="flex h-8 items-center justify-center rounded-lg bg-[var(--bg-canvas)] font-code text-[13px] font-semibold text-[var(--ink)] shadow-2xs"
+                        >
+                          {key}
+                        </div>
+                      ) : (
+                        <div key={`empty-${idx}`} className="h-8" />
+                      ),
+                    )}
+                  </div>
+
+                  <div className="mt-2.5 flex justify-center">
+                    <span
+                      className="h-[4px] w-28 rounded-full bg-[var(--ink)]/25"
+                      aria-hidden="true"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Layer 3: Photorealistic Lock Screen Privacy Surface (exact same height — zero shift) */}
               <div
                 aria-hidden={!isLockScreen}
                 className={`absolute inset-0 flex flex-col justify-between overflow-hidden bg-[#0a1024] text-white transition-[opacity,transform] duration-[420ms] ease-[var(--ease-drawer)] ${
@@ -658,8 +858,8 @@ export function DynamicIslandShowcase() {
 
                   <p className="mt-2.5 mb-4 text-center text-[10.5px] text-white/60">
                     {isZh
-                      ? "通知与锁屏卡片绝不包含明文验证码或原文"
-                      : "Notifications & Lock Screen never expose raw OTP digits or text"}
+                      ? "锁屏卡片与备用通知绝不包含明文验证码或原文"
+                      : "Lock Screen & fallback alerts never expose digits or message text"}
                   </p>
 
                   {/* Lock Screen Flashlight & Camera Buttons */}
@@ -715,7 +915,13 @@ export function DynamicIslandShowcase() {
               : "Simulate SMS, email & app alerts:"}
           </span>
           <span className="text-[var(--action)]">
-            {isZh ? "自动轮播灵动岛与锁屏" : "Auto-cycles Island & Lock"}
+            {manualMode
+              ? isZh
+                ? "点击上方切换三种界面"
+                : "Tap tabs above to switch"
+              : isZh
+                ? "自动轮播三种收码界面"
+                : "Auto-cycles 3 surfaces"}
           </span>
         </div>
         <p className="mt-1 mb-2 text-[12px] leading-relaxed text-[var(--ink)] font-normal">

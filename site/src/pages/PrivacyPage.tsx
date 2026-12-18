@@ -35,34 +35,34 @@ export function PrivacyPage() {
         },
         {
           id: "on-device",
-          title: "3. 端侧识别、Core ML 与可选 Apple Intelligence",
+          title: "3. 端侧识别引擎与可选 Apple Intelligence",
           paragraphs: [
-            "验证码的提取、服务名称识别与歧义判断全部在您的 iPhone 本机完成（结合本地规则引擎与本机 Core ML 模型）。",
-            "若您的设备支持且您在设置中主动开启了 Apple Intelligence 辅助识别，CodeDrop 会先将文本中的非候选数字遮罩，并将候选验证码替换为占位符（例如 [C1]、[C2]），再调用系统本机的 FoundationModels（SystemLanguageModel）进行推理。整个过程均在设备端运行，不会将任何消息发送至开发者服务器。",
+            "验证码提取、服务名称识别与歧义校验全部在您的 iPhone 本机完成。识别引擎由确定性规则、单遍 UTF-8 词典自动机（Aho-Corasick）与约 24 KB 的纯 Swift 梯度提升树（GBDT）候选评分器构成，微秒级完成推理、零冷启动开销，覆盖 28+ 种语言与分组验证码，并在不依赖 Apple Intelligence 的机型上同样完整可用。",
+            "若您的设备支持且您在「设置」中主动开启了「Apple 智能辅助识别」，仅当主引擎判定消息处于歧义灰区时，CodeDrop 才会触发端侧兜底：先遮罩文本中的非候选数字，并将候选验证码替换为占位符（例如 [C1]、[C2]），再调用系统本机的 FoundationModels（SystemLanguageModel）执行受限输出推理。整个过程均在设备端运行，不会将任何消息发送至开发者服务器。",
           ],
         },
         {
           id: "storage",
-          title: "4. 本机存储与历史记录",
+          title: "4. 本机存储、系统自动填充与历史记录",
           paragraphs: [
-            "为了在概览、灵动岛、小组件与历史记录中展示最近收到的验证码，CodeDrop 仅在您的设备受保护的本地容器 / 钥匙串（Keychain）中保存最多 200 条记录。每条记录仅包含：提取出的验证码、识别到的来源服务名（如有）、来源类型（快捷指令或手动）以及接收与到期时间。",
-            "通知与短信完整正文绝不会被写入历史记录或持久化存储。您可以随时在「历史」页面向左轻扫删除单条记录，或点击右上角清除按钮一键清空所有历史与当前验证码；卸载 App 亦会移除本地数据。",
+            "为了在概览、灵动岛、小组件、系统自动填充扩展（CodeDropAutoFill / ASCredentialProviderExtension）与历史记录中展示近期验证码，CodeDrop 仅在您的设备受保护本地容器与硬件加密的本机专用共享钥匙串（Keychain）中保存近期记录（历史最多 200 条）。系统自动填充可与 Apple 密码、1Password 等密码管理器并存，仅将验证码用于键盘栏直填。每条记录仅包含：提取出的验证码、识别到的来源服务名（如有）、来源类型（快捷指令或手动）以及接收与到期时间。",
+            "通知与短信完整正文绝不会被写入历史记录或持久化存储。您可以随时在「历史」页面向左轻扫删除单条记录，或点击右上角清除按钮一键清空所有历史、自动填充缓存与当前验证码；卸载 App 亦会移除本地数据。",
           ],
         },
         {
           id: "clipboard",
-          title: "5. 剪贴板安全与跨设备复制",
+          title: "5. 剪贴板安全、自动复制与跨设备粘贴",
           paragraphs: [
-            "当您点击「复制」时，CodeDrop 会将验证码写入系统剪贴板，并设置自动过期时间：最长保留 45 秒，且不会超过该验证码的可复制时限。",
-            "「跨设备复制」（通过 Apple 通用剪贴板共享至同一 Apple 账户下开启接力的附近设备）默认关闭（localOnly）。仅当您在「设置」→「剪贴板」中主动开启后，新复制的验证码才允许通过 Apple 系统级通用剪贴板同步。",
+            "当收码自动复制（默认开启，可在「设置 → 剪贴板」关闭）或您点击「复制」写入系统剪贴板时，CodeDrop 均会设置自动过期时间：最长保留 45 秒。若您希望完全不经过剪贴板，可在系统「设置 → 通用 → 自动填充与密码」中开启 CodeDrop 系统自动填充。",
+            "「允许跨设备粘贴」（通过 Apple 通用剪贴板共享至同一 Apple 账户下开启接力的附近设备）默认关闭（localOnly）。仅当您在「设置 → 剪贴板」中主动开启后，新复制的验证码才允许通过 Apple 系统级通用剪贴板同步。",
           ],
         },
         {
           id: "surfaces",
-          title: "6. 实时活动、灵动岛与本地通知",
+          title: "6. 实时活动、灵动岛与免跳转复制通道",
           paragraphs: [
-            "锁屏界面的实时活动卡片会隐藏验证码明文，需要解锁后方可复制。备用本地通知仅用于提醒您收到验证码或执行受限的后台复制 / 到期收起流程，通知内容绝不包含验证码数字或短信正文。",
-            "在使用备用快捷指令复制路径时，CodeDrop 会在本机受保护的缓存目录写入一次性请求标识文件，有效期不超过 30 秒且在读取后即刻失效，不包含明文短信。",
+            "锁屏界面的实时活动卡片会隐藏验证码明文，需要解锁后方可复制。备用本地通知仅用于提醒您收到验证码，或配合您的统一快捷指令自动化完成免跳转复制与到期自动收起，通知内容绝不包含验证码数字或消息正文。",
+            "在执行灵动岛或桌面小组件的免跳转后台复制时，CodeDrop 会在本机受保护的缓存目录写入一次性请求标识文件，有效期不超过 30 秒且在读取后即刻失效，不包含任何明文消息。",
           ],
         },
         {
@@ -110,34 +110,34 @@ export function PrivacyPage() {
         },
         {
           id: "on-device",
-          title: "3. On-Device Recognition, Core ML & Optional Apple Intelligence",
+          title: "3. On-Device Recognition Engine & Optional Apple Intelligence",
           paragraphs: [
-            "All OTP extraction, service name detection, and ambiguity checks run 100% locally on your iPhone using heuristic rules and a bundled Core ML model.",
-            "If your device supports Apple Intelligence and you opt in under Settings, CodeDrop masks unrelated digits and replaces candidate codes with placeholders (such as [C1], [C2]) before running Apple’s on-device FoundationModels (SystemLanguageModel). No message text is ever sent to developer servers.",
+            "All verification code extraction, service name detection, and ambiguity checks run 100% locally on your iPhone. The engine combines deterministic rules, a single-pass UTF-8 Aho-Corasick lexicon automaton, and an ultra-lightweight (~24 KB) pure-Swift gradient-boosted decision tree (GBDT) candidate scorer—executing in microseconds with zero cold-start overhead across 28+ languages and grouped codes, and working independently on devices without Apple Intelligence.",
+            "If your device supports Apple Intelligence and you opt in under Settings, CodeDrop invokes Apple’s on-device FoundationModels (SystemLanguageModel) strictly as a fallback for ambiguous gray-zone messages. Before inference, unrelated digits are masked and candidate codes are replaced with entity placeholders (such as [C1], [C2]) under constrained output. Everything remains on-device; no text is ever sent to developer servers.",
           ],
         },
         {
           id: "storage",
-          title: "4. Local Storage & History",
+          title: "4. Local Storage, System AutoFill & History",
           paragraphs: [
-            "To display active and recent codes in the app, Live Activities, and Widgets, CodeDrop stores up to 200 records locally on your device using protected local storage and iOS Keychain. Each entry contains only the extracted code, optional detected service name, capture source (shortcut or manual), and timestamps.",
-            "Full SMS and notification bodies are never written to history or persisted to disk. You can swipe to delete any individual code or clear all history and active codes at any time inside the History tab. Uninstalling the app removes local storage.",
+            "To surface recent codes across the app, Live Activities, Widgets, and the optional System AutoFill extension (CodeDropAutoFill / ASCredentialProviderExtension), CodeDrop stores recent records strictly on your device using protected local storage and a hardware-encrypted, device-only shared iOS Keychain group (up to 200 history records). System AutoFill coexists with Apple Passwords and 1Password to insert codes directly from the keyboard bar. Each entry contains only the extracted code, optional detected service name, capture source (shortcut or manual), and timestamps.",
+            "Full SMS and notification bodies are never written to history or persisted to disk. You can swipe to delete any individual code or clear all history, AutoFill records, and active codes at any time inside the History tab. Uninstalling the app removes local storage.",
           ],
         },
         {
           id: "clipboard",
-          title: "5. Clipboard Security & Optional Cross-Device Copy",
+          title: "5. Clipboard Security, Auto-Copy & Optional Cross-Device Paste",
           paragraphs: [
-            "When you copy a code, CodeDrop places it on the system pasteboard with an automatic expiration of at most 45 seconds (and never longer than the code’s configured copyable duration).",
-            "Cross-Device Copy (Apple Universal Clipboard via Handoff to nearby devices signed into your Apple Account) is OFF by default (local-only). It is only enabled for subsequent copies if you explicitly turn it on under Settings → Clipboard.",
+            "Whether triggered by optional Auto-Copy on Receive (enabled by default and toggleable under Settings → Clipboard) or when you tap Copy, CodeDrop writes the code to the system pasteboard with an automatic expiration of at most 45 seconds. If you prefer zero clipboard usage, enable CodeDrop under iPhone Settings → General → AutoFill & Passwords.",
+            "Allow Cross-Device Paste (Apple Universal Clipboard via Handoff to nearby devices signed into your Apple Account) is OFF by default (local-only). It is only enabled for subsequent copies if you explicitly turn it on under Settings → Clipboard.",
           ],
         },
         {
           id: "surfaces",
-          title: "6. Live Activities, Dynamic Island & Local Notifications",
+          title: "6. Live Activities, Dynamic Island & Zero-Jump Copy",
           paragraphs: [
-            "Lock Screen Live Activity banners hide verification code digits and require unlocking to copy. Fallback local notifications never contain verification codes or SMS message text.",
-            "When using the optional backup Shortcut copy path, CodeDrop creates a one-time request token in a protected local file that expires within 30 seconds and is invalidated immediately after read.",
+            "Lock Screen Live Activity banners hide verification code digits and require unlocking to copy. Fallback local notifications never contain verification codes or message text—they only alert you or signal your unified Shortcuts automation for zero-jump copy and automatic expiry dismissal.",
+            "During zero-jump background copy from Dynamic Island or widgets, CodeDrop writes a one-time request token to a protected local cache file that expires within 30 seconds and is invalidated immediately after read, with no plaintext message included.",
           ],
         },
         {
@@ -205,8 +205,8 @@ export function PrivacyPage() {
               </div>
               <p className="mt-1 m-0 text-[14px] leading-[1.6] text-[var(--ink-secondary)]">
                 {isZh
-                  ? "开发者不会从此 App 中收集任何数据。所有短信解析、历史记录与剪贴板定时清除均完全在您的 iPhone 本地执行。"
-                  : "The developer does not collect any data from this app. All SMS parsing, history storage, and clipboard expiration happen strictly on your iPhone."}
+                  ? "开发者不会从此 App 中收集任何数据。所有通知与短信解析、历史记录、本机钥匙串存储与剪贴板定时清除均完全在您的 iPhone 本地执行。"
+                  : "The developer does not collect any data from this app. All notification and SMS parsing, history storage, device-only Keychain access, and clipboard expiration happen strictly on your iPhone."}
               </p>
             </div>
           </div>

@@ -7,7 +7,15 @@ enum OTPContextRanker {
     private static let input = /(?i)输入|輸入|填写|填入|键入|鍵入|\benter\b|\btype\b|\buse\b|入力|입력|saisissez|utilisez|entrez|eingeben|verwenden|ingresa|introduce|usa|digite|inserisci|введите|используйте|girin|wpisz|masukkan|nh[ậa]p|กรอก|أدخل/
     private static let expiry = /(?i)有效|失效|分钟内|分鐘內|expire|valid|minutes?|mins?|分間|분|valable|g[üu]ltig|v[áa]lido|valido|действител|dakika|minut|menit|ph[úu]t|นาที|دقائق/
 
-    static func code(in text: String, tag: (String) -> Set<NSRange> = { OTPEntityTagger.tokenRanges(in: $0) }) -> String? {
+    static func evaluate(in text: String) -> OTPScoreDecision {
+        OTPCandidateScorer.evaluate(in: text)
+    }
+
+    static func code(in text: String) -> String? {
+        OTPCandidateScorer.code(in: text)
+    }
+
+    static func code(in text: String, tag: (String) -> Set<NSRange>) -> String? {
         let ranges = OTPParser.eligibleRanges(in: text)
         guard !ranges.isEmpty else { return nil }
         let tags = tag(text)

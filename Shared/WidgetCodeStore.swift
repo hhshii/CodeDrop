@@ -14,6 +14,22 @@ struct WidgetCodeItem: Codable, Identifiable, Equatable, Hashable, Sendable {
         let split = value.index(value.startIndex, offsetBy: value.count / 2)
         return "\(value[..<split]) \(value[split...])"
     }
+
+    var hasResolvedProvider: Bool {
+        guard let service = service?.trimmingCharacters(in: .whitespacesAndNewlines) else { return false }
+        return !service.isEmpty
+    }
+
+    var providerLabel: String {
+        if let service = service?.trimmingCharacters(in: .whitespacesAndNewlines), !service.isEmpty {
+            return service
+        }
+        return displayOrigin
+    }
+
+    var formattedTime: String {
+        receivedAt.formatted(date: .omitted, time: .shortened)
+    }
 }
 
 struct WidgetCodeSnapshot: Codable, Equatable, Sendable {
@@ -38,31 +54,66 @@ enum WidgetCodeStore {
     private static let service = "app.fawen.codedrop.widget-snapshot"
     private static let account = "latest"
 
-    static func load() -> WidgetCodeSnapshot {
-        let query: [String: Any] = [
+    private static var accessGroup: String? {
+        guard let raw = Bundle.main.object(forInfoDictionaryKey: "CodeDropKeychainAccessGroup") as? String else {
+            return nil
+        }
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty,
+              !trimmed.contains("$("),
+              !trimmed.hasPrefix("."),
+              trimmed != "app.fawen.codedrop.shared" else {
+            return nil
+        }
+        return trimmed
+    }
+
+    private static func baseQuery(includeAccessGroup: Bool) -> [String: Any] {
+        var query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: account,
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne,
         ]
+        if includeAccessGroup, let group = accessGroup {
+            query[kSecAttrAccessGroup as String] = group
+        }
+        return query
+    }
+
+    static func load() -> WidgetCodeSnapshot {
+        var query = baseQuery(includeAccessGroup: true)
+        query[kSecReturnData as String] = true
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+
         var result: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &result)
-        guard status == errSecSuccess,
-              let data = result as? Data,
-              let snapshot = try? JSONDecoder().decode(WidgetCodeSnapshot.self, from: data) else {
-            return WidgetCodeSnapshot()
+        if status == errSecSuccess,
+           let data = result as? Data,
+           let snapshot = try? JSONDecoder().decode(WidgetCodeSnapshot.self, from: data) {
+            return snapshot
         }
-        return snapshot
+
+        if status == errSecItemNotFound, accessGroup != nil {
+            var legacyQuery = baseQuery(includeAccessGroup: false)
+            legacyQuery[kSecReturnData as String] = true
+            legacyQuery[kSecMatchLimit as String] = kSecMatchLimitOne
+
+            var legacyResult: CFTypeRef?
+            let legacyStatus = SecItemCopyMatching(legacyQuery as CFDictionary, &legacyResult)
+            if legacyStatus == errSecSuccess,
+               let data = legacyResult as? Data,
+               let snapshot = try? JSONDecoder().decode(WidgetCodeSnapshot.self, from: data) {
+                save(snapshot)
+                return snapshot
+            }
+        }
+
+        return WidgetCodeSnapshot()
     }
 
     static func save(_ snapshot: WidgetCodeSnapshot) {
         guard let data = try? JSONEncoder().encode(snapshot) else { return }
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account,
-        ]
+        let query = baseQuery(includeAccessGroup: true)
         let attributes: [String: Any] = [
             kSecValueData as String: data,
             kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
@@ -74,6 +125,13 @@ enum WidgetCodeStore {
                 addQuery[key] = value
             }
             SecItemAdd(addQuery as CFDictionary, nil)
+        }
+    }
+
+    static func clear() {
+        SecItemDelete(baseQuery(includeAccessGroup: true) as CFDictionary)
+        if accessGroup != nil {
+            SecItemDelete(baseQuery(includeAccessGroup: false) as CFDictionary)
         }
     }
 }

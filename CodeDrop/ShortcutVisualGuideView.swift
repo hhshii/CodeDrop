@@ -1,16 +1,306 @@
+import AVFoundation
 import SwiftUI
+import UIKit
 
 enum ShortcutGuideTopic: String, CaseIterable, Identifiable {
     case autoReceive
-    case zeroJumpCopy
 
     var id: String { rawValue }
 
     var title: LocalizedStringKey {
         switch self {
         case .autoReceive: "自动收码"
-        case .zeroJumpCopy: "免跳转复制"
         }
+    }
+
+    var videoResourceName: String {
+        switch self {
+        case .autoReceive: "GuideAutoReceive"
+        }
+    }
+
+    var videoCaption: LocalizedStringKey {
+        switch self {
+        case .autoReceive: "演示：添加模板 → 自动化打开开关 → 测试识别"
+        }
+    }
+}
+
+/// Interactive walkthrough video player backed by AVPlayer with tap-to-pause,
+/// explicit play/pause button, scrubbing progress bar, and restart control.
+struct GuideVideoCard: View {
+    let topic: ShortcutGuideTopic
+
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var controller = GuideVideoController()
+
+    var body: some View {
+        let cardShape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+
+        VStack(spacing: 0) {
+            // Video Viewport (3:2 aspect matching 960x640 asset)
+            ZStack {
+                if let player = controller.player {
+                    GuideVideoLayerView(player: player)
+                        .aspectRatio(3 / 2, contentMode: .fit)
+                } else {
+                    Color(red: 0.945, green: 0.968, blue: 1.0)
+                        .aspectRatio(3 / 2, contentMode: .fit)
+                        .overlay {
+                            ProgressView()
+                        }
+                }
+
+                // Centered play badge when paused so pause state is unmistakable
+                if !controller.isPlaying {
+                    Circle()
+                        .fill(.ultraThinMaterial)
+                        .frame(width: 58, height: 58)
+                        .overlay {
+                            Image(systemName: "play.fill")
+                                .font(.title2.weight(.semibold))
+                                .foregroundStyle(DesignTokens.Colors.ink)
+                                .offset(x: 2)
+                        }
+                        .shadow(color: .black.opacity(0.16), radius: 12, y: 4)
+                        .transition(.scale(scale: 0.85).combined(with: .opacity))
+                }
+            }
+            .contentShape(Rectangle())
+            .onTapGesture {
+                controller.togglePlayback()
+            }
+            .accessibilityLabel("操作演示视频")
+            .accessibilityHint(controller.isPlaying ? "轻点暂停演示视频" : "轻点继续播放演示视频")
+
+            // Clean single-row playback control bar
+            HStack(spacing: 12) {
+                Button {
+                    controller.togglePlayback()
+                } label: {
+                    Image(systemName: controller.isPlaying ? "pause.fill" : "play.fill")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(DesignTokens.Colors.brandAccent)
+                        .frame(width: 32, height: 32)
+                        .background(DesignTokens.Colors.accentSoft, in: Circle())
+                }
+                .buttonStyle(PressFeedbackStyle())
+                .accessibilityLabel(controller.isPlaying ? "暂停演示视频" : "播放演示视频")
+
+                GeometryReader { proxy in
+                    let width = max(1, proxy.size.width)
+                    let fraction = controller.progress
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(DesignTokens.Colors.ink.opacity(0.12))
+                            .frame(height: 5)
+                        Capsule()
+                            .fill(DesignTokens.Colors.brandAccent)
+                            .frame(width: max(5, width * fraction), height: 5)
+                    }
+                    .frame(maxHeight: .infinity)
+                    .contentShape(Rectangle())
+                    .gesture(
+                        DragGesture(minimumDistance: 0)
+                            .onChanged { value in
+                                let ratio = max(0, min(1, value.location.x / width))
+                                controller.seek(toFraction: ratio)
+                            }
+                    )
+                }
+                .frame(height: 24)
+
+                Text(controller.timeLabel)
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(DesignTokens.Colors.secondaryText)
+                    .fixedSize()
+
+                Button {
+                    controller.restart()
+                } label: {
+                    Image(systemName: "arrow.counterclockwise")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(DesignTokens.Colors.secondaryText)
+                        .frame(width: 28, height: 28)
+                        .background(DesignTokens.Colors.ink.opacity(0.07), in: Circle())
+                }
+                .buttonStyle(PressFeedbackStyle())
+                .accessibilityLabel("重播演示视频")
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(DesignTokens.Colors.elevatedSurface)
+        }
+        .clipShape(cardShape)
+        .overlay {
+            cardShape.strokeBorder(
+                colorScheme == .dark ? Color.white.opacity(0.08) : Color.black.opacity(0.06),
+                lineWidth: 0.75
+            )
+        }
+        .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: controller.isPlaying)
+        .onAppear {
+            controller.load(resourceName: topic.videoResourceName, autoPlay: !reduceMotion)
+        }
+        .onChange(of: topic) { _, newTopic in
+            controller.load(resourceName: newTopic.videoResourceName, autoPlay: !reduceMotion)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active {
+                controller.pause()
+            }
+        }
+        .onDisappear {
+            controller.teardown()
+        }
+    }
+}
+
+@MainActor
+@Observable
+private final class GuideVideoController {
+    private(set) var player: AVQueuePlayer?
+    private(set) var isPlaying = false
+    private(set) var currentTime: Double = 0
+    private(set) var duration: Double = 12
+
+    @ObservationIgnored private var looper: AVPlayerLooper?
+    @ObservationIgnored private var timeObserver: Any?
+    @ObservationIgnored private var loadedResource: String?
+
+    var progress: Double {
+        guard duration > 0 else { return 0 }
+        return max(0, min(1, currentTime / duration))
+    }
+
+    var timeLabel: String {
+        let cur = Int(currentTime.rounded(.down))
+        let total = max(1, Int(duration.rounded(.down)))
+        return String(format: "%d:%02d / %d:%02d", cur / 60, cur % 60, total / 60, total % 60)
+    }
+
+    func load(resourceName: String, autoPlay: Bool) {
+        if loadedResource == resourceName, let player {
+            if autoPlay && !isPlaying {
+                player.play()
+                isPlaying = true
+            }
+            return
+        }
+        teardown()
+        guard let url = Bundle.main.url(forResource: resourceName, withExtension: "mp4") else {
+            return
+        }
+
+        // Keep ambient audio untouched (do not pause user's music/podcasts)
+        try? AVAudioSession.sharedInstance().setCategory(.ambient, options: [.mixWithOthers])
+
+        let item = AVPlayerItem(url: url)
+        let queuePlayer = AVQueuePlayer(playerItem: item)
+        queuePlayer.isMuted = true
+        queuePlayer.actionAtItemEnd = .none
+        queuePlayer.preventsDisplaySleepDuringVideoPlayback = false
+
+        let playerLooper = AVPlayerLooper(player: queuePlayer, templateItem: item)
+
+        self.player = queuePlayer
+        self.looper = playerLooper
+        self.loadedResource = resourceName
+        self.currentTime = 0
+        self.duration = 12
+
+        let interval = CMTime(seconds: 0.1, preferredTimescale: 600)
+        timeObserver = queuePlayer.addPeriodicTimeObserver(forInterval: interval, queue: .main) { [weak self] time in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                let sec = time.seconds
+                if sec.isFinite && sec >= 0 {
+                    self.currentTime = sec
+                }
+                if let itemDuration = self.player?.currentItem?.duration.seconds,
+                   itemDuration.isFinite && itemDuration > 0 {
+                    self.duration = itemDuration
+                }
+            }
+        }
+
+        if autoPlay {
+            queuePlayer.play()
+            isPlaying = true
+        } else {
+            queuePlayer.pause()
+            isPlaying = false
+        }
+    }
+
+    func togglePlayback() {
+        guard let player else { return }
+        if isPlaying {
+            player.pause()
+            isPlaying = false
+        } else {
+            player.play()
+            isPlaying = true
+        }
+    }
+
+    func pause() {
+        player?.pause()
+        isPlaying = false
+    }
+
+    func restart() {
+        guard let player else { return }
+        player.seek(to: .zero, toleranceBefore: .zero, toleranceAfter: .zero)
+        currentTime = 0
+        player.play()
+        isPlaying = true
+    }
+
+    func seek(toFraction fraction: Double) {
+        guard let player, duration > 0 else { return }
+        let targetSeconds = duration * fraction
+        currentTime = targetSeconds
+        let target = CMTime(seconds: targetSeconds, preferredTimescale: 600)
+        player.seek(to: target, toleranceBefore: .zero, toleranceAfter: .zero)
+    }
+
+    func teardown() {
+        if let observer = timeObserver, let player {
+            player.removeTimeObserver(observer)
+        }
+        timeObserver = nil
+        player?.pause()
+        looper?.disableLooping()
+        looper = nil
+        player = nil
+        loadedResource = nil
+        isPlaying = false
+        currentTime = 0
+    }
+}
+
+private struct GuideVideoLayerView: UIViewRepresentable {
+    let player: AVQueuePlayer
+
+    func makeUIView(context: Context) -> PlayerContainerView {
+        let view = PlayerContainerView()
+        view.playerLayer.videoGravity = .resizeAspectFill
+        view.playerLayer.player = player
+        return view
+    }
+
+    func updateUIView(_ uiView: PlayerContainerView, context: Context) {
+        if uiView.playerLayer.player !== player {
+            uiView.playerLayer.player = player
+        }
+    }
+
+    final class PlayerContainerView: UIView {
+        override class var layerClass: AnyClass { AVPlayerLayer.self }
+        var playerLayer: AVPlayerLayer { layer as! AVPlayerLayer }
     }
 }
 
@@ -45,15 +335,15 @@ struct InlineShortcutVisualSteps: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            stepCard(1, title: "点击添加", subtitle: "点下方按钮，在分享菜单选「快捷指令」") {
+            stepCard(1, title: "点击添加", subtitle: "轻点下方按钮，在分享菜单中选择「快捷指令」") {
                 mockShareSheet(highlightedApp: "快捷指令")
             }
 
-            stepCard(2, title: "选择快捷指令，保存", subtitle: "轻点「添加快捷指令」保存模板") {
+            stepCard(2, title: "选择快捷指令并保存", subtitle: "轻点「添加快捷指令」保存模板") {
                 mockShortcutImportSheet(name: shortcutName, detail: shortcutDetail)
             }
 
-            stepCard(3, title: "自动化开启", subtitle: "在「自动化」中勾选「立即运行」") {
+            stepCard(3, title: "在自动化中打开开关", subtitle: "在快捷指令「资料库」进入「自动化」，打开右侧开关") {
                 mockRunImmediatelyScreen(subtitle: step3Subtitle)
             }
         }
@@ -205,38 +495,56 @@ struct InlineShortcutVisualSteps: View {
 
     private func mockRunImmediatelyScreen(subtitle: LocalizedStringKey? = nil) -> some View {
         VStack(alignment: .leading, spacing: 7) {
-            HStack(spacing: 6) {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(DesignTokens.Colors.brandAccent)
-                Text("立即运行")
-                    .font(.system(size: 10.5, weight: .semibold))
+            HStack(spacing: 4) {
+                Text("资料库 → 自动化")
+                    .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(DesignTokens.Colors.ink)
                 Spacer()
+                Text("个人")
+                    .font(.system(size: 8, weight: .semibold))
+                    .foregroundStyle(DesignTokens.Colors.secondaryText)
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, 2)
+
+            HStack(spacing: 7) {
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "bell.fill")
+                            .font(.system(size: 8.5, weight: .bold))
+                            .foregroundStyle(.red)
+                        Image(systemName: "arrow.right")
+                            .font(.system(size: 7, weight: .bold))
+                            .foregroundStyle(DesignTokens.Colors.secondaryText)
+                        Image(systemName: "square.2.layers.3d.top.filled")
+                            .font(.system(size: 8, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 14, height: 14)
+                            .background(DesignTokens.Colors.brandAccent, in: .rect(cornerRadius: 3.5, style: .continuous))
+                    }
+                    Text("收到通知时")
+                        .font(.system(size: 9.5, weight: .semibold))
+                        .foregroundStyle(DesignTokens.Colors.ink)
+                        .lineLimit(1)
+                    Text(shortcutName)
+                        .font(.system(size: 8))
+                        .foregroundStyle(DesignTokens.Colors.secondaryText)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 4)
+                Capsule()
+                    .fill(Color(red: 0.20, green: 0.78, blue: 0.35))
+                    .frame(width: 28, height: 16)
+                    .overlay(alignment: .trailing) {
+                        Circle().fill(.white).frame(width: 13, height: 13).padding(.trailing, 1.5)
+                    }
+            }
+            .padding(.horizontal, 9)
             .padding(.vertical, 8)
             .background(DesignTokens.Colors.elevatedSurface, in: .rect(cornerRadius: 11, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 11, style: .continuous)
-                    .strokeBorder(DesignTokens.Colors.brandAccent, lineWidth: 1.6)
+                    .strokeBorder(Color(red: 0.20, green: 0.78, blue: 0.35).opacity(0.75), lineWidth: 1.5)
             }
-
-            HStack {
-                Text("运行时通知")
-                    .font(.system(size: 9.5, weight: .medium))
-                    .foregroundStyle(DesignTokens.Colors.secondaryText)
-                Spacer()
-                Capsule()
-                    .fill(skeletonFill)
-                    .frame(width: 24, height: 14)
-                    .overlay(alignment: .leading) {
-                        Circle().fill(.white).frame(width: 11, height: 11).padding(.leading, 1.5)
-                    }
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 7)
-            .background(DesignTokens.Colors.elevatedSurface.opacity(0.75), in: .rect(cornerRadius: 10, style: .continuous))
 
             if let subtitle {
                 Text(subtitle)
@@ -251,63 +559,33 @@ struct InlineShortcutVisualSteps: View {
 
 /// Visual step-by-step tutorial in Settings.
 struct ShortcutVisualGuideView: View {
-    @State private var topic: ShortcutGuideTopic
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     init(initialTopic: ShortcutGuideTopic = .autoReceive) {
-        _topic = State(initialValue: initialTopic)
+        _ = initialTopic
     }
 
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                Picker("教程类型", selection: Binding(
-                    get: { topic },
-                    set: { next in
-                        withAnimation(reduceMotion ? nil : DesignTokens.Motion.feedback) {
-                            topic = next
-                        }
-                    }
-                )) {
-                    ForEach(ShortcutGuideTopic.allCases) { item in
-                        Text(item.title).tag(item)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .sensoryFeedback(.selection, trigger: topic)
+                GuideVideoCard(topic: .autoReceive)
 
-                Group {
-                    switch topic {
-                    case .autoReceive:
-                        InlineShortcutVisualSteps(
-                            shortcutName: ShortcutCatalog.receiveName,
-                            shortcutDetail: "收到通知或短信 → 识别验证码"
-                        )
-                    case .zeroJumpCopy:
-                        InlineShortcutVisualSteps(
-                            shortcutName: ShortcutCatalog.copyName,
-                            shortcutDetail: "收到剪贴板请求 → 后台写入剪贴板",
-                            step3Subtitle: "之后点按灵动岛或小组件「复制」将全程免跳转"
-                        )
-                    }
-                }
+                InlineShortcutVisualSteps(
+                    shortcutName: ShortcutCatalog.receiveName,
+                    shortcutDetail: "1 条自动化：收码、自动复制、免跳转复制与到期收起",
+                    step3Subtitle: "只需打开 1 个开关，之后收码与灵动岛点按复制均无需切回 App"
+                )
 
-                Link(destination: URL(string: "shortcuts://")!) {
-                    HStack(spacing: 8) {
-                        ShortcutsGlyphBadge(size: 22)
-                        Text("打开「快捷指令」App")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(DesignTokens.Colors.ink)
-                        Image(systemName: "arrow.up.right")
-                            .font(.caption.bold())
-                            .foregroundStyle(DesignTokens.Colors.secondaryText)
+                if let templateURL = currentTemplateURL {
+                    ShareLink(item: templateURL) {
+                        Label("添加全能自动收码模板", systemImage: "plus")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
                     }
-                    .frame(maxWidth: .infinity)
+                    .buttonStyle(.glassProminent)
+                    .tint(DesignTokens.Colors.action)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.large)
+                    .padding(.top, 4)
                 }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.capsule)
-                .controlSize(.large)
-                .padding(.top, 4)
             }
             .frame(maxWidth: DesignTokens.Layout.column)
             .padding(.horizontal, DesignTokens.Layout.inset)
@@ -320,6 +598,10 @@ struct ShortcutVisualGuideView: View {
         .background { FlowBackground() }
         .navigationTitle("图文设置教程")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var currentTemplateURL: URL? {
+        ShortcutCatalog.notificationTemplate ?? ShortcutLanguagePack.systemDefault.templateURL
     }
 }
 

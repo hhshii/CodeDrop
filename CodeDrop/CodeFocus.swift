@@ -6,191 +6,49 @@ struct ExpandableCodeDeck: View {
     let entries: [CapturedCode]
     let copiedID: String?
     let isExpanded: Bool
-    @Binding var selectedID: String?
-    let revealSelection: (String?, Bool) -> Void
+    let toggleExpand: () -> Void
     let copy: (CapturedCode) -> Void
     let delete: (CapturedCode) -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var selectionFeedback = 0
 
-    private var canExpand: Bool { entries.count > 1 }
+    private var latestEntry: CapturedCode? { entries.first }
+    private var recentEntries: [CapturedCode] { Array(entries.dropFirst()) }
+    private var canExpand: Bool { !recentEntries.isEmpty }
     private var expanded: Bool { canExpand && isExpanded }
-
-    private var activeID: String? {
-        if let selectedID, entries.contains(where: { $0.id == selectedID }) {
-            return selectedID
-        }
-        return entries.first?.id
-    }
-
-    private var otherEntries: [CapturedCode] {
-        guard let activeID else { return [] }
-        return entries.filter { $0.id != activeID }
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            if typeSize.isAccessibilitySize {
-                VStack(spacing: 12) {
-                    ForEach(entries) { entry in
-                        HeroCodeCard(
-                            entry: entry,
-                            isCopied: copiedID == entry.id,
-                            index: (entries.firstIndex(of: entry) ?? 0) + 1,
-                            totalCount: entries.count,
-                            isCompact: false,
-                            copy: copy,
-                            delete: delete
-                        )
-                    }
-                }
-                .padding(.horizontal, DesignTokens.Layout.inset)
-            } else {
-                // 120Hz native hardware-accelerated paging carousel (zero @State drag loops)
-                HeroCodeCarousel(
-                    entries: entries,
-                    copiedID: copiedID,
-                    selectedID: $selectedID,
-                    reduceMotion: reduceMotion,
-                    onPageChanged: { selectionFeedback += 1 },
+            if let latest = latestEntry {
+                HeroCodeCard(
+                    entry: latest,
+                    isCopied: copiedID == latest.id,
                     copy: copy,
                     delete: delete
                 )
+                .padding(.horizontal, DesignTokens.Layout.inset)
+            }
 
-                // Clean iOS grouped card list for remaining recent codes (supports iOS 27 swipe actions)
-                if canExpand {
-                    let visibleOthers = expanded ? otherEntries : Array(otherEntries.prefix(3))
-                    RecentCodesSection(
-                        allOtherCount: otherEntries.count,
-                        visibleEntries: visibleOthers,
-                        copiedID: copiedID,
-                        isExpanded: expanded,
-                        canToggleExpand: otherEntries.count > 3,
-                        toggleExpand: {
-                            selectionFeedback += 1
-                            revealSelection(activeID, !expanded)
-                        },
-                        select: { entry in
-                            selectionFeedback += 1
-                            revealSelection(entry.id, false)
-                        },
-                        copy: copy,
-                        delete: delete
-                    )
-                    .padding(.horizontal, DesignTokens.Layout.inset)
-                }
+            // Clean iOS grouped card list for remaining recent codes (supports iOS 27 swipe actions)
+            if canExpand {
+                let visibleRecent = expanded ? recentEntries : Array(recentEntries.prefix(3))
+                RecentCodesSection(
+                    allRecentCount: recentEntries.count,
+                    visibleEntries: visibleRecent,
+                    copiedID: copiedID,
+                    isExpanded: expanded,
+                    canToggleExpand: recentEntries.count > 3,
+                    toggleExpand: {
+                        selectionFeedback += 1
+                        toggleExpand()
+                    },
+                    copy: copy,
+                    delete: delete
+                )
+                .padding(.horizontal, DesignTokens.Layout.inset)
             }
         }
         .sensoryFeedback(.selection, trigger: selectionFeedback)
-    }
-}
-
-// MARK: - 120Hz Native Horizontal Paging Carousel with GPU ScrollTransition
-
-private struct HeroCodeCarousel: View {
-    let entries: [CapturedCode]
-    let copiedID: String?
-    @Binding var selectedID: String?
-    let reduceMotion: Bool
-    let onPageChanged: () -> Void
-    let copy: (CapturedCode) -> Void
-    let delete: (CapturedCode) -> Void
-
-    @State private var scrollID: String?
-
-    var body: some View {
-        let count = entries.count
-        let allowMotion = !reduceMotion
-
-        VStack(spacing: 10) {
-            ScrollView(.horizontal) {
-                LazyHStack(spacing: 12) {
-                    ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-                        HeroCodeCard(
-                            entry: entry,
-                            isCopied: copiedID == entry.id,
-                            index: index + 1,
-                            totalCount: count,
-                            isCompact: false,
-                            copy: copy,
-                            delete: delete
-                        )
-                        .containerRelativeFrame(.horizontal)
-                        .id(entry.id)
-                        .scrollTransition(.interactive, axis: .horizontal) { content, phase in
-                            content
-                                .scaleEffect(allowMotion ? (phase.isIdentity ? 1.0 : 0.945) : 1.0)
-                                .opacity(phase.isIdentity ? 1.0 : 0.74)
-                                .rotation3DEffect(
-                                    .degrees(allowMotion ? phase.value * -7.5 : 0),
-                                    axis: (x: 0, y: 1, z: 0),
-                                    perspective: 0.65
-                                )
-                        }
-                    }
-                }
-                .scrollTargetLayout()
-            }
-            .contentMargins(.horizontal, DesignTokens.Layout.inset, for: .scrollContent)
-            .scrollTargetBehavior(.viewAligned)
-            .scrollIndicators(.hidden)
-            .scrollPosition(id: $scrollID)
-            .scrollClipDisabled()
-            .onAppear {
-                scrollID = selectedID ?? entries.first?.id
-            }
-            .onChange(of: selectedID) { _, newValue in
-                let target = newValue ?? entries.first?.id
-                if scrollID != target {
-                    withAnimation(reduceMotion ? nil : .snappy(duration: 0.34, extraBounce: 0)) {
-                        scrollID = target
-                    }
-                }
-            }
-            .onChange(of: scrollID) { _, newValue in
-                guard let newValue, newValue != selectedID else { return }
-                selectedID = newValue
-                onPageChanged()
-            }
-
-            if count > 1 {
-                CarouselPageIndicator(
-                    entries: entries,
-                    activeID: scrollID ?? selectedID ?? entries.first?.id
-                ) { targetID in
-                    withAnimation(reduceMotion ? nil : .snappy(duration: 0.34, extraBounce: 0)) {
-                        scrollID = targetID
-                        selectedID = targetID
-                    }
-                    onPageChanged()
-                }
-            }
-        }
-    }
-}
-
-private struct CarouselPageIndicator: View {
-    let entries: [CapturedCode]
-    let activeID: String?
-    let select: (String) -> Void
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        HStack(spacing: 6) {
-            ForEach(entries) { entry in
-                let active = entry.id == activeID
-                Capsule()
-                    .fill(active ? DesignTokens.Colors.brandAccent : DesignTokens.Colors.ink.opacity(0.18))
-                    .frame(width: active ? 18 : 6, height: 6)
-                    .animation(reduceMotion ? nil : .snappy(duration: 0.24), value: active)
-                    .onTapGesture { select(entry.id) }
-            }
-        }
-        .padding(.vertical, 2)
-        .accessibilityHidden(true)
     }
 }
 
@@ -199,9 +57,6 @@ private struct CarouselPageIndicator: View {
 private struct HeroCodeCard: View {
     let entry: CapturedCode
     let isCopied: Bool
-    let index: Int
-    let totalCount: Int
-    let isCompact: Bool
     let copy: (CapturedCode) -> Void
     let delete: (CapturedCode) -> Void
 
@@ -235,15 +90,6 @@ private struct HeroCodeCard: View {
                 }
 
                 Spacer(minLength: 6)
-
-                if totalCount > 1 {
-                    Text("\(index) / \(totalCount)")
-                        .font(.caption.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(DesignTokens.Colors.secondaryText)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 4)
-                        .background(DesignTokens.Colors.ink.opacity(0.06), in: Capsule())
-                }
             }
 
             // Primary focal element: unobstructed high-contrast OTP digits
@@ -332,13 +178,12 @@ private struct HeroCodeCard: View {
 // MARK: - Grouped Recent Codes Card (Clean Native Surface + iOS 27 Swipe Actions)
 
 private struct RecentCodesSection: View {
-    let allOtherCount: Int
+    let allRecentCount: Int
     let visibleEntries: [CapturedCode]
     let copiedID: String?
     let isExpanded: Bool
     let canToggleExpand: Bool
     let toggleExpand: () -> Void
-    let select: (CapturedCode) -> Void
     let copy: (CapturedCode) -> Void
     let delete: (CapturedCode) -> Void
 
@@ -350,14 +195,14 @@ private struct RecentCodesSection: View {
 
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Text("其他验证码")
+                Text("近期验证码")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(DesignTokens.Colors.secondaryText)
                 Spacer(minLength: 8)
                 if canToggleExpand {
                     Button(action: toggleExpand) {
                         HStack(spacing: 4) {
-                            Text(isExpanded ? "收起" : "查看全部 \(allOtherCount) 条")
+                            Text(isExpanded ? "收起" : "查看全部 \(allRecentCount) 条")
                             Image(systemName: "chevron.down")
                                 .font(.caption2.weight(.semibold))
                                 .rotationEffect(.degrees(isExpanded ? 180 : 0))
@@ -377,7 +222,6 @@ private struct RecentCodesSection: View {
                     RecentCodeRow(
                         entry: entry,
                         isCopied: copiedID == entry.id,
-                        select: { select(entry) },
                         copy: { copy(entry) },
                         delete: { delete(entry) }
                     )
@@ -414,7 +258,6 @@ private struct RecentCodesSection: View {
 private struct RecentCodeRow: View {
     let entry: CapturedCode
     let isCopied: Bool
-    let select: () -> Void
     let copy: () -> Void
     let delete: () -> Void
 
@@ -422,7 +265,7 @@ private struct RecentCodeRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Button(action: select) {
+            Button(action: copy) {
                 HStack(spacing: 12) {
                     ServiceGlyph(entry: entry, size: 36)
 
@@ -453,7 +296,7 @@ private struct RecentCodeRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityHint("切换到顶部聚焦查看")
+            .accessibilityHint("轻点复制验证码")
 
             Button(action: copy) {
                 Image(systemName: isCopied ? "checkmark" : "doc.on.doc")

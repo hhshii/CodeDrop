@@ -11,35 +11,35 @@ export function HomePage() {
     ? [
         {
           num: "01",
-          title: "通知或短信自动化触发",
-          desc: "推荐开启「通知触发」：1 条快捷指令即可同时覆盖信息、邮件（Mail / Gmail / Outlook）、银行与社交 App，也支持传统短信关键词触发，绝不扫描收件箱。",
+          title: "只配 1 条全能通知自动化",
+          desc: "1 条系统「快捷指令」自动化即可覆盖信息、邮件、银行与社交 App，包揽自动收码、自动复制、免跳转复制与到期自动收起，绝不扫描收件箱。",
         },
         {
           num: "02",
-          title: "本机毫秒级识别",
-          desc: "联合解析通知标题、副标题与正文，结合规则引擎、Core ML 与可选端侧 Apple Intelligence，支持 12 种语言与前导零，自动排除歧义数字。",
+          title: "微秒级本机精准提取",
+          desc: "联合读取标题、副标题与正文，跨 28+ 种语言精准提取 4–8 位与分组验证码，保留前导零并主动排除订单号、金额与取件码。",
         },
         {
           num: "03",
-          title: "灵动岛一键复制",
-          desc: "验证码直达灵动岛与实时活动，无需切换 App 即可复制，剪贴板最多保留 45 秒后自动失效。",
+          title: "自动复制，或键盘无剪贴板直填",
+          desc: "收码即自动写入剪贴板（45 秒自动清除）并浮现于灵动岛；开启系统自动填充后，更可直接从键盘栏一键填码，全程不碰剪贴板。",
         },
       ]
     : [
         {
           num: "01",
-          title: "Notification or SMS Trigger",
-          desc: "Use the recommended Notification trigger to cover Messages, Mail, Gmail, Outlook, banking, and social apps in one rule—or use SMS keywords. Your inbox is never scanned.",
+          title: "One Unified Automation",
+          desc: "A single Apple Shortcuts automation covers Messages, Mail, Gmail, Outlook, banking, and social apps—handling capture, auto-copy, zero-jump copy, and expiry cleanup without ever scanning your inbox.",
         },
         {
           num: "02",
-          title: "On-Device Extraction",
-          desc: "Parses notification Title, Subtitle, and Body together via rules, Core ML, and optional on-device Apple Intelligence across 12 languages while preserving leading zeros.",
+          title: "Microsecond On-Device Parsing",
+          desc: "Reads Title, Subtitle, and Body together across 28+ languages to extract 4–8 digit and grouped codes, preserving leading zeros while rejecting order IDs, amounts, and delivery PINs.",
         },
         {
           num: "03",
-          title: "Zero-Jump Island Copy",
-          desc: "Tap Copy straight from Dynamic Island or Live Activity without leaving your app. Clipboard entries auto-expire in 45 seconds.",
+          title: "Auto-Copy or Zero-Clipboard AutoFill",
+          desc: "Incoming codes auto-copy with a 45-second expiry while surfacing in Dynamic Island—or turn on System AutoFill to insert codes straight from the keyboard bar without touching the clipboard.",
         },
       ];
 
@@ -47,86 +47,142 @@ export function HomePage() {
     ? [
         {
           eyebrow: "短信 · 邮件 · 任意通知 App",
-          title: "不止短信，几乎所有通知都能接",
-          desc: "通过系统「通知」自动化同时传入标题、副标题与正文，完美兼容 Apple 邮件、Gmail、Outlook、银行与社交 App 推送的验证码；全语言免维护关键词。",
+          title: "1 条自动化，接住所有通知验证码",
+          desc: "通过系统「通知」自动化同时传入标题、副标题与正文，兼容信息、Apple 邮件、Gmail、Outlook、银行与社交 App；自动收码、45 秒自动复制、免跳转复制与到期收起一次配齐。",
           points: [
-            "1 条自动化覆盖信息、邮件、银行、社交等各类 App",
-            "自动读取副标题与正文（适配 Gmail / Mail 放码格式）",
-            "同样保留 12 语言短信关键词触发与手动粘贴入口",
+            "1 条通知自动化包揽收码、自动复制、免跳转复制与到期收起",
+            "联合读取标题、副标题与正文，适配邮件与金融推送格式",
+            "同时保留 12 语言短信关键词兼容方案与手动粘贴入口",
           ],
         },
         {
-          eyebrow: "灵动岛与锁屏",
-          title: "抬眼可见，锁屏隐匿",
-          desc: "灵动岛清晰并排展示验证码与一键复制按钮，六位和八位数字自动分组。锁屏卡片默认隐藏明文数字，解锁后方可复制。",
+          eyebrow: "灵动岛 · 锁屏 · 主屏幕小组件",
+          title: "抬眼可见，锁屏自动隐匿",
+          desc: "灵动岛按位分组展示验证码与一键复制按钮，点按即可原地写入剪贴板无需切回 App；锁屏界面默认隐藏数字，仅在解锁后可见，保护周围视线隐私。",
           points: [
-            "收起态显示标识与连续数字，长按展开一键复制",
-            "精准识别 4–8 位验证码、前导零与 @域名 #验证码",
-            "确认写入剪贴板后才亮起绿色勾号，遇歧义主动放弃误选",
+            "支持 4–8 位、分组码（123-456）、前导零及标准 @域名 #码",
+            "确认写入剪贴板后才亮起绿色勾号，复制结果一目了然",
+            "锁屏实时活动与备用通知绝不暴露明文数字或消息正文",
+          ],
+        },
+        {
+          eyebrow: "系统自动填充 · 剪贴板安全",
+          title: "键盘栏无剪贴板直填，跨设备默认关闭",
+          desc: "在 iPhone「设置 → 通用 → 自动填充与密码」开启 CodeDrop 后，可与 Apple 密码、1Password 同时使用，验证码存于硬件加密的本机共享钥匙串。剪贴板通道默认 45 秒自动清除且仅限本机。",
+          points: [
+            "系统键盘上方一键填入标准验证码框，全程不经过剪贴板",
+            "硬件加密、仅限本机的共享钥匙串，与现有密码管理器并存",
+            "45 秒剪贴板自动过期，跨设备通用剪贴板默认关闭按需开启",
           ],
         },
         {
           eyebrow: "卡包式概览与本地历史",
-          title: "只存验证码，不存通知或短信正文",
-          desc: "首页可循环切换最近 10 条验证码，历史页支持按日期查看、按状态筛选和搜索最多 200 条记录；支持 30 秒至 60 分钟自定义可复制时长。",
+          title: "只留验证码，不存任何短信原文",
+          desc: "首页可流畅切换最近 10 条验证码，历史页支持按日期查看、状态筛选与搜索最多 200 条本地记录；灵动岛停留时长支持 30 秒至 60 分钟自由调节。",
           points: [
-            "通知与短信原文绝不写入历史记录",
-            "向左轻扫单条删除，右上角一键清空",
-            "9 档时长预设 + 任意分秒自定义",
-          ],
-        },
-        {
-          eyebrow: "剪贴板安全与跨设备接力",
-          title: "45 秒自动过期，跨设备默认关闭",
-          desc: "每次复制最多保留 45 秒且不超过该码的有效期。需要粘贴到 Mac 或 iPad 时，可在设置中主动开启「跨设备复制」（通用剪贴板）。",
-          points: [
-            "默认仅限本机剪贴板（localOnly）",
-            "备用通知绝不携带验证码或通知正文",
-            "受保护临时复制请求最多存活 30 秒",
+            "通知与短信完整正文只在内存中提取，绝不写入历史或磁盘",
+            "向左轻扫删除单条记录，右上角一键清空历史与自动填充缓存",
+            "9 档灵动岛停留时长预设 + 任意分秒自定义",
           ],
         },
       ]
     : [
         {
           eyebrow: "SMS · Email · Any Notification App",
-          title: "Beyond SMS. Works with Mail, Gmail & more.",
-          desc: "Notification automation passes Title, Subtitle, and Body together—catching OTPs from Messages, Apple Mail, Gmail, Outlook, banking, and social apps without maintaining keyword lists.",
+          title: "One automation for every notification.",
+          desc: "A single Notification automation passes Title, Subtitle, and Body together—covering Messages, Apple Mail, Gmail, Outlook, banking, and social apps while unifying capture, auto-copy, zero-jump copy, and expiry cleanup.",
           points: [
-            "One rule covers Messages, Mail, banking & social apps",
-            "Reads Title + Subtitle + Body (built for Gmail & Mail)",
-            "Also supports 12-language SMS keywords & manual paste",
+            "One shortcut covers capture, auto-copy, zero-jump copy & expiry cleanup",
+            "Reads Title + Subtitle + Body (built for Gmail & Apple Mail)",
+            "Also includes 12-language SMS keyword fallback & manual paste",
           ],
         },
         {
-          eyebrow: "Dynamic Island & Lock Screen",
-          title: "Visible when active. Hidden when locked.",
-          desc: "Dynamic Island surfaces your code inline alongside a one-tap Copy button with automatic 6- and 8-digit grouping. On the Lock Screen, digits stay masked until you unlock.",
+          eyebrow: "Dynamic Island · Lock Screen · Widgets",
+          title: "Glanceable when active. Masked when locked.",
+          desc: "Dynamic Island groups digits beside a one-tap Copy button so you never leave your current app, while Lock Screen Live Activities mask digits until unlocked.",
           points: [
-            "Compact pill shows mark + code; expand to copy in one tap",
-            "Handles 4–8 digits, leading zeros, @domain #code & 12 languages",
-            "Green check only after verified write; declines ambiguous codes",
+            "Supports 4–8 digits, grouped codes (123-456), leading zeros & @domain #code",
+            "Green check appears only after a verified clipboard write",
+            "Lock Screen banners and fallback alerts never expose digits or message text",
+          ],
+        },
+        {
+          eyebrow: "System AutoFill · Clipboard Safety",
+          title: "Zero-clipboard AutoFill. Local clipboard by default.",
+          desc: "Enable CodeDrop under Settings → General → AutoFill & Passwords to fill codes straight from the keyboard bar alongside Apple Passwords and 1Password. Clipboard copies expire in 45 seconds and stay local-only until you opt in.",
+          points: [
+            "Fills standard OTP fields from the keyboard bar without touching the clipboard",
+            "Hardware-encrypted, device-only shared Keychain; coexists with password managers",
+            "45-second clipboard auto-expiry; Universal Clipboard is OFF by default",
           ],
         },
         {
           eyebrow: "Wallet Deck & Local History",
-          title: "Keeps codes. Never stores message bodies.",
-          desc: "Cycle through your 10 most recent codes on Home, or search and filter up to 200 local records. Configure copyable duration from 30s to 60m.",
+          title: "Keeps codes. Discards message bodies.",
+          desc: "Flip through your 10 most recent codes on Home, or search and filter up to 200 local entries in History. Set Dynamic Island duration from 30 seconds to 60 minutes while keeping in-app codes accessible anytime.",
           points: [
-            "Full SMS & notification text is never written to history",
-            "Swipe to delete individual codes or clear all",
-            "9 quick presets plus custom minute/second timer",
+            "Full SMS & notification text is processed in memory and never saved to disk",
+            "Swipe to delete individual codes or clear history & AutoFill cache in one tap",
+            "9 Live Activity duration presets plus custom minute/second timers",
           ],
+        },
+      ];
+
+  const engineStages = isZh
+    ? [
+        {
+          badge: "Stage 01",
+          title: "确定性规则与 WebOTP",
+          detail:
+            "按 Unicode 脚本位掩码精准分流，毫秒级匹配 WebOTP（@域名 #码）与显式多语标签，严格拦截订单号、金额、卡尾号与并列冲突码。",
         },
         {
-          eyebrow: "Clipboard Hygiene & Handoff",
-          title: "45-second auto-expiry. Local by default.",
-          desc: "Copied codes automatically expire within 45 seconds. Opt in to Cross-Device Copy whenever you want to paste straight onto your Mac or iPad.",
-          points: [
-            "Universal Clipboard is OFF by default",
-            "Fallback notifications never include codes or message text",
-            "One-time local copy requests expire within 30s",
-          ],
+          badge: "Stage 02",
+          title: "UTF-8 自动机 + 24 KB 纯 Swift GBDT",
+          detail:
+            "单遍无回溯 Aho-Corasick 扫描 1,470 条 28+ 语种词条，配合 48 棵纯 Swift 梯度提升树按 34 维候选特征打分，约 1.86 µs/条、零冷启动，无需 Apple Intelligence。",
         },
+        {
+          badge: "Stage 03",
+          title: "可选灰区 Apple 智能兜底",
+          detail:
+            "仅在用户主动开启且候选置信度落入灰区时唤醒本机 FoundationModels；先将候选数字脱敏为 [C1]、[C2] 占位符并受限输出，绝不接触明文密码。",
+        },
+      ]
+    : [
+        {
+          badge: "Stage 01",
+          title: "Deterministic Rules & WebOTP",
+          detail:
+            "Script-mask fast paths resolve standard WebOTP (@domain #code) and explicit labels immediately while blocking order IDs, amounts, card suffixes, and conflicting codes.",
+        },
+        {
+          badge: "Stage 02",
+          title: "UTF-8 Automaton + 24 KB Pure-Swift GBDT",
+          detail:
+            "Single-pass Aho-Corasick scans 1,470 cues across 28+ languages, feeding 34 candidate features into 48 pure-Swift boosted trees (~1.86 µs/SMS, zero cold start, no Apple Intelligence needed).",
+        },
+        {
+          badge: "Stage 03",
+          title: "Optional Gray-Zone Apple Intelligence",
+          detail:
+            "Opt-in only for low-confidence gray-zone messages on supported devices. Replaces numbers with masked [C1]/[C2] placeholders under constrained on-device FoundationModels decoding.",
+        },
+      ];
+
+  const engineStats = isZh
+    ? [
+        { value: "1.86 µs", label: "GBDT 候选打分" },
+        { value: "24.5 KB", label: "纯 Swift 模型体积" },
+        { value: "0", label: "留出集误报数" },
+        { value: "323", label: "项自动回归校验" },
+      ]
+    : [
+        { value: "1.86 µs", label: "GBDT scoring" },
+        { value: "24.5 KB", label: "Pure-Swift model" },
+        { value: "0", label: "Holdout false accepts" },
+        { value: "323", label: "Automated checks" },
       ];
 
   const privacyBadges = isZh
@@ -168,8 +224,8 @@ export function HomePage() {
                 <BrandMark size={16} variant="droplet" className="shrink-0" />
                 <span className="truncate">
                   {isZh
-                    ? `专为 iPhone ${SITE_CONFIG.minIOS}+ 设计 · 100% 端侧隐私`
-                    : `Crafted for iPhone ${SITE_CONFIG.minIOS}+ · 100% On-Device`}
+                    ? `专为 ${SITE_CONFIG.minIOS}+ 打造 · 100% 端侧隐私`
+                    : `Crafted for ${SITE_CONFIG.minIOS}+ · 100% On-Device`}
                 </span>
               </div>
 
@@ -191,8 +247,8 @@ export function HomePage() {
 
               <p className="hero-support-1 mt-4 max-w-xl text-[15px] leading-[1.68] text-[var(--ink-secondary)] sm:mt-5 sm:text-[17px]">
                 {isZh
-                  ? "无论是短信、邮件（Apple 邮件 / Gmail / Outlook）还是银行与社交 App 通知，CodeDrop 通过 iPhone 快捷指令在后台本机提取验证码并呈现在灵动岛。零网络请求，绝不保存原文。"
-                  : "Whether a verification code arrives by SMS, email (Mail, Gmail, Outlook), or a banking or social app notification, CodeDrop extracts it 100% on-device into Dynamic Island. Zero app switching, zero servers, zero message text stored."}
+                  ? "无论是短信、邮件（Apple 邮件 / Gmail / Outlook）还是银行与社交 App 通知，仅需 1 条 iPhone 快捷指令自动化，CodeDrop 即可在本机微秒级提取验证码，呈现在灵动岛或通过系统键盘无剪贴板直填。零网络请求，绝不保存原文。"
+                  : "Whether a verification code arrives by SMS, email (Mail, Gmail, Outlook), or a banking or social app notification, one iPhone Shortcuts automation extracts it on-device in microseconds—ready in Dynamic Island or straight from System AutoFill with zero clipboard usage. Zero servers, zero stored message text."}
               </p>
 
               {/* Supported Sources Strip */}
@@ -259,7 +315,15 @@ export function HomePage() {
               </div>
 
               {/* Trust Strip */}
-              <div className="mt-7 grid grid-cols-3 gap-2.5 sm:mt-8 sm:gap-3 border-t border-[var(--hairline)] pt-5 sm:pt-6 max-w-lg">
+              <div className="mt-7 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:mt-8 border-t border-[var(--hairline)] pt-5 sm:pt-6 max-w-xl">
+                <div>
+                  <div className="text-[17px] sm:text-[18px] font-bold text-[var(--ink)] font-code">
+                    {"< 2 µs"}
+                  </div>
+                  <div className="mt-0.5 text-[11px] sm:text-[12px] text-[var(--ink-secondary)]">
+                    {isZh ? "本机识别打分" : "On-device scoring"}
+                  </div>
+                </div>
                 <div>
                   <div className="text-[17px] sm:text-[18px] font-bold text-[var(--ink)] font-code">
                     0 KB
@@ -273,15 +337,15 @@ export function HomePage() {
                     45 s
                   </div>
                   <div className="mt-0.5 text-[11px] sm:text-[12px] text-[var(--ink-secondary)]">
-                    {isZh ? "剪贴板自动过期" : "Clipboard expiry"}
+                    {isZh ? "剪贴板自动清除" : "Clipboard expiry"}
                   </div>
                 </div>
                 <div>
                   <div className="text-[17px] sm:text-[18px] font-bold text-[var(--ink)] font-code">
-                    12
+                    28+
                   </div>
                   <div className="mt-0.5 text-[11px] sm:text-[12px] text-[var(--ink-secondary)]">
-                    {isZh ? "种语言支持" : "Languages"}
+                    {isZh ? "种语言识别" : "Languages"}
                   </div>
                 </div>
               </div>
@@ -384,6 +448,66 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* Three-Stage On-Device Engine Showcase */}
+      <section className="py-12 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-8">
+          <div className="surface-card rounded-[26px] sm:rounded-[32px] p-5 sm:p-10">
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-2xl">
+                <p className="m-0 text-[13px] font-semibold uppercase tracking-[0.06em] text-[var(--action)]">
+                  {isZh ? "端侧识别架构" : "Under the Hood"}
+                </p>
+                <h2 className="mt-2 text-[24px] font-bold tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
+                  {isZh
+                    ? "三阶段级联识别，快且零误报"
+                    : "Three-stage cascade. Built for precision."}
+                </h2>
+                <p className="mt-2.5 mb-0 text-[14px] sm:text-[15px] leading-[1.68] text-[var(--ink-secondary)]">
+                  {isZh
+                    ? "完全摆脱传统大模型延迟与冷启动包袱。不具备 Apple Intelligence 的设备同样运行完整的 Stage 01 + 02 主引擎。"
+                    : "No heavy runtime cold starts and no cloud calls. Every iOS 26+ device runs the full Stage 01 + 02 engine independently of Apple Intelligence."}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 lg:min-w-[420px]">
+                {engineStats.map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="rounded-2xl border border-[var(--hairline)] bg-[var(--bg-canvas)] px-3.5 py-3"
+                  >
+                    <div className="font-code text-[16px] sm:text-[17px] font-bold text-[var(--ink)]">
+                      {stat.value}
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-[var(--ink-secondary)]">
+                      {stat.label}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-7 grid gap-3.5 md:grid-cols-3">
+              {engineStages.map((stage) => (
+                <div
+                  key={stage.badge}
+                  className="rounded-[22px] border border-[var(--hairline)] bg-[var(--bg-canvas)] p-5"
+                >
+                  <span className="inline-flex rounded-full bg-[var(--soft)] px-2.5 py-0.5 font-code text-[11px] font-semibold text-[var(--action)]">
+                    {stage.badge}
+                  </span>
+                  <h3 className="mt-3 text-[16px] font-bold tracking-[-0.015em] text-[var(--ink)]">
+                    {stage.title}
+                  </h3>
+                  <p className="mt-2 mb-0 text-[13.5px] leading-[1.65] text-[var(--ink-secondary)]">
+                    {stage.detail}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* App Store Privacy Nutrition Label Card */}
       <section className="py-12 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-8">
@@ -407,12 +531,12 @@ export function HomePage() {
                 </div>
 
                 <h2 className="mt-4 text-[24px] font-bold tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
-                  {isZh ? "隐私不是开关，而是架构本身。" : "Privacy by architecture, not a toggle."}
+                  {isZh ? "隐私从架构开始。" : "Private from the ground up."}
                 </h2>
                 <p className="mt-3 text-[14px] sm:text-[15px] leading-[1.7] text-[var(--ink-secondary)]">
                   {isZh
-                    ? "验证码关乎你的账户安全。CodeDrop 在代码层面不含任何网络请求、账号系统、统计分析或第三方 SDK。你收到的每一条短信或通知都在你的 iPhone 本机完成解析并即时丢弃正文。"
-                    : "Verification codes guard your accounts. CodeDrop contains zero network code, zero user accounts, zero analytics, and zero third-party SDKs. Every SMS or notification stays strictly inside your iPhone and its full text is discarded immediately after extraction."}
+                    ? "验证码关乎账户安全。CodeDrop 在代码层面不含任何网络请求、账号系统、统计分析或第三方 SDK；收到的每一条短信或通知均在你的 iPhone 本机完成解析并即时丢弃正文。"
+                    : "Verification codes protect your accounts. CodeDrop contains zero networking code, zero accounts, zero analytics, and zero third-party SDKs. Every SMS or notification is parsed on-device and its full body is discarded immediately."}
                 </p>
 
                 <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap gap-2.5 sm:gap-3">
@@ -457,14 +581,12 @@ export function HomePage() {
               <BrandMark size={64} className="rounded-[16px] shadow-md" />
             </div>
             <h2 className="mt-5 text-[24px] font-bold tracking-[-0.025em] text-[var(--ink)] sm:text-[36px]">
-              {isZh
-                ? "准备好迎接更顺手的收码体验了吗？"
-                : "Ready for effortless verification codes?"}
+              {isZh ? "让每一次收码都恰到好处。" : "Verification codes, right when you need them."}
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-[14px] sm:text-[15px] leading-[1.65] text-[var(--ink-secondary)]">
               {isZh
-                ? `适用于运行 ${SITE_CONFIG.minIOS} 或更新版本的 iPhone。开源透明，欢迎查看源码、反馈建议或前往支持页面了解快捷指令配置。`
-                : `Requires iPhone running ${SITE_CONFIG.minIOS} or later. Transparent architecture — explore the source on GitHub or read our setup guide.`}
+                ? `适用于运行 ${SITE_CONFIG.minIOS} 或更新版本的 iPhone（无需 Apple Intelligence）。开源透明，欢迎查看源码或前往支持页面配置 1 条快捷指令。`
+                : `Works on any iPhone running ${SITE_CONFIG.minIOS} or later (no Apple Intelligence required). Explore the open-source code on GitHub or read our one-shortcut setup guide.`}
             </p>
 
             <div className="mt-7 flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-3">

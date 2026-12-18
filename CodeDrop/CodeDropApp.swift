@@ -44,7 +44,12 @@ private struct AppTabs: View {
             }
         }
         .onOpenURL { url in
-            guard url.scheme == "codedrop", url.host == "copy" else { return }
+            guard url.scheme == "codedrop" else { return }
+            if url.host == "open" {
+                selection = .codes
+                return
+            }
+            guard url.host == "copy" else { return }
             let codeID = url.lastPathComponent
             guard !codeID.isEmpty, codeID != "/" else { return }
             selection = .codes

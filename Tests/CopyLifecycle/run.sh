@@ -8,8 +8,8 @@ mkdir -p "$app"
 cd "$root"
 sdk=$(xcrun --sdk iphonesimulator --show-sdk-path)
 xcrun --sdk iphonesimulator swiftc -parse-as-library -swift-version 6 -sdk "$sdk" -target arm64-apple-ios26.0-simulator \
-  -module-cache-path "$work/cache" Shared/OTPText.swift Shared/CodeActivityAttributes.swift \
-  CodeDrop/{AppleIntelligenceOTP,CodeComposer,CodeHistory,CodeInbox,OTPParser,OTPContextRanker,OTPEntityTagger,ReceiveCodeIntent}.swift \
+  -module-cache-path "$work/cache" Shared/OTPText.swift Shared/CodeActivityAttributes.swift Shared/WidgetCodeStore.swift Shared/AutoFillCodeStore.swift \
+  CodeDrop/{AppleIntelligenceOTP,AutoFillBridge,CodeComposer,CodeHistory,CodeInbox,OTPParser,OTPContextRanker,OTPLexiconAutomaton,OTPGBDTModel,OTPCandidateScorer,OTPEntityTagger,ReceiveCodeIntent}.swift \
   Tests/CopyLifecycle/ScenarioApp.swift -o "$app/CopyScenario"
 bundle=app.fawen.codedrop.CopyScenario
 plutil -create xml1 "$app/Info.plist"
