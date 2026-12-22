@@ -67,14 +67,30 @@ final class CodeInbox {
     private(set) var autoFillEnabled = false
     private(set) var receiveShortcutVerified = UserDefaults.standard.bool(forKey: CodeInbox.receiveShortcutVerifiedKey)
     private(set) var copyShortcutVerified = UserDefaults.standard.bool(forKey: CodeInbox.copyShortcutVerifiedKey)
+    private(set) var shortcutVersionStatus: ShortcutVersionStatus = .notConfigured
+    private(set) var isShortcutUpdateSnoozed = false
     var isReceiveShortcutReady: Bool { receiveShortcutVerified || latestShortcutCode != nil }
     var isCopyShortcutReady: Bool { copyShortcutVerified && notificationsAllowed }
+    var shouldShowHomeShortcutUpdateBanner: Bool {
+        shortcutVersionStatus.needsUpdate && !isShortcutUpdateSnoozed
+    }
+    var shouldShowSettingsUpdateBadge: Bool {
+        shortcutVersionStatus.needsUpdate && !isShortcutUpdateSnoozed
+    }
     struct CopyReceipt: Equatable {
+        let id: String
         let codeID: String
         let issuedAt: Date
+
+        init(id: String = UUID().uuidString, codeID: String, issuedAt: Date) {
+            self.id = id
+            self.codeID = codeID
+            self.issuedAt = issuedAt
+        }
     }
 
     private(set) var copyReceipt: CopyReceipt?
+    @ObservationIgnored private var widgetCopyReceipt: CopyReceipt?
     @ObservationIgnored private var receiptTask: Task<Void, Never>?
 
     var latestShortcutCode: CapturedCode? { history.first { $0.source == .shortcut } }
@@ -88,27 +104,25 @@ final class CodeInbox {
     @ObservationIgnored private var historyGeneration = 0
     private let requestFile = URL.cachesDirectory.appending(path: "activity-copy-request.json")
     private let historyStorage = CodeHistory()
+    @ObservationIgnored private let shortcutVersionTracker = ShortcutVersionTracker()
     private let notificationCenter = UNUserNotificationCenter.current()
     @ObservationIgnored private let notificationPresenter = ForegroundNotificationPresenter()
 
     private init() {
         notificationCenter.delegate = notificationPresenter
+        refreshShortcutVersionStatus()
     }
 
-    private struct ClipboardRequest: Codable {
-        let id: String
-        let codeID: String
-        let validUntil: Date
-        var wasRead = false
-    }
-
-    private func pendingRequest() -> ClipboardRequest? {
+    private func pendingRequest() -> SharedClipboardRequest? {
+        if let shared = SharedClipboardRequestStore.load() {
+            return shared
+        }
         guard let data = try? Data(contentsOf: requestFile) else { return nil }
-        return try? JSONDecoder().decode(ClipboardRequest.self, from: data)
+        return try? JSONDecoder().decode(SharedClipboardRequest.self, from: data)
     }
 
-    private func saveRequest(_ request: ClipboardRequest) throws {
-        try JSONEncoder().encode(request).write(to: requestFile, options: [.atomic, .completeFileProtection])
+    private func saveRequest(_ request: SharedClipboardRequest) throws {
+        try SharedClipboardRequestStore.save(request)
     }
 
     static let copyStatusKey = "lastActivityCopyStatus"
@@ -137,6 +151,8 @@ final class CodeInbox {
         } catch {
             historyUnavailable = true
         }
+        await refreshNotificationPermission()
+        refreshShortcutVersionStatus()
         syncWidgetSnapshot()
         await AutoFillBridge.sync(history: history)
         // Restore visible content before waiting on ActivityKit and notification services.
@@ -168,7 +184,16 @@ final class CodeInbox {
     /// - expiry trigger -> dismisses expired Live Activities and returns nil
     /// - background copy trigger -> validates unlocked request and returns code to copy
     /// - external SMS/app notification -> parses OTP, starts Live Activity, returns code when auto-copy is enabled
-    func receiveForAutomation(_ text: String) async throws -> String? {
+    /// Fully backward-compatible with unversioned / legacy shortcuts (which pass `templateVersion == nil`).
+    func receiveForAutomation(
+        _ text: String,
+        templateVersion: Int? = nil,
+        templateKind: String? = nil
+    ) async throws -> String? {
+        recordShortcutInvocation(
+            version: templateVersion,
+            flavor: ShortcutTemplateFlavor(rawParameter: templateKind)
+        )
         if let fields = Self.parseNotificationFields(text) {
             if fields.title == Self.expiryNotificationTitle {
                 await Self.dismissExpiredActivities()
@@ -201,13 +226,45 @@ final class CodeInbox {
     }
 
     /// Runs after the unified shortcut finishes writing to the system clipboard.
-    func confirmAutomationCopy(_ text: String) async {
+    func confirmAutomationCopy(_ text: String, templateVersion: Int? = nil) async {
+        recordShortcutInvocation(
+            version: templateVersion,
+            flavor: templateVersion != nil ? .notification : .legacy
+        )
         guard let fields = Self.parseNotificationFields(text),
               fields.title == Self.copyNotificationTitle,
               !fields.body.isEmpty else {
             return
         }
         try? await finishBackgroundCopy(requestID: fields.body)
+    }
+
+    func recordShortcutInvocation(version: Int?, flavor: ShortcutTemplateFlavor) {
+        let status = shortcutVersionTracker.recordInvocation(reportedVersion: version, flavor: flavor)
+        shortcutVersionStatus = status
+        isShortcutUpdateSnoozed = shortcutVersionTracker.isUpdateSnoozed(for: status)
+    }
+
+    func recordLegacyAuxiliaryShortcutInvocation() {
+        recordShortcutInvocation(version: nil, flavor: .legacy)
+    }
+
+    func refreshShortcutVersionStatus() {
+        let hasLegacyEvidence = receiveShortcutVerified || copyShortcutVerified || latestShortcutCode != nil
+        let status = shortcutVersionTracker.status(hasLegacyEvidence: hasLegacyEvidence)
+        shortcutVersionStatus = status
+        isShortcutUpdateSnoozed = shortcutVersionTracker.isUpdateSnoozed(for: status)
+    }
+
+    func snoozeShortcutUpdateBanner() {
+        guard case .updateAvailable(_, _, let latest) = shortcutVersionStatus else { return }
+        shortcutVersionTracker.snoozeUpdateBanner(for: latest)
+        isShortcutUpdateSnoozed = true
+    }
+
+    func dismissLegacyDuplicateNotice() {
+        shortcutVersionTracker.dismissLegacyDuplicateNotice()
+        refreshShortcutVersionStatus()
     }
 
     func receive(_ text: String, fromAutomation: Bool, id: String = UUID().uuidString) async throws -> Bool {
@@ -380,16 +437,22 @@ final class CodeInbox {
         return pasteboard.data(forPasteboardType: markerType) == marker
     }
 
-    private func confirmCopy(of id: String) {
+    private static let inAppCopyReceiptDuration: TimeInterval = 2.5
+    private static let widgetCopyFreshnessWindow: TimeInterval = 20.0
+    private static let staleShortcutRetryThreshold: TimeInterval = 3.0
+
+    private func confirmCopy(of id: String, reloadTimeline: Bool = true) {
         let receipt = CopyReceipt(codeID: id, issuedAt: .now)
         receiptTask?.cancel()
         copyReceipt = receipt
-        syncWidgetSnapshot()
+        widgetCopyReceipt = receipt
+        syncWidgetSnapshot(reloadTimeline: reloadTimeline)
         receiptTask = Task { [weak self] in
-            do { try await Task.sleep(for: .seconds(2.5)) } catch { return }
+            do { try await Task.sleep(for: .seconds(Self.inAppCopyReceiptDuration)) } catch { return }
             if self?.copyReceipt == receipt {
+                // Only clear the in-app highlight; keep `widgetCopyReceipt` in WidgetCodeStore
+                // so a delayed post-intent WidgetKit reload never loses the badge before reading it.
                 self?.copyReceipt = nil
-                self?.syncWidgetSnapshot()
             }
         }
     }
@@ -398,6 +461,7 @@ final class CodeInbox {
         receiptTask?.cancel()
         receiptTask = nil
         copyReceipt = nil
+        widgetCopyReceipt = nil
         syncWidgetSnapshot()
     }
 
@@ -457,27 +521,56 @@ final class CodeInbox {
     @available(iOS 27.0, *)
     func beginActivityCopy(id: String) async throws -> ActivityCopyOutcome {
         recordCopyStatus("已收到点按复制请求")
-        if !historyLoaded { await restore() }
+        try? loadHistoryIfNeeded()
         guard let code = history.first(where: { $0.id == id }) else {
             recordCopyStatus("验证码已被移除")
             throw CodeDropError.unavailableCode
         }
-        cancelBackgroundCopy()
         if writeToClipboard(code, honorCodeExpiry: false) {
+            cancelBackgroundCopy()
             recordCopyStatus("已直接写入剪贴板")
             confirmCopy(of: id)
-            await showCopySuccess(for: id)
+            Task { [weak self] in
+                await self?.showCopySuccess(for: id)
+            }
             return .completed
         }
 
         if Self.isZeroJumpCopyEnabled {
             await refreshNotificationPermission()
             if notificationsAllowed {
-                let requestID = try await requestShortcutCopy(id: id)
-                // Give the zero-jump Shortcuts automation a short window to pick up the request.
+                if copyShortcutVerified {
+                    if let previous = pendingRequest(), previous.validUntil > .now, previous.codeID == id {
+                        let createdAt = previous.createdAt ?? previous.validUntil.addingTimeInterval(-30)
+                        let age = Date.now.timeIntervalSince(createdAt)
+                        if age >= 0, age < 2.0 {
+                            recordCopyStatus("已有免跳转复制请求正在处理")
+                            return .completed
+                        }
+                        if !previous.wasRead, age >= Self.staleShortcutRetryThreshold {
+                            cancelBackgroundCopy()
+                            recordCopyStatus("免跳转快捷指令未响应，自动切回前台复制")
+                            return .needsForeground
+                        }
+                    }
+                    // Automation is verified: post the notification, persist the widget copied
+                    // receipt before returning so WidgetKit's immediate post-intent reload flips
+                    // the button to "已复制", and exit right away so RequestActivityCopyIntent
+                    // releases the main-app intent execution slot without contending with the
+                    // incoming shortcut intent or timing out into a foreground app launch.
+                    cancelBackgroundCopy()
+                    _ = try await requestShortcutCopy(id: id, notificationPermissionChecked: true)
+                    confirmCopy(of: id)
+                    return .completed
+                }
+
+                cancelBackgroundCopy()
+                let requestID = try await requestShortcutCopy(id: id, notificationPermissionChecked: true)
+                // Give an unverified Shortcuts automation enough time to pick up the request
+                // before falling back to foreground copy.
                 var pickedUp = false
-                for _ in 0..<20 {
-                    try? await Task.sleep(for: .milliseconds(80))
+                for _ in 0..<35 {
+                    try? await Task.sleep(for: .milliseconds(100))
                     guard let currentRequest = pendingRequest(), currentRequest.id == requestID else {
                         pickedUp = true
                         break
@@ -489,7 +582,7 @@ final class CodeInbox {
                 }
                 if pickedUp {
                     // Wait briefly for finishBackgroundCopy to complete if still in progress.
-                    for _ in 0..<15 {
+                    for _ in 0..<20 {
                         if pendingRequest()?.id != requestID { break }
                         try? await Task.sleep(for: .milliseconds(80))
                     }
@@ -508,7 +601,7 @@ final class CodeInbox {
     }
 
     func completeForegroundCopy(id: String) async throws {
-        if !historyLoaded { await restore() }
+        try? loadHistoryIfNeeded()
         guard let code = history.first(where: { $0.id == id }) else {
             recordCopyStatus("验证码已被移除")
             throw CodeDropError.unavailableCode
@@ -542,8 +635,10 @@ final class CodeInbox {
     }
 
     @discardableResult
-    private func requestShortcutCopy(id: String) async throws -> String {
-        await refreshNotificationPermission()
+    private func requestShortcutCopy(id: String, notificationPermissionChecked: Bool = false) async throws -> String {
+        if !notificationPermissionChecked {
+            await refreshNotificationPermission()
+        }
         guard notificationsAllowed else {
             recordCopyStatus("未确认写入，免跳转复制需要通知权限")
             throw CodeDropError.copyAutomationUnavailable
@@ -552,8 +647,9 @@ final class CodeInbox {
         guard history.contains(where: { $0.id == id }) else {
             throw CodeDropError.unavailableCode
         }
-        let request = ClipboardRequest(id: UUID().uuidString, codeID: id,
-                                       validUntil: now.addingTimeInterval(30))
+        let request = SharedClipboardRequest(id: UUID().uuidString, codeID: id,
+                                             validUntil: now.addingTimeInterval(30),
+                                             createdAt: now)
         try saveRequest(request)
         recordCopyStatus("等待免跳转快捷指令写入剪贴板")
 
@@ -585,30 +681,54 @@ final class CodeInbox {
         request.wasRead = true
         try saveRequest(request)
         recordCopyStatus("快捷指令已读取有效验证码")
+        WidgetCenter.shared.reloadTimelines(ofKind: "CodeDropCodesWidget")
         return code.value
     }
 
     func finishBackgroundCopy(requestID: String) async throws {
         guard let request = pendingRequest(), request.id == requestID, request.wasRead,
-              request.validUntil > .now,
-              try historyStorage.load().contains(where: { $0.id == request.codeID }) else {
+              request.validUntil > .now else {
+            throw CodeDropError.unavailableCode
+        }
+        try loadHistoryIfNeeded()
+        guard history.contains(where: { $0.id == request.codeID }) else {
             throw CodeDropError.unavailableCode
         }
         cancelBackgroundCopy()
         markCopyShortcutVerified()
         recordCopyStatus("免跳转复制已完成")
-        confirmCopy(of: request.codeID)
+        let hasRecentMemoryReceipt = widgetCopyReceipt.map {
+            $0.codeID == request.codeID && Date.now.timeIntervalSince($0.issuedAt) < Self.widgetCopyFreshnessWindow
+        } ?? false
+        let existingSnapshot = WidgetCodeStore.load()
+        let hasRecentSharedReceipt = existingSnapshot.copiedCodeID == request.codeID
+            && (existingSnapshot.copiedAt.map { Date.now.timeIntervalSince($0) < Self.widgetCopyFreshnessWindow } ?? false)
+        if hasRecentMemoryReceipt || hasRecentSharedReceipt {
+            WidgetCenter.shared.reloadTimelines(ofKind: "CodeDropCodesWidget")
+        } else {
+            confirmCopy(of: request.codeID)
+        }
+        Task {
+            try? await Task.sleep(for: .milliseconds(350))
+            WidgetCenter.shared.reloadTimelines(ofKind: "CodeDropCodesWidget")
+        }
         await showCopySuccess(for: request.codeID)
     }
 
     private func markReceiveShortcutVerified() {
         receiveShortcutVerified = true
         UserDefaults.standard.set(true, forKey: Self.receiveShortcutVerifiedKey)
+        refreshShortcutVersionStatus()
     }
 
     private func markCopyShortcutVerified() {
+        let wasVerified = copyShortcutVerified
         copyShortcutVerified = true
         UserDefaults.standard.set(true, forKey: Self.copyShortcutVerifiedKey)
+        refreshShortcutVersionStatus()
+        if !wasVerified && historyLoaded {
+            syncWidgetSnapshot(reloadTimeline: false)
+        }
     }
 
     nonisolated private func showCopySuccess(for id: String) async {
@@ -623,7 +743,12 @@ final class CodeInbox {
     }
 
     private func cancelBackgroundCopy() {
-        guard let request = pendingRequest() else { return }
+        guard let request = pendingRequest() else {
+            SharedClipboardRequestStore.clear()
+            try? FileManager.default.removeItem(at: requestFile)
+            return
+        }
+        SharedClipboardRequestStore.clear()
         try? FileManager.default.removeItem(at: requestFile)
         notificationCenter.removePendingNotificationRequests(withIdentifiers: [request.id])
         notificationCenter.removeDeliveredNotifications(withIdentifiers: [request.id])
@@ -865,36 +990,74 @@ final class CodeInbox {
         await Self.endActivities(for: activeIDs)
     }
 
-    private func syncWidgetSnapshot() {
-        let recentItems = history
-            .lazy
-            .prefix(3)
-            .map {
-                WidgetCodeItem(
-                    id: $0.id,
-                    value: $0.value,
-                    service: $0.service,
-                    displayOrigin: $0.displayOrigin,
-                    receivedAt: $0.receivedAt,
-                    expiresAt: $0.expiresAt
-                )
-            }
+    private var isWidgetZeroJumpReady: Bool {
+        copyShortcutVerified && notificationsAllowed && Self.isZeroJumpCopyEnabled
+    }
+
+    private func syncWidgetSnapshot(reloadTimeline: Bool = true) {
+        let recentItems = Array(
+            history
+                .lazy
+                .prefix(3)
+                .map {
+                    WidgetCodeItem(
+                        id: $0.id,
+                        value: $0.value,
+                        service: $0.service,
+                        displayOrigin: $0.displayOrigin,
+                        receivedAt: $0.receivedAt,
+                        expiresAt: $0.expiresAt
+                    )
+                }
+        )
         let latest = latestShortcutCode
-        let receipt = copyReceipt
+        let existing = WidgetCodeStore.load()
+        let copiedEventID: String?
+        let copiedCodeID: String?
+        let copiedAt: Date?
+        let copiedUntil: Date?
+        if let receipt = widgetCopyReceipt {
+            copiedEventID = receipt.id
+            copiedCodeID = receipt.codeID
+            copiedAt = receipt.issuedAt
+            copiedUntil = receipt.issuedAt.addingTimeInterval(Self.widgetCopyFreshnessWindow)
+        } else if let existingCodeID = existing.copiedCodeID,
+                  recentItems.contains(where: { $0.id == existingCodeID }),
+                  let existingAt = existing.copiedAt,
+                  Date.now.timeIntervalSince(existingAt) < Self.widgetCopyFreshnessWindow {
+            copiedEventID = existing.copiedEventID
+            copiedCodeID = existingCodeID
+            copiedAt = existingAt
+            copiedUntil = existing.copiedUntil
+        } else {
+            copiedEventID = nil
+            copiedCodeID = nil
+            copiedAt = nil
+            copiedUntil = nil
+        }
         let snapshot = WidgetCodeSnapshot(
-            codes: Array(recentItems),
+            codes: recentItems,
             latestShortcutService: latest?.service,
             latestShortcutDate: latest?.receivedAt,
-            copiedCodeID: receipt?.codeID,
-            copiedUntil: receipt?.issuedAt.addingTimeInterval(2.5)
+            copiedEventID: copiedEventID,
+            copiedCodeID: copiedCodeID,
+            copiedAt: copiedAt,
+            copiedUntil: copiedUntil,
+            zeroJumpCopyReady: isWidgetZeroJumpReady
         )
         WidgetCodeStore.save(snapshot)
-        WidgetCenter.shared.reloadAllTimelines()
+        if reloadTimeline {
+            WidgetCenter.shared.reloadTimelines(ofKind: "CodeDropCodesWidget")
+        }
     }
 
     private func refreshNotificationPermission() async {
+        let previousReady = isWidgetZeroJumpReady
         let settings = await notificationCenter.notificationSettings()
         notificationStatus = settings.authorizationStatus
+        if historyLoaded && (isWidgetZeroJumpReady != previousReady || WidgetCodeStore.load().zeroJumpCopyReady != isWidgetZeroJumpReady) {
+            syncWidgetSnapshot()
+        }
     }
 
     private func loadHistoryIfNeeded() throws {

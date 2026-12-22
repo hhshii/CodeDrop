@@ -11,6 +11,7 @@
 		71AA526246D2448DA793BA10 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 71AA526246D2448DA793BA11 /* AppIcon.icon */; };
 		C21FD82B01E2494880D2FABC /* RippleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494880D2FABD /* RippleView.swift */; };
 		C21FD82B01E2494880D2ED01 /* ShortcutSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494880D2ED02 /* ShortcutSetup.swift */; };
+		C21FD82B01E2494883040001 /* ShortcutVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494883040002 /* ShortcutVersion.swift */; };
 		C21FD82B01E2494880D2AA01 /* FlowControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494880D2AA02 /* FlowControls.swift */; };
 		C21FD82B01E2494881B3CC01 /* IslandLayoutSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494881B3CC02 /* IslandLayoutSelector.swift */; };
 		C21FD82B01E2494881B3EE01 /* LiveActivityPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494881B3EE02 /* LiveActivityPreview.swift */; };
@@ -208,6 +209,7 @@
 		71AA526246D2448DA793BA11 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		C21FD82B01E2494880D2FABD /* RippleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RippleView.swift; sourceTree = "<group>"; };
 		C21FD82B01E2494880D2ED02 /* ShortcutSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutSetup.swift; sourceTree = "<group>"; };
+		C21FD82B01E2494883040002 /* ShortcutVersion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutVersion.swift; sourceTree = "<group>"; };
 		C21FD82B01E2494880D2AA02 /* FlowControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowControls.swift; sourceTree = "<group>"; };
 		C21FD82B01E2494881B3CC02 /* IslandLayoutSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IslandLayoutSelector.swift; sourceTree = "<group>"; };
 		C21FD82B01E2494881B3EE02 /* LiveActivityPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityPreview.swift; sourceTree = "<group>"; };
@@ -436,6 +438,7 @@
 				000000000000000000000074 /* DesignTokens.swift */,
 				C21FD82B01E2494880D2FABD /* RippleView.swift */,
 				C21FD82B01E2494880D2ED02 /* ShortcutSetup.swift */,
+				C21FD82B01E2494883040002 /* ShortcutVersion.swift */,
 				C21FD82B01E2494880D2AA02 /* FlowControls.swift */,
 				C21FD82B01E2494881B3CC02 /* IslandLayoutSelector.swift */,
 				C21FD82B01E2494881B3EE02 /* LiveActivityPreview.swift */,
@@ -645,6 +648,7 @@
 				000000000000000000000073 /* DesignTokens.swift in Sources */,
 				C21FD82B01E2494880D2FABC /* RippleView.swift in Sources */,
 				C21FD82B01E2494880D2ED01 /* ShortcutSetup.swift in Sources */,
+				C21FD82B01E2494883040001 /* ShortcutVersion.swift in Sources */,
 				C21FD82B01E2494880D2AA01 /* FlowControls.swift in Sources */,
 				C21FD82B01E2494881B3CC01 /* IslandLayoutSelector.swift in Sources */,
 				C21FD82B01E2494881B3EE01 /* LiveActivityPreview.swift in Sources */,
@@ -747,7 +751,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = CodeDrop/CodeDrop.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEVELOPMENT_TEAM = ZT785TJU38;
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -771,7 +775,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = CodeDrop/CodeDrop.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEVELOPMENT_TEAM = ZT785TJU38;
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -795,7 +799,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = CodeDropActivity/CodeDropActivity.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEVELOPMENT_TEAM = ZT785TJU38;
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -815,7 +819,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = CodeDropActivity/CodeDropActivity.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEVELOPMENT_TEAM = ZT785TJU38;
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -836,7 +840,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = CodeDropAutoFill/CodeDropAutoFill.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEVELOPMENT_TEAM = ZT785TJU38;
 				ENABLE_DEBUG_DYLIB = NO;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -857,7 +861,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = CodeDropAutoFill/CodeDropAutoFill.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEVELOPMENT_TEAM = ZT785TJU38;
 				ENABLE_DEBUG_DYLIB = NO;
 				GENERATE_INFOPLIST_FILE = YES;

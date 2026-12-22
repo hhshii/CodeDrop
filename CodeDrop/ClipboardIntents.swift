@@ -8,6 +8,7 @@ struct DismissExpiredActivityIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
+        CodeInbox.shared.recordLegacyAuxiliaryShortcutInvocation()
         await CodeInbox.dismissExpiredActivities()
         return .result()
     }
@@ -29,7 +30,8 @@ struct ReadActivityCopyIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
-        .result(value: try CodeInbox.shared.readBackgroundCopy(requestID: requestID))
+        CodeInbox.shared.recordLegacyAuxiliaryShortcutInvocation()
+        return .result(value: try CodeInbox.shared.readBackgroundCopy(requestID: requestID))
     }
 }
 
@@ -61,6 +63,7 @@ struct FinishActivityCopyIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
+        CodeInbox.shared.recordLegacyAuxiliaryShortcutInvocation()
         try await CodeInbox.shared.finishBackgroundCopy(requestID: requestID)
         return .result()
     }
@@ -76,13 +79,18 @@ struct ConfirmShortcutCopyIntent: AppIntent {
     @Parameter(title: "通知内容")
     var message: String
 
+    @Parameter(title: "模板版本")
+    var templateVersion: Int?
+
     static var parameterSummary: some ParameterSummary {
-        Summary("确认来自 \(\.$message) 的复制")
+        Summary("确认来自 \(\.$message) 的复制") {
+            \.$templateVersion
+        }
     }
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        await CodeInbox.shared.confirmAutomationCopy(message)
+        await CodeInbox.shared.confirmAutomationCopy(message, templateVersion: templateVersion)
         return .result()
     }
 }

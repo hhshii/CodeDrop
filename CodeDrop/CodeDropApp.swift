@@ -35,6 +35,7 @@ private struct AppTabs: View {
             Tab("设置", systemImage: "gearshape", value: Section.settings) {
                 NavigationStack { SetupView(inbox: inbox) }
             }
+            .badge(inbox.shouldShowSettingsUpdateBadge ? 1 : 0)
         }
         .tabBarMinimizeBehavior(.onScrollDown)
         .fullScreenCover(isPresented: $showingOnboarding) {

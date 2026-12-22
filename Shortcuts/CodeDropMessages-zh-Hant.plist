@@ -53,6 +53,10 @@
 					<key>WFSerializationType</key>
 					<string>WFTextTokenString</string>
 				</dict>
+				<key>templateKind</key>
+				<string>message</string>
+				<key>templateVersion</key>
+				<integer>2</integer>
 			</dict>
 		</dict>
 		<dict>

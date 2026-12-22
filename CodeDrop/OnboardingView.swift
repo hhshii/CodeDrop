@@ -499,6 +499,22 @@ struct AutoReceiveShortcutPanel: View {
         return false
     }
 
+    private var targetTemplateVersion: Int {
+        triggerMode == .notification
+            ? ShortcutVersionCatalog.currentNotificationVersion
+            : ShortcutVersionCatalog.currentMessageVersion
+    }
+
+    private var isUpdatingCurrentMode: Bool {
+        guard case .updateAvailable(let flavor, _, _) = inbox.shortcutVersionStatus else {
+            return false
+        }
+        switch triggerMode {
+        case .notification: return flavor != .message
+        case .message: return flavor == .message
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             if showsModePicker {
@@ -562,12 +578,16 @@ struct AutoReceiveShortcutPanel: View {
                             PanelStepBadge(number: 1, completed: sharedTemplate)
 
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(triggerMode == .notification ? "添加全能自动收码模板" : "添加\(languagePack.displayName)短信模板")
+                                Text(
+                                    triggerMode == .notification
+                                        ? (isUpdatingCurrentMode ? "更新全能自动收码模板 (v\(targetTemplateVersion))" : "添加全能自动收码模板")
+                                        : (isUpdatingCurrentMode ? "更新\(languagePack.displayName)短信模板 (v\(targetTemplateVersion))" : "添加\(languagePack.displayName)短信模板")
+                                )
                                     .font(.subheadline.weight(.semibold))
                                 Text(
                                     triggerMode == .notification
-                                        ? "1 条自动化完成收码、免跳转复制与到期收起"
-                                        : "导入后在「资料库 → 自动化」中打开开关"
+                                        ? "v\(targetTemplateVersion) · 1 条自动化完成收码、免跳转复制与到期收起"
+                                        : "v\(targetTemplateVersion) · 导入后在「资料库 → 自动化」中打开开关"
                                 )
                                     .font(.caption)
                                     .foregroundStyle(DesignTokens.Colors.secondaryText)
@@ -576,7 +596,7 @@ struct AutoReceiveShortcutPanel: View {
                             Spacer(minLength: 6)
 
                             ShareLink(item: template) {
-                                Text(sharedTemplate ? "重新添加" : "添加")
+                                Text(sharedTemplate ? "重新添加" : (isUpdatingCurrentMode ? "更新" : "添加"))
                                     .font(.subheadline.weight(.semibold))
                             }
                             .buttonStyle(.glassProminent)
@@ -655,10 +675,21 @@ struct AutoReceiveShortcutPanel: View {
                             }
 
                             if let code = messageTestPassedCode {
-                                Label("测试通过：已收到短信验证码 \(code)。", systemImage: "checkmark.circle.fill")
+                                if case .updateAvailable(_, let installed, let latest) = inbox.shortcutVersionStatus {
+                                    Label(
+                                        "已收到短信验证码 \(code)，但触发的是旧版模板（v\(installed)）。请添加上方 v\(latest) 模板并关闭旧自动化。",
+                                        systemImage: "exclamationmark.triangle.fill"
+                                    )
                                     .font(.footnote.weight(.medium))
-                                    .foregroundStyle(DesignTokens.Colors.successText)
+                                    .foregroundStyle(DesignTokens.Colors.warningText)
+                                    .fixedSize(horizontal: false, vertical: true)
                                     .padding(.leading, 40)
+                                } else {
+                                    Label("测试通过：已收到最新版（v\(targetTemplateVersion)）短信验证码 \(code)。", systemImage: "checkmark.circle.fill")
+                                        .font(.footnote.weight(.medium))
+                                        .foregroundStyle(DesignTokens.Colors.successText)
+                                        .padding(.leading, 40)
+                                }
                             } else {
                                 HStack(spacing: 8) {
                                     ProgressView().controlSize(.small)
@@ -740,14 +771,32 @@ struct AutoReceiveShortcutPanel: View {
     private func receiveResultView(_ outcome: CodeInbox.UnifiedTestOutcome) -> some View {
         switch outcome {
         case .fullSuccess(_, let code):
-            Label("测试通过：已验证自动收码、灵动岛与免跳转复制（\(code)）。", systemImage: "checkmark.circle.fill")
+            if case .updateAvailable(_, let installed, let latest) = inbox.shortcutVersionStatus {
+                Label(
+                    "收到测试响应（\(code)），但运行的是旧版快捷指令（v\(installed)）。请添加上方 v\(latest) 模板，并在快捷指令中关闭旧自动化后再测试。",
+                    systemImage: "exclamationmark.triangle.fill"
+                )
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(DesignTokens.Colors.warningText)
+                .fixedSize(horizontal: false, vertical: true)
+            } else if case .legacyDuplicateActive(_, let latest, let legacy) = inbox.shortcutVersionStatus {
+                Label(
+                    "最新版（v\(latest)）测试通过（\(code)），但检测到旧版（v\(legacy)）仍在运行，建议在快捷指令中关闭旧自动化。",
+                    systemImage: "checkmark.circle.fill"
+                )
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(DesignTokens.Colors.successText)
                 .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Label("测试通过：已验证最新版（v\(targetTemplateVersion)）自动收码、灵动岛与免跳转复制（\(code)）。", systemImage: "checkmark.circle.fill")
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(DesignTokens.Colors.successText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
         case .receiveOnly(_, let code):
             Label(
-                "自动收码已通过（\(code)）。如需灵动岛点按免跳转复制，可轻点上方「重新添加」升级至最新版 1 条模板。",
+                "自动收码已通过（\(code)）。如需灵动岛点按免跳转复制，请轻点上方导入最新版（v\(targetTemplateVersion)）1 条模板。",
                 systemImage: "checkmark.circle.fill"
             )
             .font(.footnote.weight(.medium))

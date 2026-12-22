@@ -151,10 +151,7 @@ struct SetupView: View {
                     } label: {
                         SettingsRow("自动收码快捷指令", symbol: "bolt.fill") {
                             HStack(spacing: 6) {
-                                StatusPill(
-                                    text: inbox.isReceiveShortcutReady ? "已就绪" : "待配置",
-                                    positive: inbox.isReceiveShortcutReady
-                                )
+                                shortcutStatusBadge
                                 Image(systemName: "chevron.forward")
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(DesignTokens.Colors.secondaryText)
@@ -194,6 +191,20 @@ struct SetupView: View {
             OnboardingFlow(inbox: inbox, isReplay: true) {
                 showingOnboarding = false
             }
+        }
+    }
+
+    @ViewBuilder
+    private var shortcutStatusBadge: some View {
+        switch inbox.shortcutVersionStatus {
+        case .notConfigured:
+            StatusPill(text: "待配置", positive: false)
+        case .upToDate(_, let version):
+            StatusPill(text: "已就绪 · v\(version)", positive: true)
+        case .updateAvailable(_, _, let latest):
+            WarningStatusPill(text: "可更新 v\(latest)")
+        case .legacyDuplicateActive:
+            WarningStatusPill(text: "含旧版")
         }
     }
 }
@@ -881,6 +892,8 @@ struct ShortcutSettings: View {
 
     var body: some View {
         SettingsPage {
+            ShortcutVersionStatusCard(inbox: inbox)
+
             SettingsSection(
                 "推荐方案 · 1 条全能自动化",
                 footer: "支持系统「信息」及任意会推送通知的 App，同时内置灵动岛点按免跳转复制与到期自动收起。导入后可在快捷指令里自由追加邮件、Gmail、银行等 App。"
@@ -920,6 +933,165 @@ struct ShortcutSettings: View {
         }
         .navigationTitle("自动收码快捷指令")
         .navigationBarTitleDisplayMode(.inline)
+        .task {
+            inbox.refreshShortcutVersionStatus()
+            if inbox.shortcutVersionStatus.flavor == .message {
+                showMessageFallback = true
+            }
+        }
+    }
+}
+
+private struct ShortcutVersionStatusCard: View {
+    let inbox: CodeInbox
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        switch inbox.shortcutVersionStatus {
+        case .notConfigured:
+            EmptyView()
+
+        case .upToDate(let flavor, let version):
+            SettingsCard {
+                HStack(spacing: 12) {
+                    Image(systemName: "checkmark.seal.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(DesignTokens.Colors.successText)
+                        .frame(width: 28, height: 28)
+                        .background(
+                            DesignTokens.Colors.successText.opacity(0.14),
+                            in: .rect(cornerRadius: 8, style: .continuous)
+                        )
+                        .accessibilityHidden(true)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("快捷指令已是最新版")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(DesignTokens.Colors.ink)
+                        Text(flavor.displayName)
+                            .font(.caption)
+                            .foregroundStyle(DesignTokens.Colors.secondaryText)
+                    }
+
+                    Spacer(minLength: 8)
+
+                    Text(verbatim: "v\(version)")
+                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(DesignTokens.Colors.successText)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4)
+                        .background(DesignTokens.Colors.successText.opacity(0.12), in: Capsule())
+                }
+                .padding(.vertical, 12)
+            }
+
+        case .updateAvailable(let flavor, let installed, let latest):
+            let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    Image(systemName: "arrow.triangle.2.circlepath")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(DesignTokens.Colors.warningText)
+                        .frame(width: 30, height: 30)
+                        .background(
+                            DesignTokens.Colors.warningText.opacity(0.15),
+                            in: .rect(cornerRadius: 9, style: .continuous)
+                        )
+                        .accessibilityHidden(true)
+
+                    Text("快捷指令模板有更新")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(DesignTokens.Colors.ink)
+
+                    Spacer(minLength: 6)
+
+                    Text(verbatim: "v\(installed) → v\(latest)")
+                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(DesignTokens.Colors.warningText)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4)
+                        .background(DesignTokens.Colors.warningText.opacity(0.14), in: Capsule())
+                }
+
+                Text(ShortcutVersionCatalog.updateHighlights(for: flavor, from: installed))
+                    .font(.footnote)
+                    .foregroundStyle(DesignTokens.Colors.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Text("旧版快捷指令仍可兼容运行。升级时点击下方添加最新版（v\(latest)），随后在「快捷指令 → 自动化」中关闭旧版自动化并运行测试即可。")
+                    .font(.caption)
+                    .foregroundStyle(DesignTokens.Colors.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(16)
+            .background(DesignTokens.Colors.elevatedSurface, in: shape)
+            .overlay {
+                shape.strokeBorder(
+                    DesignTokens.Colors.warningText.opacity(colorScheme == .dark ? 0.34 : 0.28),
+                    lineWidth: 1
+                )
+            }
+
+        case .legacyDuplicateActive(_, let latest, let legacy):
+            let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(DesignTokens.Colors.warningText)
+                        .frame(width: 30, height: 30)
+                        .background(
+                            DesignTokens.Colors.warningText.opacity(0.15),
+                            in: .rect(cornerRadius: 9, style: .continuous)
+                        )
+                        .accessibilityHidden(true)
+
+                    Text("检测到旧版快捷指令仍在运行")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(DesignTokens.Colors.ink)
+
+                    Spacer(minLength: 6)
+
+                    Text(verbatim: "v\(legacy) / v\(latest)")
+                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(DesignTokens.Colors.warningText)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4)
+                        .background(DesignTokens.Colors.warningText.opacity(0.14), in: Capsule())
+                }
+
+                Text("你已升级到最新版（v\(latest)），但旧版自动化（v\(legacy)）近期仍有触发。建议在「快捷指令 → 资料库 → 自动化」中关闭或删除旧模板，避免重复触发。")
+                    .font(.footnote)
+                    .foregroundStyle(DesignTokens.Colors.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                HStack(spacing: 10) {
+                    Link(destination: URL(string: "shortcuts://")!) {
+                        Label("打开快捷指令", systemImage: "arrow.up.forward.app")
+                            .font(.caption.weight(.semibold))
+                    }
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.small)
+
+                    Button("我已清理") {
+                        inbox.dismissLegacyDuplicateNotice()
+                    }
+                    .font(.caption.weight(.semibold))
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.small)
+                }
+            }
+            .padding(16)
+            .background(DesignTokens.Colors.elevatedSurface, in: shape)
+            .overlay {
+                shape.strokeBorder(
+                    DesignTokens.Colors.warningText.opacity(colorScheme == .dark ? 0.34 : 0.28),
+                    lineWidth: 1
+                )
+            }
+        }
     }
 }
 
@@ -1074,6 +1246,24 @@ private struct StatusPill: View {
             (positive ? DesignTokens.Colors.successText : DesignTokens.Colors.error).opacity(0.12),
             in: Capsule()
         )
+    }
+}
+
+private struct WarningStatusPill: View {
+    let text: LocalizedStringKey
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "arrow.triangle.2.circlepath")
+                .font(.caption2.weight(.semibold))
+                .accessibilityHidden(true)
+            Text(text)
+                .font(.caption.weight(.semibold))
+        }
+        .foregroundStyle(DesignTokens.Colors.warningText)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 4)
+        .background(DesignTokens.Colors.warningText.opacity(0.14), in: Capsule())
     }
 }
 

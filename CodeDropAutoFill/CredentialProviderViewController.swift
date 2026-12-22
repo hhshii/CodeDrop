@@ -20,21 +20,18 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
         }
 
         let identity = credentialRequest.credentialIdentity
-        if let recordID = identity.recordIdentifier,
-           !recordID.isEmpty,
-           let record = AutoFillCodeStore.record(id: recordID),
-           record.isActive() {
+        let resolution = AutoFillCodeStore.resolveAutomaticCredential(
+            recordID: identity.recordIdentifier,
+            serviceIdentifiers: [identity.serviceIdentifier.identifier],
+            at: .now
+        )
+
+        switch resolution {
+        case .fill(let record):
             complete(with: record.value)
-            return
+        case .userInteractionRequired:
+            cancel(with: .userInteractionRequired)
         }
-
-        let identifier = identity.serviceIdentifier.identifier
-        if let match = AutoFillCodeStore.bestMatch(for: [identifier]) {
-            complete(with: match.value)
-            return
-        }
-
-        cancel(with: .userInteractionRequired)
     }
 
     override func prepareInterfaceToProvideCredential(for credentialRequest: any ASCredentialRequest) {
@@ -83,15 +80,12 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
         mode: CompletionMode = .oneTimeCode
     ) {
         let rawIdentifiers = serviceIdentifiers.map(\.identifier)
-        let hosts = rawIdentifiers.compactMap { ServiceDomainCatalog.normalizedDomain(from: $0) }
-        var records = AutoFillCodeStore.rankedRecords(for: rawIdentifiers)
-
-        if let preferredRecordID,
-           let idx = records.firstIndex(where: { $0.id == preferredRecordID }),
-           idx > 0 {
-            let preferred = records.remove(at: idx)
-            records.insert(preferred, at: 0)
-        }
+        let hosts = ServiceDomainCatalog.normalizedRequestHosts(from: rawIdentifiers)
+        let records = AutoFillCodeStore.rankedRecords(
+            for: hosts,
+            preferredRecordID: preferredRecordID,
+            at: .now
+        )
 
         let picker = AutoFillCodePickerView(
             records: records,
@@ -220,9 +214,14 @@ private struct AutoFillCodePickerView: View {
 
     @ViewBuilder
     private func content(at now: Date) -> some View {
-        let filtered = filteredRecords
-        let active = filtered.filter { $0.isActive(at: now) }
-        let expired = filtered.filter { !$0.isActive(at: now) }
+        let ranked = AutoFillCodeStore.rankedRecords(
+            for: requestHosts,
+            in: filteredRecords,
+            preferredRecordID: preferredRecordID,
+            at: now
+        )
+        let active = ranked.filter { $0.isActive(at: now) }
+        let expired = ranked.filter { !$0.isActive(at: now) }
 
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -240,7 +239,7 @@ private struct AutoFillCodePickerView: View {
                         title: "暂无可填充的验证码",
                         detail: "通过快捷指令收到短信或通知验证码后，会自动同步到这里，轻点即可无剪贴板直填。"
                     )
-                } else if filtered.isEmpty {
+                } else if ranked.isEmpty {
                     EmptyCodesCard(
                         icon: "magnifyingglass",
                         title: "没有匹配的验证码",
@@ -290,9 +289,10 @@ private struct AutoFillCodePickerView: View {
         guard !query.isEmpty else { return records }
         return records.filter { record in
             if record.value.lowercased().contains(query) { return true }
+            if record.groupedValue.lowercased().contains(query) { return true }
             if record.providerLabel.lowercased().contains(query) { return true }
             if record.displayOrigin.lowercased().contains(query) { return true }
-            if record.domains.contains(where: { $0.contains(query) }) { return true }
+            if record.domains.contains(where: { $0.lowercased().contains(query) }) { return true }
             return false
         }
     }

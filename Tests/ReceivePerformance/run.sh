@@ -29,6 +29,7 @@ build() {
         done
         cp CodeDrop/{AppleIntelligenceOTP,CodeHistory,CodeInbox,ReceiveCodeIntent}.swift CodeDrop/OTP*.swift CodeDrop/OTPEntities.mlmodel "$work/$side-src/CodeDrop/"
         [[ -f CodeDrop/AutoFillBridge.swift ]] && cp CodeDrop/AutoFillBridge.swift "$work/$side-src/CodeDrop/"
+        [[ -f CodeDrop/ShortcutVersion.swift ]] && cp CodeDrop/ShortcutVersion.swift "$work/$side-src/CodeDrop/"
         cd "$work/$side-src"
         xcrun --sdk iphonesimulator swiftc -parse-as-library -swift-version 6 -O -whole-module-optimization \
             -sdk "$sdk" -target arm64-apple-ios26.0-simulator -module-cache-path "$work/cache" \

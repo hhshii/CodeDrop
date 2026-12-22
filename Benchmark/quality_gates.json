@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "description": "Machine-checkable quality gates for CodeDrop OTP recognition engine (Build 16 baseline + Agent self-iteration targets).",
+  "baseline_report": "Benchmark/reports/baseline_build16.json",
+  "profiles": {
+    "ci_regression": {
+      "description": "No-regression ratchet gate anchored to verified Build 16 baseline. Blocks any regression in safety, parity, hygiene, recall, gray-zone leakage, or latency.",
+      "hygiene": {
+        "max_training_fingerprint_overlap": 0,
+        "max_swift_fixture_overlap": 0,
+        "max_domain_hygiene_violations": 0
+      },
+      "parity": {
+        "max_total_mismatches": 0,
+        "max_feature_abs_diff": 1e-5,
+        "max_probability_abs_diff": 1e-5
+      },
+      "holdout_verification": {
+        "max_pipeline_false_accepts": 0,
+        "min_pipeline_direct_recall": 0.975,
+        "max_stage2_false_accepts": 0,
+        "min_stage2_direct_recall": 0.975,
+        "max_stage2_gray_neg": 0
+      },
+      "independent_pipeline": {
+        "max_false_accepts": 2,
+        "min_overall_direct_recall": 0.895,
+        "min_multilingual_direct_recall": 0.885,
+        "min_complex_distractor_direct_recall": 0.970,
+        "min_non_zh_en_direct_recall": 0.870,
+        "max_gray_neg_rate": 0.0,
+        "max_stage1_false_accepts_on_negatives": 1
+      },
+      "independent_stage2_standalone": {
+        "max_false_accepts": 5,
+        "min_overall_direct_recall": 0.815,
+        "max_gray_neg_rate": 0.0
+      },
+      "stage3_contract": {
+        "max_unmasked_nonzero_digit_cases": 0,
+        "require_overflow_gt8_rejected": true,
+        "require_no_letter_rejected": true,
+        "max_placeholder_collision_cases": 1
+      },
+      "latency_us": {
+        "max_automaton_p99_us": 5.0,
+        "max_scorer_p99_us": 25.0,
+        "max_pipeline_p99_us": 1000.0
+      },
+      "ratchet": {
+        "enabled": true,
+        "forbid_fa_increase": true,
+        "forbid_gray_neg_increase": true,
+        "max_recall_drop": 0.005,
+        "max_latency_regression_ratio": 1.35
+      }
+    },
+    "release_target": {
+      "description": "Strict graduation bar for Agent self-iteration before promoting a new lexicon/GBDT/rule/Stage-3 change to release.",
+      "hygiene": {
+        "max_training_fingerprint_overlap": 0,
+        "max_swift_fixture_overlap": 0,
+        "max_domain_hygiene_violations": 0
+      },
+      "parity": {
+        "max_total_mismatches": 0,
+        "max_feature_abs_diff": 1e-5,
+        "max_probability_abs_diff": 1e-5
+      },
+      "holdout_verification": {
+        "max_pipeline_false_accepts": 0,
+        "min_pipeline_direct_recall": 0.975,
+        "max_stage2_false_accepts": 0,
+        "min_stage2_direct_recall": 0.975,
+        "max_stage2_gray_neg": 0
+      },
+      "independent_pipeline": {
+        "max_false_accepts": 0,
+        "min_overall_direct_recall": 0.950,
+        "min_multilingual_direct_recall": 0.950,
+        "min_complex_distractor_direct_recall": 0.975,
+        "min_non_zh_en_direct_recall": 0.940,
+        "max_gray_neg_rate": 0.01,
+        "max_stage1_false_accepts_on_negatives": 0
+      },
+      "independent_stage2_standalone": {
+        "max_false_accepts": 0,
+        "min_overall_direct_recall": 0.920,
+        "max_gray_neg_rate": 0.02
+      },
+      "stage3_contract": {
+        "max_unmasked_nonzero_digit_cases": 0,
+        "require_overflow_gt8_rejected": true,
+        "require_no_letter_rejected": true,
+        "max_placeholder_collision_cases": 0
+      },
+      "latency_us": {
+        "max_automaton_p99_us": 2.0,
+        "max_scorer_p99_us": 15.0,
+        "max_pipeline_p99_us": 600.0
+      },
+      "ratchet": {
+        "enabled": true,
+        "forbid_fa_increase": true,
+        "forbid_gray_neg_increase": true,
+        "max_recall_drop": 0.0,
+        "max_latency_regression_ratio": 1.25
+      }
+    }
+  }
+}

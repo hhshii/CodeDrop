@@ -11,10 +11,14 @@ enum DesignTokens {
         static let accentSoft = adaptive(0xE6F1FF, 0x132B4A)
         static let successText = adaptive(0x156E3B, 0x42D97B)
         static let success = Color(red: 24 / 255, green: 122 / 255, blue: 66 / 255)
+        static let warningText = adaptive(0x9A4D00, 0xFFB340)
         static let error = adaptive(0xC92A2A, 0xFF6961)
         static let hairline = ink.opacity(0.08)
         static let sky = adaptive(0x3AA0FF, 0x47A3FF)
         static let ice = adaptive(0x70D6FF, 0x5AC8FA)
+        static let tileSurface = adaptive(0xF3F4F8, 0x26262A)
+        static let tileUpperTint = adaptive(0xFFFFFF, 0x2F2F35)
+        static let tileBorder = adaptive(0xE2E5EC, 0x38383E)
 
         private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
             Color(uiColor: UIColor { traits in
@@ -34,9 +38,11 @@ enum DesignTokens {
     }
 
     enum Motion {
-        static let press = Animation.snappy(duration: 0.14, extraBounce: 0)
+        static let press = Animation.snappy(duration: 0.12, extraBounce: 0)
         static let feedback = Animation.smooth(duration: 0.20)
-        static let spatial = Animation.spring(duration: 0.38, bounce: 0.06)
+        static let spatial = Animation.spring(duration: 0.36, bounce: 0.08)
+        static let mechanicalFlip = Animation.spring(duration: 0.34, bounce: 0.14)
+        static let confirmSweep = Animation.timingCurve(0.23, 1.0, 0.32, 1.0, duration: 0.24)
     }
 }
 

@@ -59,7 +59,9 @@ struct HomeView: View {
             }
             .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .principal) {
-                EmptyView()
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .accessibilityHidden(true)
             }
             if #available(iOS 27.0, *) {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -179,26 +181,39 @@ struct HomeView: View {
 
     private func mainDeckContent(entries: [CapturedCode]) -> some View {
         ScrollView {
-            VStack(spacing: 18) {
+            VStack(spacing: 16) {
+                HomeTelemetryStrip(
+                    zeroJumpReady: inbox.copyShortcutVerified && inbox.notificationsAllowed,
+                    totalCount: inbox.history.count
+                )
+                .padding(.horizontal, DesignTokens.Layout.inset)
+                .padding(.top, 2)
+
                 ExpandableCodeDeck(
                     entries: entries,
                     copiedID: inbox.copyReceipt?.codeID,
                     isExpanded: deckExpanded,
                     toggleExpand: {
-                        withAnimation(reduceMotion ? nil : .snappy(duration: 0.34, extraBounce: 0)) {
+                        withAnimation(reduceMotion ? nil : .snappy(duration: 0.30, extraBounce: 0)) {
                             deckExpanded.toggle()
                         }
                     },
                     copy: copy,
                     delete: delete
                 )
-                .padding(.top, 4)
 
                 if duplicateNotice {
-                    Label("已是当前验证码", systemImage: "info")
-                        .font(.footnote.weight(.medium))
-                        .foregroundStyle(DesignTokens.Colors.secondaryText)
-                        .padding(.horizontal, DesignTokens.Layout.inset)
+                    HStack(spacing: 6) {
+                        Image(systemName: "info.circle.fill")
+                            .font(.footnote)
+                        Text("已是当前验证码")
+                            .font(.footnote.weight(.medium))
+                    }
+                    .foregroundStyle(DesignTokens.Colors.secondaryText)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(DesignTokens.Colors.tileSurface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
                 }
 
                 NavigationLink {
@@ -209,10 +224,15 @@ struct HomeView: View {
                 .buttonStyle(PressFeedbackStyle())
                 .padding(.horizontal, DesignTokens.Layout.inset)
 
+                HomeShortcutUpdateBanner(inbox: inbox) {
+                    showingSetup = true
+                }
+                .padding(.horizontal, DesignTokens.Layout.inset)
+
                 HomePermissionAttention(inbox: inbox)
                     .padding(.horizontal, DesignTokens.Layout.inset)
             }
-            .padding(.bottom, 24)
+            .padding(.bottom, 26)
             .frame(maxWidth: DesignTokens.Layout.column)
             .frame(maxWidth: .infinity)
         }
@@ -235,6 +255,11 @@ struct HomeView: View {
                         openGuide: { showingGuide = true }
                     )
                     Spacer(minLength: 22)
+                    HomeShortcutUpdateBanner(inbox: inbox) {
+                        showingSetup = true
+                    }
+                    .padding(.horizontal, DesignTokens.Layout.inset)
+                    .padding(.bottom, inbox.shouldShowHomeShortcutUpdateBanner ? 14 : 0)
                     HomePermissionAttention(inbox: inbox)
                         .padding(.horizontal, DesignTokens.Layout.inset)
                     Label("本机识别，不保存短信正文", systemImage: "lock")
@@ -280,35 +305,83 @@ struct HomeView: View {
     }
 }
 
-private struct AllHistoryEntryRow: View {
+private struct HomeTelemetryStrip: View {
+    let zeroJumpReady: Bool
     let totalCount: Int
 
     var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: "clock.arrow.circlepath")
-                .font(.system(size: 16, weight: .semibold))
+        HStack(spacing: 8) {
+            HStack(spacing: 6) {
+                Circle()
+                    .fill(zeroJumpReady ? DesignTokens.Colors.successText : DesignTokens.Colors.brandAccent)
+                    .frame(width: 6, height: 6)
+
+                Text(zeroJumpReady ? "免跳转复制已就绪" : "本机离线识别")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(DesignTokens.Colors.secondaryText)
+            }
+
+            Spacer(minLength: 8)
+
+            Text("共 \(totalCount) 条")
+                .font(.system(size: 11, weight: .medium, design: .monospaced))
+                .monospacedDigit()
                 .foregroundStyle(DesignTokens.Colors.secondaryText)
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct AllHistoryEntryRow: View {
+    let totalCount: Int
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+
+        HStack(spacing: 12) {
+            Image(systemName: "clock.arrow.circlepath")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(DesignTokens.Colors.ink)
+                .frame(width: 34, height: 34)
+                .background(DesignTokens.Colors.tileSurface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(DesignTokens.Colors.tileBorder, lineWidth: 0.75)
+                }
                 .accessibilityHidden(true)
 
             Text("全部历史")
-                .font(.body.weight(.medium))
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(DesignTokens.Colors.ink)
 
             Spacer(minLength: 6)
 
-            Text("\(totalCount)")
-                .font(.subheadline.monospacedDigit())
+            Text(String(format: "%02d", totalCount))
+                .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                .monospacedDigit()
                 .foregroundStyle(DesignTokens.Colors.secondaryText)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(DesignTokens.Colors.tileSurface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
 
             Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(DesignTokens.Colors.secondaryText.opacity(0.6))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(DesignTokens.Colors.secondaryText.opacity(0.65))
                 .accessibilityHidden(true)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
-        .background(DesignTokens.Colors.elevatedSurface, in: .rect(cornerRadius: 20, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(DesignTokens.Colors.elevatedSurface, in: shape)
+        .overlay {
+            shape.strokeBorder(
+                colorScheme == .dark ? Color.white.opacity(0.08) : Color.black.opacity(0.04),
+                lineWidth: 0.75
+            )
+        }
+        .contentShape(shape)
         .accessibilityElement(children: .combine)
         .accessibilityHint("查看全部历史验证码")
     }
@@ -339,30 +412,121 @@ private struct EmptyWelcomeHero: View {
             .accessibilityElement(children: .combine)
             .padding(.horizontal, 24)
 
-            GlassEffectContainer(spacing: 10) {
-                VStack(spacing: 10) {
-                    Button(action: openSetup) {
-                        Label("配置自动收码", systemImage: "bolt.fill")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.glassProminent)
-                    .tint(DesignTokens.Colors.action)
-                    .buttonBorderShape(.capsule)
-                    .controlSize(.large)
-
-                    Button(action: openGuide) {
-                        Label("查看图文教程", systemImage: "book.pages")
-                            .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.capsule)
-                    .controlSize(.large)
+            VStack(spacing: 10) {
+                Button(action: openSetup) {
+                    Label("配置自动收码", systemImage: "bolt.fill")
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 50)
+                        .background(DesignTokens.Colors.action, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                        .shadow(color: DesignTokens.Colors.action.opacity(0.24), radius: 10, y: 4)
                 }
+                .buttonStyle(PressFeedbackStyle())
+
+                Button(action: openGuide) {
+                    Label("查看图文教程", systemImage: "book.pages")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(DesignTokens.Colors.ink)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 48)
+                        .background(DesignTokens.Colors.elevatedSurface, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 15, style: .continuous)
+                                .strokeBorder(DesignTokens.Colors.tileBorder, lineWidth: 0.85)
+                        }
+                }
+                .buttonStyle(PressFeedbackStyle())
             }
             .padding(.horizontal, DesignTokens.Layout.inset)
             .padding(.top, 22)
+        }
+    }
+}
+
+private struct HomeShortcutUpdateBanner: View {
+    let inbox: CodeInbox
+    let openSetup: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        if inbox.shouldShowHomeShortcutUpdateBanner,
+           case .updateAvailable(_, let installed, let latest) = inbox.shortcutVersionStatus {
+            let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+
+            HStack(spacing: 12) {
+                Button(action: openSetup) {
+                    HStack(spacing: 12) {
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(DesignTokens.Colors.warningText)
+                            .frame(width: 34, height: 34)
+                            .background(
+                                DesignTokens.Colors.warningText.opacity(0.14),
+                                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            )
+                            .accessibilityHidden(true)
+
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack(spacing: 6) {
+                                Text("快捷指令有新版本")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(DesignTokens.Colors.ink)
+                                Text(verbatim: "v\(installed) → v\(latest)")
+                                    .font(.caption2.weight(.semibold).monospacedDigit())
+                                    .foregroundStyle(DesignTokens.Colors.warningText)
+                                    .padding(.horizontal, 7)
+                                    .padding(.vertical, 2)
+                                    .background(DesignTokens.Colors.warningText.opacity(0.13), in: Capsule())
+                            }
+
+                            Text("旧版仍可兼容使用，轻点升级至最新版模板")
+                                .font(.caption)
+                                .foregroundStyle(DesignTokens.Colors.secondaryText)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+
+                        Spacer(minLength: 4)
+
+                        Text("去更新")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(DesignTokens.Colors.brandAccent)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PressFeedbackStyle())
+                .accessibilityLabel("快捷指令有新版本，从 v\(installed) 升级到 v\(latest)")
+                .accessibilityHint("打开自动收码快捷指令页面更新模板")
+
+                Button {
+                    withAnimation(reduceMotion ? nil : DesignTokens.Motion.feedback) {
+                        inbox.snoozeShortcutUpdateBanner()
+                    }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(DesignTokens.Colors.secondaryText)
+                        .frame(width: 28, height: 28)
+                        .background(DesignTokens.Colors.tileSurface, in: Circle())
+                        .frame(width: 36, height: 36)
+                        .contentShape(Circle())
+                }
+                .buttonStyle(PressFeedbackStyle())
+                .accessibilityLabel("稍后提醒")
+                .accessibilityHint("隐藏首页提示，之后仍可在设置中更新快捷指令")
+            }
+            .padding(.leading, 14)
+            .padding(.trailing, 8)
+            .padding(.vertical, 10)
+            .background(DesignTokens.Colors.elevatedSurface, in: shape)
+            .overlay {
+                shape.strokeBorder(
+                    DesignTokens.Colors.warningText.opacity(colorScheme == .dark ? 0.32 : 0.24),
+                    lineWidth: 0.9
+                )
+            }
+            .transition(.opacity.combined(with: .scale(scale: 0.97)))
         }
     }
 }

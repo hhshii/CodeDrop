@@ -33,14 +33,15 @@ struct AutoFillCodeRecord: Codable, Identifiable, Equatable, Hashable, Sendable 
     }
 
     func matchScore(for hosts: [String]) -> Int {
-        guard !hosts.isEmpty else { return 0 }
-        var best = 0
-        let normalizedService = service?
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .lowercased()
+        let normalizedHosts = ServiceDomainCatalog.normalizedRequestHosts(from: hosts)
+        guard !normalizedHosts.isEmpty else { return 0 }
 
-        for host in hosts {
-            for domain in domains {
+        let normalizedDomains = ServiceDomainCatalog.normalizedRequestHosts(from: domains)
+        let compactService = Self.normalizedServiceStem(service)
+        var best = 0
+
+        for host in normalizedHosts {
+            for domain in normalizedDomains {
                 if host == domain {
                     return 3
                 }
@@ -49,14 +50,31 @@ struct AutoFillCodeRecord: Codable, Identifiable, Equatable, Hashable, Sendable 
                 }
             }
 
-            if best < 1, let normalizedService, normalizedService.count >= 2 {
-                let compactService = normalizedService.replacingOccurrences(of: " ", with: "")
-                if host == compactService || host.contains(compactService) {
-                    best = 1
-                }
+            if best < 1,
+               normalizedDomains.isEmpty,
+               let compactService,
+               let stem = ServiceDomainCatalog.registrableStem(of: host),
+               stem == compactService {
+                best = 1
             }
         }
         return best
+    }
+
+    private static func normalizedServiceStem(_ service: String?) -> String? {
+        guard let raw = service?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else {
+            return nil
+        }
+        let compact = raw.lowercased().replacingOccurrences(of: " ", with: "")
+        guard compact.count >= 3, compact.count <= 63 else { return nil }
+        guard compact.first != "-", compact.last != "-" else { return nil }
+        for scalar in compact.unicodeScalars {
+            let isLower = (0x61...0x7A).contains(scalar.value)
+            let isDigit = (0x30...0x39).contains(scalar.value)
+            let isHyphen = scalar.value == 0x2D
+            guard isLower || isDigit || isHyphen else { return nil }
+        }
+        return compact
     }
 }
 
@@ -207,10 +225,21 @@ enum ServiceDomainCatalog: Sendable {
         // 2. Direct host/URL normalization if service already looks like a domain
         if let normalizedHost = normalizedDomain(from: raw) {
             appendUnique([normalizedHost], to: &resolved)
-            // Also check if the registrable host stem maps to a broader brand entry
-            let stem = registrableStem(of: normalizedHost)
-            if let matched = exactLookup[stem] {
-                appendUnique(matched, to: &resolved)
+            // Expand to the single most-specific brand entry whose canonical domain matches
+            // normalizedHost (e.g. mail.google.com -> google.com, console.aws.amazon.com -> aws.amazon.com + amazon.com),
+            // avoiding cross-TLD collisions on short stems and sibling brand bleed (e.g. google.com -> youtube.com).
+            var bestEntryDomains: [String]?
+            var bestMatchLength = 0
+            for entry in entries {
+                for domain in entry.domains where normalizedHost == domain || normalizedHost.hasSuffix("." + domain) {
+                    if domain.count > bestMatchLength {
+                        bestMatchLength = domain.count
+                        bestEntryDomains = entry.domains
+                    }
+                }
+            }
+            if let bestEntryDomains {
+                appendUnique(bestEntryDomains, to: &resolved)
             }
         }
 
@@ -237,6 +266,32 @@ enum ServiceDomainCatalog: Sendable {
         return resolved
     }
 
+    private static let twoPartPublicSuffixes: Set<String> = [
+        "com.cn", "net.cn", "org.cn", "gov.cn", "edu.cn", "ac.cn",
+        "co.jp", "ne.jp", "or.jp", "go.jp", "ac.jp",
+        "co.uk", "org.uk", "gov.uk", "ac.uk",
+        "com.hk", "org.hk", "gov.hk", "edu.hk",
+        "com.tw", "org.tw", "gov.tw", "edu.tw",
+        "com.au", "net.au", "org.au", "gov.au",
+        "com.sg", "co.kr", "com.br", "com.mx",
+    ]
+
+    /// Normalizes incoming service identifiers into unique real request hosts,
+    /// dropping CodeDrop's internal fallback domain.
+    static func normalizedRequestHosts(from serviceIdentifiers: [String]) -> [String] {
+        var hosts: [String] = []
+        for raw in serviceIdentifiers {
+            guard let host = normalizedDomain(from: raw),
+                  host != fallbackDomain else {
+                continue
+            }
+            if !hosts.contains(host) {
+                hosts.append(host)
+            }
+        }
+        return hosts
+    }
+
     /// Normalizes a raw host or URL string into a lowercase RFC-1035 domain name, or `nil` if invalid.
     static func normalizedDomain(from raw: String) -> String? {
         var candidate = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -246,6 +301,9 @@ enum ServiceDomainCatalog: Sendable {
             guard let host = URL(string: candidate)?.host?.lowercased() else { return nil }
             candidate = host
         } else {
+            if let hash = candidate.firstIndex(of: "#") {
+                candidate = String(candidate[..<hash])
+            }
             if let slash = candidate.firstIndex(of: "/") {
                 candidate = String(candidate[..<slash])
             }
@@ -261,7 +319,10 @@ enum ServiceDomainCatalog: Sendable {
             candidate.removeLast()
         }
         if candidate.hasPrefix("www.") {
-            candidate.removeFirst(4)
+            let stripped = String(candidate.dropFirst(4))
+            if isValidDomain(stripped) {
+                candidate = stripped
+            }
         }
 
         guard isValidDomain(candidate) else { return nil }
@@ -270,6 +331,7 @@ enum ServiceDomainCatalog: Sendable {
 
     static func isValidDomain(_ host: String) -> Bool {
         guard !host.isEmpty, host.count <= 253, host.contains(".") else { return false }
+        guard !twoPartPublicSuffixes.contains(host) else { return false }
         let labels = host.split(separator: ".", omittingEmptySubsequences: false)
         guard labels.count >= 2 else { return false }
 
@@ -290,13 +352,13 @@ enum ServiceDomainCatalog: Sendable {
         return tldAllLetters || isPunycodeTLD
     }
 
-    private static func registrableStem(of host: String) -> String {
+    static func registrableStem(of host: String) -> String? {
+        guard isValidDomain(host) else { return nil }
         let labels = host.split(separator: ".").map(String.init)
-        guard labels.count >= 2 else { return host }
-        let twoPartSuffixes: Set<String> = ["com.cn", "net.cn", "org.cn", "co.jp", "co.uk", "com.hk", "com.tw"]
+        guard labels.count >= 2 else { return nil }
         if labels.count >= 3 {
             let tail = "\(labels[labels.count - 2]).\(labels[labels.count - 1])"
-            if twoPartSuffixes.contains(tail) {
+            if twoPartPublicSuffixes.contains(tail) {
                 return labels[labels.count - 3]
             }
         }
@@ -401,36 +463,126 @@ enum AutoFillCodeStore: Sendable {
         load().first { $0.id == id }
     }
 
+    enum AutomaticCredentialResolution: Equatable, Sendable {
+        case fill(AutoFillCodeRecord)
+        case userInteractionRequired
+    }
+
+    /// Resolves a zero-interaction AutoFill request against a single snapshot of records and time.
+    /// Expired records are never filled automatically; domain fallback requires a verified domain/subdomain match (`score >= 2`).
+    static func resolveAutomaticCredential(
+        recordID: String?,
+        serviceIdentifiers: [String],
+        in records: [AutoFillCodeRecord],
+        at date: Date = .now
+    ) -> AutomaticCredentialResolution {
+        let hosts = ServiceDomainCatalog.normalizedRequestHosts(from: serviceIdentifiers)
+
+        if let recordID,
+           !recordID.isEmpty,
+           let record = records.first(where: { $0.id == recordID }),
+           record.isActive(at: date) {
+            let recordDomains = ServiceDomainCatalog.normalizedRequestHosts(from: record.domains)
+            if hosts.isEmpty || recordDomains.isEmpty || record.matchScore(for: hosts) >= 2 {
+                return .fill(record)
+            }
+        }
+
+        if let match = bestMatch(for: hosts, in: records, at: date, minimumScore: 2) {
+            return .fill(match)
+        }
+
+        return .userInteractionRequired
+    }
+
+    static func resolveAutomaticCredential(
+        recordID: String?,
+        serviceIdentifiers: [String],
+        at date: Date = .now
+    ) -> AutomaticCredentialResolution {
+        resolveAutomaticCredential(
+            recordID: recordID,
+            serviceIdentifiers: serviceIdentifiers,
+            in: load(),
+            at: date
+        )
+    }
+
     /// Returns the best active code matching any of the given normalized hosts or service identifiers.
-    static func bestMatch(for serviceIdentifiers: [String], at date: Date = .now) -> AutoFillCodeRecord? {
-        let hosts = serviceIdentifiers.compactMap { ServiceDomainCatalog.normalizedDomain(from: $0) }
+    /// Defaults to `minimumScore = 2` (exact or subdomain/parent domain match) so silent AutoFill never relies on heuristic service-name guesses.
+    static func bestMatch(
+        for serviceIdentifiers: [String],
+        in records: [AutoFillCodeRecord],
+        at date: Date = .now,
+        minimumScore: Int = 2
+    ) -> AutoFillCodeRecord? {
+        let hosts = ServiceDomainCatalog.normalizedRequestHosts(from: serviceIdentifiers)
         guard !hosts.isEmpty else { return nil }
-        let active = load().filter { $0.isActive(at: date) }
+        let active = records.filter { $0.isActive(at: date) }
         return active
             .compactMap { record -> (AutoFillCodeRecord, Int)? in
                 let score = record.matchScore(for: hosts)
-                return score > 0 ? (record, score) : nil
+                return score >= minimumScore ? (record, score) : nil
             }
             .sorted { lhs, rhs in
                 if lhs.1 != rhs.1 { return lhs.1 > rhs.1 }
-                return lhs.0.receivedAt > rhs.0.receivedAt
+                if lhs.0.receivedAt != rhs.0.receivedAt { return lhs.0.receivedAt > rhs.0.receivedAt }
+                if lhs.0.expiresAt != rhs.0.expiresAt { return lhs.0.expiresAt > rhs.0.expiresAt }
+                return lhs.0.id < rhs.0.id
             }
             .first?.0
     }
 
-    /// Ranks all records for the picker UI: matching active first, other active next, then recent expired.
-    static func rankedRecords(for serviceIdentifiers: [String], at date: Date = .now) -> [AutoFillCodeRecord] {
-        let hosts = serviceIdentifiers.compactMap { ServiceDomainCatalog.normalizedDomain(from: $0) }
-        return load().sorted { lhs, rhs in
+    static func bestMatch(
+        for serviceIdentifiers: [String],
+        at date: Date = .now,
+        minimumScore: Int = 2
+    ) -> AutoFillCodeRecord? {
+        bestMatch(for: serviceIdentifiers, in: load(), at: date, minimumScore: minimumScore)
+    }
+
+    /// Ranks all records for the picker UI: active before expired, preferred record first within its
+    /// active/expired bucket, then highest domain/stem match score, then most recent.
+    static func rankedRecords(
+        for serviceIdentifiers: [String],
+        in records: [AutoFillCodeRecord],
+        preferredRecordID: String? = nil,
+        at date: Date = .now
+    ) -> [AutoFillCodeRecord] {
+        let hosts = ServiceDomainCatalog.normalizedRequestHosts(from: serviceIdentifiers)
+        let preferredID = preferredRecordID?.isEmpty == false ? preferredRecordID : nil
+
+        return records.sorted { lhs, rhs in
             let lhsActive = lhs.isActive(at: date)
             let rhsActive = rhs.isActive(at: date)
             if lhsActive != rhsActive { return lhsActive }
+
+            if let preferredID {
+                let lhsPreferred = lhs.id == preferredID
+                let rhsPreferred = rhs.id == preferredID
+                if lhsPreferred != rhsPreferred { return lhsPreferred }
+            }
 
             let lhsScore = lhs.matchScore(for: hosts)
             let rhsScore = rhs.matchScore(for: hosts)
             if lhsScore != rhsScore { return lhsScore > rhsScore }
 
-            return lhs.receivedAt > rhs.receivedAt
+            if lhs.receivedAt != rhs.receivedAt { return lhs.receivedAt > rhs.receivedAt }
+            if lhs.expiresAt != rhs.expiresAt { return lhs.expiresAt > rhs.expiresAt }
+            return lhs.id < rhs.id
         }
+    }
+
+    static func rankedRecords(
+        for serviceIdentifiers: [String],
+        preferredRecordID: String? = nil,
+        at date: Date = .now
+    ) -> [AutoFillCodeRecord] {
+        rankedRecords(
+            for: serviceIdentifiers,
+            in: load(),
+            preferredRecordID: preferredRecordID,
+            at: date
+        )
     }
 }

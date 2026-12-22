@@ -5,14 +5,24 @@ import WidgetKit
 struct CodeDropCodesEntry: TimelineEntry {
     let date: Date
     let snapshot: WidgetCodeSnapshot
+    var activeCopiedCodeID: String? = nil
     var isPreview = false
 
     var recentCodes: [WidgetCodeItem] {
         snapshot.codes
     }
+
+    func isCopied(_ id: String) -> Bool {
+        activeCopiedCodeID == id
+    }
 }
 
 struct CodeDropCodesProvider: TimelineProvider {
+    private static let displayDuration: TimeInterval = 5.8
+    private static let freshnessWindow: TimeInterval = 20.0
+    private static let lastEventIDKey = "widgetLastCopiedEventID"
+    private static let lastDisplayUntilKey = "widgetLastCopiedDisplayUntil"
+
     func placeholder(in context: Context) -> CodeDropCodesEntry {
         sampleEntry(at: .now)
     }
@@ -23,19 +33,74 @@ struct CodeDropCodesProvider: TimelineProvider {
         if context.isPreview && live.codes.isEmpty {
             completion(sampleEntry(at: now))
         } else {
-            completion(CodeDropCodesEntry(date: now, snapshot: live))
+            let copiedID = live.isCopied(live.copiedCodeID ?? "", at: now) ? live.copiedCodeID : nil
+            completion(CodeDropCodesEntry(date: now, snapshot: live, activeCopiedCodeID: copiedID))
         }
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<CodeDropCodesEntry>) -> Void) {
         let now = Date.now
         let snapshot = WidgetCodeStore.load()
-        var dates = Set<Date>([now])
-        if let copiedUntil = snapshot.copiedUntil, copiedUntil > now {
-            dates.insert(copiedUntil)
+
+        if let copiedID = snapshot.copiedCodeID,
+           let displayUntil = resolvedDisplayUntil(for: snapshot, at: now),
+           displayUntil > now {
+            // iOS 27 WidgetRenderer holds the pre-tap backing layer across the initial
+            // post-interaction reload and the first timeline tick before compositing the
+            // updated live view. Emit staggered warm-up ticks in the same "copied" state
+            // so at least two distinct WidgetUpdateTimer ticks fire even under timer
+            // leeway, ensuring the green "已复制" badge reliably repaints on screen
+            // before cleanly reverting at `displayUntil`.
+            var entries: [CodeDropCodesEntry] = [
+                CodeDropCodesEntry(date: now, snapshot: snapshot, activeCopiedCodeID: copiedID),
+            ]
+            for offset in [1.0, 2.2, 3.4] {
+                let tick = now.addingTimeInterval(offset)
+                if tick < displayUntil {
+                    entries.append(CodeDropCodesEntry(date: tick, snapshot: snapshot, activeCopiedCodeID: copiedID))
+                }
+            }
+            entries.append(CodeDropCodesEntry(date: displayUntil, snapshot: snapshot, activeCopiedCodeID: nil))
+            completion(Timeline(entries: entries, policy: .never))
+            return
         }
-        let entries = dates.sorted().map { CodeDropCodesEntry(date: $0, snapshot: snapshot) }
-        completion(Timeline(entries: entries, policy: .never))
+
+        completion(Timeline(entries: [CodeDropCodesEntry(date: now, snapshot: snapshot)], policy: .never))
+    }
+
+    /// Anchors the visible "已复制" badge to the moment WidgetKit actually reloads
+    /// the timeline after `RequestActivityCopyIntent` finishes, while ensuring each
+    /// copy event only triggers the badge once.
+    private func resolvedDisplayUntil(for snapshot: WidgetCodeSnapshot, at now: Date) -> Date? {
+        guard let copiedID = snapshot.copiedCodeID, !copiedID.isEmpty else { return nil }
+        let eventID = snapshot.copiedEventID
+            ?? snapshot.copiedAt.map { "\(copiedID)-\($0.timeIntervalSinceReferenceDate)" }
+            ?? snapshot.copiedUntil.map { "\(copiedID)-\($0.timeIntervalSinceReferenceDate)" }
+        guard let eventID else { return nil }
+
+        let defaults = UserDefaults.standard
+        if defaults.string(forKey: Self.lastEventIDKey) == eventID {
+            let stored = defaults.double(forKey: Self.lastDisplayUntilKey)
+            guard stored > 0 else { return nil }
+            let until = Date(timeIntervalSinceReferenceDate: stored)
+            return until > now ? until : nil
+        }
+
+        let isFresh: Bool
+        if let copiedAt = snapshot.copiedAt {
+            let age = now.timeIntervalSince(copiedAt)
+            isFresh = age >= -5 && age <= Self.freshnessWindow
+        } else if let copiedUntil = snapshot.copiedUntil {
+            isFresh = copiedUntil > now
+        } else {
+            isFresh = false
+        }
+        guard isFresh else { return nil }
+
+        let displayUntil = now.addingTimeInterval(Self.displayDuration)
+        defaults.set(eventID, forKey: Self.lastEventIDKey)
+        defaults.set(displayUntil.timeIntervalSinceReferenceDate, forKey: Self.lastDisplayUntilKey)
+        return displayUntil
     }
 
     private func sampleEntry(at now: Date) -> CodeDropCodesEntry {
@@ -143,7 +208,7 @@ private struct CodeDropWidgetView: View {
     @ViewBuilder
     private func smallView(_ code: WidgetCodeItem?) -> some View {
         if let code {
-            let copied = entry.snapshot.isCopied(code.id, at: entry.date)
+            let copied = entry.isCopied(code.id)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center, spacing: 6) {
                     CodeActivityMark(size: 20)
@@ -241,7 +306,7 @@ private struct CodeDropWidgetView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         } else if codes.count == 1, let code = codes.first {
-            let copied = entry.snapshot.isCopied(code.id, at: entry.date)
+            let copied = entry.isCopied(code.id)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center, spacing: 7) {
                     CodeActivityMark(size: 20)
@@ -323,7 +388,7 @@ private struct CodeDropWidgetView: View {
     }
 
     private func mediumRow(_ item: WidgetCodeItem, compactHeight: Bool) -> some View {
-        let copied = entry.snapshot.isCopied(item.id, at: entry.date)
+        let copied = entry.isCopied(item.id)
         return HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: compactHeight ? 0 : 1) {
                 Text(item.providerLabel)
@@ -400,47 +465,44 @@ private struct CodeDropWidgetView: View {
     @ViewBuilder
     private func widgetCopyButton(codeID: String, copied: Bool, style: CopyButtonStyle) -> some View {
         let expands = style == .fullWidth
-        if copied {
-            HStack(spacing: 4) {
-                Image(systemName: "checkmark")
-                    .font(style.iconFont)
-                Text("已复制")
-                    .font(style.labelFont)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
+        if #available(iOS 27.0, *) {
+            if entry.snapshot.zeroJumpCopyReady == true {
+                Button(intent: WidgetCopyIntent(codeID: codeID)) {
+                    copyButtonLabel(copied: copied, style: style, expands: expands)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(copied ? "已复制" : "复制验证码")
+            } else {
+                Button(intent: RequestActivityCopyIntent(codeID: codeID)) {
+                    copyButtonLabel(copied: copied, style: style, expands: expands)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(copied ? "已复制" : "复制验证码")
             }
-            .foregroundStyle(successTint)
-            .padding(.horizontal, style.horizontalPadding)
-            .padding(.vertical, style.verticalPadding)
-            .frame(maxWidth: expands ? .infinity : nil)
-            .background(successTint.opacity(0.14), in: Capsule())
-        } else if #available(iOS 27.0, *) {
-            Button(intent: RequestActivityCopyIntent(codeID: codeID)) {
-                copyButtonLabel(style: style, expands: expands)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("复制验证码")
+        } else if copied {
+            copyButtonLabel(copied: true, style: style, expands: expands)
         } else {
             Link(destination: URL(string: "codedrop://copy/\(codeID)")!) {
-                copyButtonLabel(style: style, expands: expands)
+                copyButtonLabel(copied: false, style: style, expands: expands)
             }
             .accessibilityLabel("复制验证码")
         }
     }
 
-    private func copyButtonLabel(style: CopyButtonStyle, expands: Bool) -> some View {
+    private func copyButtonLabel(copied: Bool, style: CopyButtonStyle, expands: Bool) -> some View {
         HStack(spacing: 4) {
-            Image(systemName: "document.on.document")
+            Image(systemName: copied ? "checkmark" : "document.on.document")
                 .font(style.iconFont)
-            Text("复制")
+            Text(copied ? "已复制" : "复制")
                 .font(style.labelFont)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(copied ? successTint : .white)
         .padding(.horizontal, style.horizontalPadding)
         .padding(.vertical, style.verticalPadding)
         .frame(maxWidth: expands ? .infinity : nil)
-        .background(CodeActivityStyle.copyButtonTint, in: Capsule())
+        .background(copied ? successTint.opacity(0.14) : CodeActivityStyle.copyButtonTint, in: Capsule())
+        .contentShape(Capsule())
     }
 }

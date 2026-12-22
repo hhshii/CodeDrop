@@ -199,10 +199,249 @@ struct ScenarioApp: App {
                     throw Failure(name: "copied deleted entry")
                 } catch CodeDropError.unavailableCode {}
                 try await inbox.clearHistory()
+            case "autofill":
+                try await checkAutoFillLifecycle(inbox)
+            case "shortcutVersion":
+                try await checkShortcutVersioning(inbox)
             default: throw Failure(name: "unknown phase")
             }
         } catch { report = "FAIL \(error)" }
         try? report.write(to: docs.appending(path: phase + ".result"), atomically: true, encoding: .utf8)
+    }
+
+    @MainActor
+    private func checkAutoFillLifecycle(_ inbox: CodeInbox) async throws {
+        AutoFillCodeStore.clear()
+        defer { AutoFillCodeStore.clear() }
+
+        let anchor = Date.now
+        let shortLived = AutoFillCodeRecord(
+            id: "sim-harbor-short",
+            value: "042918",
+            service: "HarborPay",
+            displayOrigin: "HarborPay",
+            receivedAt: anchor.addingTimeInterval(-10),
+            expiresAt: anchor.addingTimeInterval(2),
+            domains: ["harborpay.example"]
+        )
+        let backupSameDomain = AutoFillCodeRecord(
+            id: "sim-harbor-backup",
+            value: "088314",
+            service: "HarborPay",
+            displayOrigin: "HarborPay",
+            receivedAt: anchor.addingTimeInterval(-20),
+            expiresAt: anchor.addingTimeInterval(90),
+            domains: ["harborpay.example"]
+        )
+        let uncataloged = AutoFillCodeRecord(
+            id: "sim-northwind",
+            value: "519204",
+            service: "Northwind",
+            displayOrigin: "Northwind",
+            receivedAt: anchor.addingTimeInterval(-5),
+            expiresAt: anchor.addingTimeInterval(90),
+            domains: []
+        )
+        let uberRecord = AutoFillCodeRecord(
+            id: "sim-uber",
+            value: "731905",
+            service: "Uber",
+            displayOrigin: "Uber",
+            receivedAt: anchor.addingTimeInterval(-15),
+            expiresAt: anchor.addingTimeInterval(90),
+            domains: ["uber.com"]
+        )
+
+        AutoFillCodeStore.save([shortLived, backupSameDomain, uncataloged, uberRecord])
+        let loaded = AutoFillCodeStore.load()
+        try check(loaded.count == 4, "keychain save/load persists synthetic AutoFill records")
+
+        // Before wall-clock deadline: shortLived wins for harborpay.example
+        try check(
+            AutoFillCodeStore.resolveAutomaticCredential(
+                recordID: shortLived.id,
+                serviceIdentifiers: ["harborpay.example"]
+            ) == .fill(shortLived),
+            "active recordID fills before deadline"
+        )
+        // Substring false positives & loose score=1 must not silently fill
+        try check(
+            AutoFillCodeStore.resolveAutomaticCredential(
+                recordID: nil,
+                serviceIdentifiers: ["kubernetes.example"]
+            ) == .userInteractionRequired,
+            "Uber does not silently fill kubernetes.example"
+        )
+        try check(
+            AutoFillCodeStore.resolveAutomaticCredential(
+                recordID: nil,
+                serviceIdentifiers: ["northwind.example"]
+            ) == .userInteractionRequired,
+            "uncataloged loose stem match requires user interaction"
+        )
+        try check(
+            AutoFillCodeStore.rankedRecords(for: ["northwind.example"]).first?.id == uncataloged.id,
+            "manual picker ranks uncataloged exact stem first"
+        )
+
+        // Wait past the 2-second wall-clock deadline
+        try await Task.sleep(for: .seconds(3))
+
+        // Expired recordID must NOT fill shortLived; fails over to active backupSameDomain
+        try check(
+            AutoFillCodeStore.resolveAutomaticCredential(
+                recordID: shortLived.id,
+                serviceIdentifiers: ["harborpay.example"]
+            ) == .fill(backupSameDomain),
+            "after wall-clock expiry, automatic AutoFill skips expired code and selects active same-domain backup"
+        )
+        // With only expired record left in store, automatic AutoFill refuses while manual picker retains it
+        AutoFillCodeStore.save([shortLived])
+        try check(
+            AutoFillCodeStore.resolveAutomaticCredential(
+                recordID: shortLived.id,
+                serviceIdentifiers: ["harborpay.example"]
+            ) == .userInteractionRequired,
+            "automatic AutoFill refuses expired code with no active replacement"
+        )
+        let manualExpired = AutoFillCodeStore.rankedRecords(for: ["harborpay.example"], preferredRecordID: shortLived.id)
+        try check(
+            manualExpired.map(\.id) == [shortLived.id] && !manualExpired[0].isActive(),
+            "manual picker retains expired code for explicit tap"
+        )
+
+        // End-to-end AutoFillBridge.sync with synthetic CapturedCode history
+        try await inbox.clearHistory()
+        let syntheticCode = CapturedCode(
+            id: "sim-bridge-1",
+            value: "064128",
+            receivedAt: Date.now,
+            expiresAt: Date.now.addingTimeInterval(120),
+            source: .shortcut,
+            service: "GitHub"
+        )
+        await AutoFillBridge.sync(history: [syntheticCode])
+        let synced = AutoFillCodeStore.load()
+        try check(
+            synced.count == 1 && synced[0].domains == ["github.com"] && synced[0].value == "064128",
+            "AutoFillBridge.sync persists canonical domains to Keychain"
+        )
+        await AutoFillBridge.clear()
+        try check(AutoFillCodeStore.load().isEmpty, "AutoFillBridge.clear removes Keychain records")
+    }
+
+    @MainActor
+    private func checkShortcutVersioning(_ inbox: CodeInbox) async throws {
+        let tracker = ShortcutVersionTracker()
+        tracker.reset()
+        UserDefaults.standard.removeObject(forKey: CodeInbox.receiveShortcutVerifiedKey)
+        UserDefaults.standard.removeObject(forKey: CodeInbox.copyShortcutVerifiedKey)
+        try await inbox.clearHistory()
+        defer {
+            tracker.reset()
+            UserDefaults.standard.removeObject(forKey: CodeInbox.receiveShortcutVerifiedKey)
+            UserDefaults.standard.removeObject(forKey: CodeInbox.copyShortcutVerifiedKey)
+        }
+
+        // 1. Brand-new state without any shortcut evidence stays notConfigured.
+        try check(
+            tracker.status(hasLegacyEvidence: false) == .notConfigured,
+            "fresh install has notConfigured shortcut status"
+        )
+
+        // 2. Existing user upgrading from a pre-versioning build (verified flag or shortcut history) sees updateAvailable(v1 -> current).
+        try check(
+            tracker.status(hasLegacyEvidence: true) == .updateAvailable(
+                flavor: .legacy,
+                installedVersion: ShortcutVersionCatalog.legacyVersion,
+                latestVersion: ShortcutVersionCatalog.currentNotificationVersion
+            ),
+            "pre-versioning shortcut evidence triggers updateAvailable"
+        )
+
+        // 3. Unversioned legacy ReceiveCodeIntent still receives OTP (backward compatible) and flags updateAvailable.
+        let legacyIntent = ReceiveCodeIntent()
+        legacyIntent.message = "【LegacyBank】验证码 193842"
+        _ = try await legacyIntent.perform()
+        try check(inbox.current?.value == "193842" && inbox.current?.service == "LegacyBank", "legacy intent parses OTP")
+        try check(
+            inbox.shortcutVersionStatus == .updateAvailable(
+                flavor: .legacy,
+                installedVersion: 1,
+                latestVersion: ShortcutVersionCatalog.currentNotificationVersion
+            ),
+            "legacy intent sets updateAvailable"
+        )
+        try check(inbox.shouldShowHomeShortcutUpdateBanner && inbox.shouldShowSettingsUpdateBadge, "banner and badge visible")
+
+        // 4. Snoozing hides Home banner and tab badge for current version, while Settings status stays updateAvailable.
+        inbox.snoozeShortcutUpdateBanner()
+        try check(!inbox.shouldShowHomeShortcutUpdateBanner && !inbox.shouldShowSettingsUpdateBadge, "snooze hides banner and badge")
+        try check(inbox.shortcutVersionStatus.needsUpdate, "Settings still knows update is available after snooze")
+        let futureStatus = tracker.status(hasLegacyEvidence: true) { _ in ShortcutVersionCatalog.currentNotificationVersion + 1 }
+        try check(!tracker.isUpdateSnoozed(for: futureStatus), "future template version re-surfaces snoozed reminder")
+
+        // 5. Running the current versioned template clears update reminder and marks upToDate.
+        let currentIntent = ReceiveCodeIntent()
+        currentIntent.message = "【ModernApp】验证码 847291"
+        currentIntent.templateVersion = ShortcutVersionCatalog.currentNotificationVersion
+        currentIntent.templateKind = "notification"
+        _ = try await currentIntent.perform()
+        try check(inbox.current?.value == "847291", "versioned intent parses OTP")
+        try check(
+            inbox.shortcutVersionStatus == .upToDate(
+                flavor: .notification,
+                version: ShortcutVersionCatalog.currentNotificationVersion
+            ),
+            "versioned intent marks upToDate"
+        )
+        try check(!inbox.shouldShowHomeShortcutUpdateBanner && !inbox.shouldShowSettingsUpdateBadge, "upToDate hides banner and badge")
+
+        // 6. Legacy auxiliary shortcut firing after upgrade flags duplicate without downgrading observed version.
+        inbox.recordLegacyAuxiliaryShortcutInvocation()
+        try check(
+            inbox.shortcutVersionStatus == .legacyDuplicateActive(
+                flavor: .notification,
+                latestVersion: ShortcutVersionCatalog.currentNotificationVersion,
+                legacyVersion: 1
+            ),
+            "legacy firing after upgrade flags legacyDuplicateActive"
+        )
+        inbox.dismissLegacyDuplicateNotice()
+        try check(
+            inbox.shortcutVersionStatus == .upToDate(
+                flavor: .notification,
+                version: ShortcutVersionCatalog.currentNotificationVersion
+            ),
+            "dismissing duplicate restores upToDate"
+        )
+
+        // 7. Simulated future v3 rollout: v2 notification user sees v2 -> v3 immediately, while message-only v2 stays upToDate if only notification bumps.
+        let futureNotificationStatus = tracker.status(hasLegacyEvidence: true) { flavor in
+            flavor == .notification ? ShortcutVersionCatalog.currentNotificationVersion + 1 : ShortcutVersionCatalog.currentMessageVersion
+        }
+        try check(
+            futureNotificationStatus == .updateAvailable(
+                flavor: .notification,
+                installedVersion: ShortcutVersionCatalog.currentNotificationVersion,
+                latestVersion: ShortcutVersionCatalog.currentNotificationVersion + 1
+            ),
+            "future notification bump immediately prompts v2 user"
+        )
+
+        tracker.reset()
+        let msgStatus = tracker.recordInvocation(
+            reportedVersion: ShortcutVersionCatalog.currentMessageVersion,
+            flavor: .message
+        ) { flavor in
+            flavor == .notification ? ShortcutVersionCatalog.currentNotificationVersion + 1 : ShortcutVersionCatalog.currentMessageVersion
+        }
+        try check(
+            msgStatus == .upToDate(flavor: .message, version: ShortcutVersionCatalog.currentMessageVersion),
+            "message user unaffected when only notification version bumps"
+        )
+
+        try await inbox.clearHistory()
     }
 
     @MainActor

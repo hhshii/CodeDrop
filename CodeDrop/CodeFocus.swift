@@ -1,6 +1,6 @@
 import SwiftUI
 
-// MARK: - iOS 26 / 27 Native Liquid Glass Code Deck (120Hz ProMotion)
+// MARK: - Kinetic Split-Flap Code Deck (120Hz ProMotion)
 
 struct ExpandableCodeDeck: View {
     let entries: [CapturedCode]
@@ -20,7 +20,7 @@ struct ExpandableCodeDeck: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             if let latest = latestEntry {
-                HeroCodeCard(
+                HeroSplitFlapCard(
                     entry: latest,
                     isCopied: copiedID == latest.id,
                     copy: copy,
@@ -29,7 +29,6 @@ struct ExpandableCodeDeck: View {
                 .padding(.horizontal, DesignTokens.Layout.inset)
             }
 
-            // Clean iOS grouped card list for remaining recent codes (supports iOS 27 swipe actions)
             if canExpand {
                 let visibleRecent = expanded ? recentEntries : Array(recentEntries.prefix(3))
                 RecentCodesSection(
@@ -52,9 +51,9 @@ struct ExpandableCodeDeck: View {
     }
 }
 
-// MARK: - Clean Apple Surface Hero Code Card with Native Liquid Glass Actions
+// MARK: - Hero Kinetic Split-Flap Card
 
-private struct HeroCodeCard: View {
+private struct HeroSplitFlapCard: View {
     let entry: CapturedCode
     let isCopied: Bool
     let copy: (CapturedCode) -> Void
@@ -62,18 +61,28 @@ private struct HeroCodeCard: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @State private var flipTrigger = 0
+    @State private var waveTrigger = 0
 
     private var cardRadius: CGFloat { 26 }
+
+    private var sourceTag: String {
+        switch entry.source {
+        case .shortcut: String(localized: "自动识别")
+        case .manual: String(localized: "手动识别")
+        case .legacy: String(localized: "验证码")
+        }
+    }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: cardRadius, style: .continuous)
 
-        VStack(alignment: .leading, spacing: 14) {
-            // Top bar: service glyph, origin name, timestamp & subtle index pill
-            HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: 18) {
+            // Top bar: service emblem, origin, timestamp + subtle source badge
+            HStack(alignment: .center, spacing: 11) {
                 if !typeSize.isAccessibilitySize {
-                    ServiceGlyph(entry: entry, size: 36)
+                    ServiceGlyph(entry: entry, size: 38)
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
@@ -90,68 +99,48 @@ private struct HeroCodeCard: View {
                 }
 
                 Spacer(minLength: 6)
+
+                Text(sourceTag)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(isCopied ? DesignTokens.Colors.successText : DesignTokens.Colors.secondaryText)
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 5)
+                    .background(
+                        isCopied
+                            ? DesignTokens.Colors.success.opacity(colorScheme == .dark ? 0.22 : 0.12)
+                            : DesignTokens.Colors.tileSurface,
+                        in: RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    )
+                    .fixedSize()
             }
 
-            // Primary focal element: unobstructed high-contrast OTP digits
-            Text(verbatim: entry.groupedDisplayValue)
-                .font(.system(size: typeSize.isAccessibilitySize ? 40 : 54, weight: .bold, design: .rounded))
-                .monospacedDigit()
-                .tracking(typeSize.isAccessibilitySize ? 0 : 1.0)
-                .lineLimit(1)
-                .minimumScaleFactor(0.42)
-                .foregroundStyle(isCopied ? DesignTokens.Colors.successText : DesignTokens.Colors.ink)
-                .environment(\.layoutDirection, .leftToRight)
-                .privacySensitive()
-                .speechSpellsOutCharacters()
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 4)
-                .animation(reduceMotion ? nil : DesignTokens.Motion.feedback, value: isCopied)
-
-            // Action row: native iOS 26/27 Liquid Glass buttons inside GlassEffectContainer
-            GlassEffectContainer(spacing: 10) {
-                HStack(spacing: 10) {
-                    Button {
-                        copy(entry)
-                    } label: {
-                        Label {
-                            Text(isCopied ? "已复制" : "复制验证码")
-                                .font(.subheadline.weight(.semibold))
-                        } icon: {
-                            Image(systemName: isCopied ? "checkmark" : "doc.on.doc")
-                                .contentTransition(.symbolEffect(.replace))
-                        }
-                        .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.glassProminent)
-                    .tint(isCopied ? DesignTokens.Colors.success : DesignTokens.Colors.action)
-                    .buttonBorderShape(.capsule)
-                    .controlSize(.large)
-                    .accessibilityLabel(isCopied ? "已复制验证码" : "复制验证码")
-
-                    Button(role: .destructive) {
-                        delete(entry)
-                    } label: {
-                        Image(systemName: "trash")
-                            .font(.subheadline.weight(.semibold))
-                            .frame(width: 22, height: 22)
-                    }
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.circle)
-                    .controlSize(.large)
-                    .accessibilityLabel("删除这条验证码")
-                }
+            // Primary focal element: 3D Kinetic Split-Flap digit tiles
+            SplitFlapCodeBoard(
+                value: entry.value,
+                groupedDisplayValue: entry.groupedDisplayValue,
+                flipTrigger: flipTrigger,
+                waveTrigger: waveTrigger,
+                isCopied: isCopied
+            )
+            .contentShape(Rectangle())
+            .onTapGesture {
+                copy(entry)
             }
-            .animation(reduceMotion ? nil : DesignTokens.Motion.feedback, value: isCopied)
+
+            // Full-width left-to-right clip sweep copy button
+            KineticCopyButton(isCopied: isCopied) {
+                copy(entry)
+            }
         }
-        .padding(20)
+        .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             shape
-                .fill(DesignTokens.Colors.elevatedSurface.opacity(colorScheme == .dark ? 0.90 : 0.94))
+                .fill(DesignTokens.Colors.elevatedSurface.opacity(colorScheme == .dark ? 0.94 : 0.98))
                 .shadow(
-                    color: .black.opacity(colorScheme == .dark ? 0 : 0.05),
-                    radius: 10,
-                    y: 4
+                    color: .black.opacity(colorScheme == .dark ? 0.28 : 0.06),
+                    radius: 14,
+                    y: 6
                 )
         }
         .overlay {
@@ -159,11 +148,11 @@ private struct HeroCodeCard: View {
                 LinearGradient(
                     colors: colorScheme == .dark
                         ? [.white.opacity(0.16), .white.opacity(0.05)]
-                        : [.white.opacity(0.95), .black.opacity(0.05)],
+                        : [.white.opacity(0.95), .black.opacity(0.06)],
                     startPoint: .top,
                     endPoint: .bottom
                 ),
-                lineWidth: 0.75
+                lineWidth: 0.85
             )
         }
         .contentShape(shape)
@@ -172,10 +161,329 @@ private struct HeroCodeCard: View {
             Button("删除记录", systemImage: "trash", role: .destructive) { delete(entry) }
         }
         .accessibilityElement(children: .contain)
+        .onChange(of: entry.id) { _, _ in
+            flipTrigger += 1
+        }
+        .onChange(of: isCopied) { wasCopied, nowCopied in
+            if !wasCopied && nowCopied {
+                waveTrigger += 1
+            }
+        }
+        .sensoryFeedback(.impact(flexibility: .rigid, intensity: 0.45), trigger: flipTrigger)
     }
 }
 
-// MARK: - Grouped Recent Codes Card (Clean Native Surface + iOS 27 Swipe Actions)
+// MARK: - Split-Flap Digit Board
+
+private struct SplitFlapCodeBoard: View {
+    let value: String
+    let groupedDisplayValue: String
+    let flipTrigger: Int
+    let waveTrigger: Int
+    let isCopied: Bool
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var characters: [Character] {
+        Array(value)
+    }
+
+    private var splitIndex: Int? {
+        switch characters.count {
+        case 6: 3
+        case 8: 4
+        default: nil
+        }
+    }
+
+    var body: some View {
+        Group {
+            if typeSize.isAccessibilitySize || characters.count > 8 || characters.isEmpty {
+                Text(verbatim: groupedDisplayValue)
+                    .font(.system(size: 42, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.45)
+                    .foregroundStyle(isCopied ? DesignTokens.Colors.successText : DesignTokens.Colors.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 6)
+            } else if let split = splitIndex {
+                HStack(spacing: 8) {
+                    tileGroup(range: 0..<split)
+                    Circle()
+                        .fill(isCopied ? DesignTokens.Colors.successText.opacity(0.75) : DesignTokens.Colors.secondaryText.opacity(0.35))
+                        .frame(width: 4, height: 4)
+                        .accessibilityHidden(true)
+                    tileGroup(range: split..<characters.count)
+                }
+            } else {
+                tileGroup(range: 0..<characters.count)
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .privacySensitive()
+        .speechSpellsOutCharacters()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: groupedDisplayValue))
+        .accessibilityHint("轻点复制验证码")
+    }
+
+    private func tileGroup(range: Range<Int>) -> some View {
+        HStack(spacing: characters.count >= 8 ? 4 : 5) {
+            ForEach(range, id: \.self) { index in
+                SplitFlapTile(
+                    character: String(characters[index]),
+                    index: index,
+                    totalCount: characters.count,
+                    flipTrigger: flipTrigger,
+                    waveTrigger: waveTrigger,
+                    isCopied: isCopied,
+                    reduceMotion: reduceMotion
+                )
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+private struct FlapKeyframeValues: Sendable {
+    var angle: Double = 0
+    var scale: Double = 1
+    var opacity: Double = 1
+}
+
+private struct WaveKeyframeValues: Sendable {
+    var yOffset: Double = 0
+    var scale: Double = 1
+}
+
+private struct SplitFlapTile: View {
+    let character: String
+    let index: Int
+    let totalCount: Int
+    let flipTrigger: Int
+    let waveTrigger: Int
+    let isCopied: Bool
+    let reduceMotion: Bool
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var tileHeight: CGFloat {
+        totalCount >= 8 ? 58 : 68
+    }
+
+    private var fontSize: CGFloat {
+        switch totalCount {
+        case ...4: 40
+        case 5...6: 36
+        case 7: 30
+        default: 27
+        }
+    }
+
+    private var tileBackground: Color {
+        if isCopied {
+            return DesignTokens.Colors.success.opacity(colorScheme == .dark ? 0.18 : 0.10)
+        }
+        return DesignTokens.Colors.tileSurface
+    }
+
+    private var tileStroke: Color {
+        if isCopied {
+            return DesignTokens.Colors.successText.opacity(colorScheme == .dark ? 0.50 : 0.42)
+        }
+        return DesignTokens.Colors.tileBorder
+    }
+
+    private var digitColor: Color {
+        isCopied ? DesignTokens.Colors.successText : DesignTokens.Colors.ink
+    }
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 13, style: .continuous)
+        // Always strictly positive (> 0) so KeyframeTimeline never divides by 0 for index 0.
+        let flipDelay = max(0.012, Double(index) * 0.036)
+        let waveDelay = max(0.012, Double(index) * 0.026)
+        let reduced = reduceMotion
+
+        ZStack {
+            // Split-flap dual-plane mechanical surface
+            VStack(spacing: 0) {
+                DesignTokens.Colors.tileUpperTint
+                    .opacity(isCopied ? 0.18 : (colorScheme == .dark ? 0.65 : 0.72))
+                tileBackground
+            }
+            .clipShape(shape)
+
+            // Crisp digit
+            Text(verbatim: character)
+                .font(.system(size: fontSize, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(digitColor)
+                .minimumScaleFactor(0.55)
+                .lineLimit(1)
+                .animation(reduced ? nil : DesignTokens.Motion.feedback, value: isCopied)
+
+            // Mechanical split hairline + side hinge notches
+            HStack(spacing: 0) {
+                Capsule()
+                    .fill(DesignTokens.Colors.ink.opacity(colorScheme == .dark ? 0.28 : 0.14))
+                    .frame(width: 2.5, height: 6)
+                Rectangle()
+                    .fill(colorScheme == .dark ? Color.black.opacity(0.36) : Color.black.opacity(0.07))
+                    .frame(height: 0.75)
+                Capsule()
+                    .fill(DesignTokens.Colors.ink.opacity(colorScheme == .dark ? 0.28 : 0.14))
+                    .frame(width: 2.5, height: 6)
+            }
+            .allowsHitTesting(false)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: tileHeight)
+        .background(tileBackground, in: shape)
+        .overlay {
+            shape.strokeBorder(tileStroke, lineWidth: isCopied ? 1.15 : 0.85)
+        }
+        .shadow(
+            color: .black.opacity(colorScheme == .dark ? 0.24 : 0.035),
+            radius: 2,
+            y: 1
+        )
+        .keyframeAnimator(
+            initialValue: FlapKeyframeValues(),
+            trigger: flipTrigger
+        ) { content, val in
+            let safeAngle = (!reduced && val.angle.isFinite) ? val.angle : 0
+            let safeScale = (!reduced && val.scale.isFinite && val.scale > 0.1) ? val.scale : 1
+            let safeOpacity = (!reduced && val.opacity.isFinite) ? min(1, max(0, val.opacity)) : 1
+            content
+                .rotation3DEffect(
+                    .degrees(safeAngle),
+                    axis: (x: 1, y: 0, z: 0),
+                    perspective: 0.45
+                )
+                .scaleEffect(safeScale)
+                .opacity(safeOpacity)
+        } keyframes: { _ in
+            KeyframeTrack(\.angle) {
+                MoveKeyframe(74)
+                LinearKeyframe(74, duration: flipDelay)
+                SpringKeyframe(0, duration: 0.34, spring: .init(duration: 0.32, bounce: 0.16))
+            }
+            KeyframeTrack(\.scale) {
+                MoveKeyframe(0.94)
+                LinearKeyframe(0.94, duration: flipDelay)
+                SpringKeyframe(1.0, duration: 0.30, spring: .init(duration: 0.28, bounce: 0.12))
+            }
+            KeyframeTrack(\.opacity) {
+                MoveKeyframe(0.42)
+                LinearKeyframe(0.42, duration: flipDelay)
+                CubicKeyframe(1.0, duration: 0.18)
+            }
+        }
+        .keyframeAnimator(
+            initialValue: WaveKeyframeValues(),
+            trigger: waveTrigger
+        ) { content, val in
+            let safeY = (!reduced && val.yOffset.isFinite) ? val.yOffset : 0
+            let safeScale = (!reduced && val.scale.isFinite && val.scale > 0.1) ? val.scale : 1
+            content
+                .offset(y: safeY)
+                .scaleEffect(safeScale)
+        } keyframes: { _ in
+            KeyframeTrack(\.yOffset) {
+                LinearKeyframe(0, duration: waveDelay)
+                CubicKeyframe(-4.5, duration: 0.10)
+                SpringKeyframe(0, duration: 0.24, spring: .init(duration: 0.22, bounce: 0.22))
+            }
+            KeyframeTrack(\.scale) {
+                LinearKeyframe(1.0, duration: waveDelay)
+                CubicKeyframe(1.055, duration: 0.10)
+                SpringKeyframe(1.0, duration: 0.24, spring: .init(duration: 0.22, bounce: 0.18))
+            }
+        }
+    }
+}
+
+// MARK: - Left-to-Right Clip-Sweep Kinetic Copy Button
+
+private struct HorizontalRevealClip: Shape {
+    var progress: CGFloat
+
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let clamped = max(0, min(1, progress.isFinite ? progress : 0))
+        let width = max(0, rect.width * clamped)
+        return Path(CGRect(x: rect.minX, y: rect.minY, width: width, height: rect.height))
+    }
+}
+
+private struct KineticCopyButton: View {
+    let isCopied: Bool
+    let action: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 15, style: .continuous)
+
+        Button(action: action) {
+            ZStack {
+                // Base Action Layer (Apple Blue)
+                HStack(spacing: 7) {
+                    Image(systemName: "doc.on.doc")
+                        .font(.subheadline.weight(.semibold))
+                    Text("复制验证码")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 50)
+                .background(DesignTokens.Colors.action, in: shape)
+
+                // Confirmed Sweep Layer (System Green clipped left-to-right via Animatable Shape)
+                HStack(spacing: 7) {
+                    Image(systemName: "checkmark")
+                        .font(.subheadline.weight(.bold))
+                    Text("已写入剪贴板")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 50)
+                .background(DesignTokens.Colors.success, in: shape)
+                .clipShape(HorizontalRevealClip(progress: isCopied ? 1 : 0))
+            }
+            .clipShape(shape)
+            .shadow(
+                color: (isCopied ? DesignTokens.Colors.success : DesignTokens.Colors.action).opacity(0.24),
+                radius: 10,
+                y: 4
+            )
+        }
+        .buttonStyle(KineticPressStyle())
+        .animation(reduceMotion ? nil : DesignTokens.Motion.confirmSweep, value: isCopied)
+        .accessibilityLabel(isCopied ? "已写入剪贴板" : "复制验证码")
+    }
+}
+
+private struct KineticPressStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.972 : 1)
+            .brightness(configuration.isPressed ? -0.04 : 0)
+            .animation(reduceMotion ? nil : DesignTokens.Motion.press, value: configuration.isPressed)
+    }
+}
+
+// MARK: - Grouped Recent Codes Card (Mechanical Mono Chips + iOS 27 Swipe Actions)
 
 private struct RecentCodesSection: View {
     let allRecentCount: Int
@@ -191,14 +499,23 @@ private struct RecentCodesSection: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
 
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Text("近期验证码")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(DesignTokens.Colors.secondaryText)
+
+                Text(String(format: "%02d", allRecentCount))
+                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(DesignTokens.Colors.secondaryText)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(DesignTokens.Colors.tileSurface, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+
                 Spacer(minLength: 8)
+
                 if canToggleExpand {
                     Button(action: toggleExpand) {
                         HStack(spacing: 4) {
@@ -239,18 +556,19 @@ private struct RecentCodesSection: View {
 
                     if idx < visibleEntries.count - 1 {
                         Divider()
-                            .padding(.leading, 62)
+                            .padding(.leading, 60)
                     }
                 }
             }
             .background(DesignTokens.Colors.elevatedSurface, in: shape)
             .clipShape(shape)
             .overlay {
-                if colorScheme == .dark {
-                    shape.strokeBorder(Color.white.opacity(0.07), lineWidth: 0.5)
-                }
+                shape.strokeBorder(
+                    colorScheme == .dark ? Color.white.opacity(0.08) : Color.black.opacity(0.04),
+                    lineWidth: 0.75
+                )
             }
-            .animation(reduceMotion ? nil : .snappy(duration: 0.30), value: isExpanded)
+            .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: isExpanded)
         }
     }
 }
@@ -261,63 +579,72 @@ private struct RecentCodeRow: View {
     let copy: () -> Void
     let delete: () -> Void
 
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        HStack(spacing: 12) {
-            Button(action: copy) {
-                HStack(spacing: 12) {
-                    ServiceGlyph(entry: entry, size: 36)
+        Button(action: copy) {
+            HStack(spacing: 12) {
+                ServiceGlyph(entry: entry, size: 34)
 
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(entry.displayOrigin)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(DesignTokens.Colors.ink)
-                            .lineLimit(1)
-                            .privacySensitive()
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(entry.displayOrigin)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(DesignTokens.Colors.ink)
+                        .lineLimit(1)
+                        .privacySensitive()
 
-                        SyncedTimeText(date: entry.receivedAt, includeDate: true)
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(DesignTokens.Colors.secondaryText)
-                            .fixedSize()
+                    SyncedTimeText(date: entry.receivedAt, includeDate: true)
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(DesignTokens.Colors.secondaryText)
+                        .fixedSize()
+                }
+
+                Spacer(minLength: 8)
+
+                // Mechanical mini code plate
+                HStack(spacing: 6) {
+                    if isCopied {
+                        Image(systemName: "checkmark")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(DesignTokens.Colors.successText)
                     }
 
-                    Spacer(minLength: 6)
-
-                    Text(verbatim: entry.groupedDisplayValue)
-                        .font(.system(.title3, design: .rounded, weight: .semibold))
+                    Text(verbatim: isCopied ? "已复制" : entry.groupedDisplayValue)
+                        .font(.system(size: 16, weight: .bold, design: .monospaced))
                         .monospacedDigit()
                         .foregroundStyle(isCopied ? DesignTokens.Colors.successText : DesignTokens.Colors.ink)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.65)
+                        .minimumScaleFactor(0.75)
                         .environment(\.layoutDirection, .leftToRight)
                         .privacySensitive()
                 }
-                .contentShape(Rectangle())
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(
+                            isCopied
+                                ? DesignTokens.Colors.success.opacity(colorScheme == .dark ? 0.22 : 0.12)
+                                : DesignTokens.Colors.tileSurface
+                        )
+                }
+                .overlay {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(
+                            isCopied ? DesignTokens.Colors.successText.opacity(0.45) : DesignTokens.Colors.tileBorder,
+                            lineWidth: 0.75
+                        )
+                }
+                .animation(reduceMotion ? nil : DesignTokens.Motion.feedback, value: isCopied)
             }
-            .buttonStyle(.plain)
-            .accessibilityHint("轻点复制验证码")
-
-            Button(action: copy) {
-                Image(systemName: isCopied ? "checkmark" : "doc.on.doc")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(isCopied ? DesignTokens.Colors.successText : DesignTokens.Colors.brandAccent)
-                    .contentTransition(.symbolEffect(.replace))
-                    .frame(width: 36, height: 36)
-                    .background(
-                        isCopied ? DesignTokens.Colors.successText.opacity(0.14) : DesignTokens.Colors.accentSoft,
-                        in: .circle
-                    )
-                    .frame(width: 44, height: 44)
-                    .contentShape(Circle())
-            }
-            .buttonStyle(PressFeedbackStyle())
-            .animation(reduceMotion ? nil : DesignTokens.Motion.feedback, value: isCopied)
-            .accessibilityLabel(isCopied ? "已复制验证码" : "复制 \(entry.displayOrigin) 验证码")
+            .padding(.horizontal, 14)
+            .padding(.vertical, 11)
+            .contentShape(Rectangle())
         }
-        .padding(.leading, 14)
-        .padding(.trailing, 8)
-        .padding(.vertical, 8)
+        .buttonStyle(PressFeedbackStyle())
+        .accessibilityHint("轻点复制验证码")
+        .accessibilityLabel(isCopied ? "已复制 \(entry.displayOrigin) 验证码" : "\(entry.displayOrigin) 验证码 \(entry.groupedDisplayValue)")
         .contextMenu {
             Button("复制验证码", systemImage: "doc.on.doc", action: copy)
             Button("删除记录", systemImage: "trash", role: .destructive, action: delete)
@@ -325,58 +652,117 @@ private struct RecentCodeRow: View {
     }
 }
 
-// MARK: - Native Liquid Glass Welcome Card Preview (Empty Hero)
+// MARK: - Kinetic Split-Flap Welcome Preview (Empty Hero)
 
 struct WalletPreview: View {
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private let sampleCodes = ["482916", "317652", "904183"]
+    @State private var sampleIndex = 0
+    @State private var flipTrigger = 0
+
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+        let currentCode = sampleCodes[sampleIndex]
+
         ZStack {
-            // Subtle ambient brand tint behind Liquid Glass so refraction shines naturally
-            Circle()
-                .fill(DesignTokens.Colors.sky.opacity(0.24))
-                .frame(width: 150, height: 150)
-                .blur(radius: 36)
-                .offset(x: -44, y: -12)
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .fill(DesignTokens.Colors.sky.opacity(colorScheme == .dark ? 0.14 : 0.16))
+                .frame(width: 248, height: 112)
+                .blur(radius: 30)
+                .offset(y: 14)
 
-            Circle()
-                .fill(DesignTokens.Colors.brandAccent.opacity(0.20))
-                .frame(width: 140, height: 140)
-                .blur(radius: 36)
-                .offset(x: 48, y: 18)
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 8) {
+                    CodeActivityMark(size: 22)
+                    Text("CodeDrop")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(DesignTokens.Colors.ink)
+                    Spacer(minLength: 4)
+                    Text("自动识别")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(DesignTokens.Colors.brandAccent)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(DesignTokens.Colors.accentSoft, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                }
 
-            GlassEffectContainer(spacing: 18) {
+                HStack(spacing: 7) {
+                    previewGroup(String(currentCode.prefix(3)), startIndex: 0)
+                    Circle()
+                        .fill(DesignTokens.Colors.secondaryText.opacity(0.35))
+                        .frame(width: 3.5, height: 3.5)
+                    previewGroup(String(currentCode.suffix(3)), startIndex: 3)
+                }
+            }
+            .padding(16)
+            .frame(width: 286)
+            .background(DesignTokens.Colors.elevatedSurface, in: shape)
+            .overlay {
+                shape.strokeBorder(
+                    colorScheme == .dark ? Color.white.opacity(0.14) : Color.black.opacity(0.06),
+                    lineWidth: 0.85
+                )
+            }
+            .shadow(color: .black.opacity(colorScheme == .dark ? 0.35 : 0.08), radius: 18, y: 8)
+        }
+        .frame(maxWidth: 310, maxHeight: 168)
+        .task {
+            guard !reduceMotion else { return }
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: .seconds(3.6)) } catch { break }
+                sampleIndex = (sampleIndex + 1) % sampleCodes.count
+                flipTrigger += 1
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func previewGroup(_ digits: String, startIndex: Int) -> some View {
+        let chars = Array(digits)
+        let reduced = reduceMotion
+        return HStack(spacing: 4) {
+            ForEach(0..<chars.count, id: \.self) { offset in
+                let idx = startIndex + offset
+                let delay = max(0.012, Double(idx) * 0.036)
                 ZStack {
-                    RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .fill(.clear)
-                        .frame(width: 196, height: 122)
-                        .glassEffect(.regular.tint(DesignTokens.Colors.sky.opacity(0.14)), in: .rect(cornerRadius: 22))
-                        .rotationEffect(.degrees(-8))
-                        .offset(x: -18, y: -12)
-
-                    VStack(alignment: .leading, spacing: 14) {
-                        HStack(spacing: 8) {
-                            CodeActivityMark(size: 24)
-                            Text("CodeDrop")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(DesignTokens.Colors.ink.opacity(0.82))
-                            Spacer(minLength: 0)
-                            Image(systemName: "doc.on.doc")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(DesignTokens.Colors.brandAccent)
-                        }
-
-                        Text(verbatim: "482 916")
-                            .font(.system(size: 32, weight: .bold, design: .rounded))
-                            .monospacedDigit()
-                            .foregroundStyle(DesignTokens.Colors.ink)
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .fill(DesignTokens.Colors.tileSurface)
+                    Text(verbatim: String(chars[offset]))
+                        .font(.system(size: 22, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundStyle(DesignTokens.Colors.ink)
+                    Rectangle()
+                        .fill(colorScheme == .dark ? Color.black.opacity(0.32) : Color.black.opacity(0.06))
+                        .frame(height: 0.75)
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: 44)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .strokeBorder(DesignTokens.Colors.tileBorder, lineWidth: 0.75)
+                }
+                .keyframeAnimator(initialValue: FlapKeyframeValues(), trigger: flipTrigger) { content, val in
+                    let safeAngle = (!reduced && val.angle.isFinite) ? val.angle : 0
+                    let safeOpacity = (!reduced && val.opacity.isFinite) ? min(1, max(0, val.opacity)) : 1
+                    content
+                        .rotation3DEffect(.degrees(safeAngle), axis: (x: 1, y: 0, z: 0), perspective: 0.5)
+                        .opacity(safeOpacity)
+                } keyframes: { _ in
+                    KeyframeTrack(\.angle) {
+                        MoveKeyframe(70)
+                        LinearKeyframe(70, duration: delay)
+                        SpringKeyframe(0, duration: 0.32, spring: .init(duration: 0.30, bounce: 0.14))
                     }
-                    .padding(18)
-                    .frame(width: 214, height: 128, alignment: .leading)
-                    .glassEffect(.regular, in: .rect(cornerRadius: 24))
-                    .offset(x: 6, y: 8)
+                    KeyframeTrack(\.opacity) {
+                        MoveKeyframe(0.5)
+                        LinearKeyframe(0.5, duration: delay)
+                        CubicKeyframe(1.0, duration: 0.16)
+                    }
                 }
             }
         }
-        .frame(maxWidth: 256, maxHeight: 176)
-        .accessibilityHidden(true)
+        .frame(maxWidth: .infinity)
     }
 }

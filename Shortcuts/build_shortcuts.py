@@ -18,6 +18,10 @@ SHORTCUTS_SRC = ROOT / "Shortcuts"
 APP_DIR = ROOT / "CodeDrop"
 OUTPUT = APP_DIR / "ShortcutTemplates"
 
+# Keep in sync with ShortcutVersionCatalog in CodeDrop/ShortcutVersion.swift.
+NOTIFICATION_TEMPLATE_VERSION = 2
+MESSAGE_TEMPLATE_VERSION = 2
+
 TITLES = {
     "zh-Hans": ("验证码自动识别", "验证码复制", "验证码到期收起"),
     "zh-Hant": ("驗證碼自動辨識", "驗證碼複製", "驗證碼到期收起"),
@@ -153,6 +157,8 @@ def receive_code_action(trigger_identifier: str, property_name: str, seed: str) 
         "WFWorkflowActionParameters": {
             "AppIntentDescriptor": RECEIVE_INTENT_DESCRIPTOR,
             "UUID": deterministic_uuid(f"action/{seed}"),
+            "templateVersion": MESSAGE_TEMPLATE_VERSION,
+            "templateKind": "message",
             "message": {
                 "Value": {
                     "attachmentsByRange": {
@@ -209,6 +215,8 @@ def receive_notification_action(seed: str) -> dict:
         "WFWorkflowActionParameters": {
             "AppIntentDescriptor": RECEIVE_INTENT_DESCRIPTOR,
             "UUID": deterministic_uuid(f"action/{seed}"),
+            "templateVersion": NOTIFICATION_TEMPLATE_VERSION,
+            "templateKind": "notification",
             "message": notification_message_token_string(),
         },
     }
@@ -221,6 +229,7 @@ def confirm_notification_copy_action(seed: str) -> dict:
         "WFWorkflowActionParameters": {
             "AppIntentDescriptor": CONFIRM_COPY_INTENT_DESCRIPTOR,
             "UUID": deterministic_uuid(f"action/confirm-copy/{seed}"),
+            "templateVersion": NOTIFICATION_TEMPLATE_VERSION,
             "message": notification_message_token_string(),
         },
     }
@@ -507,6 +516,16 @@ def main() -> None:
         for _ in executor.map(sign_template, jobs):
             pass
     (OUTPUT / "Titles.json").write_text(json.dumps(TITLES, ensure_ascii=False, indent=2))
+    (OUTPUT / "Manifest.json").write_text(
+        json.dumps(
+            {
+                "notification": NOTIFICATION_TEMPLATE_VERSION,
+                "message": MESSAGE_TEMPLATE_VERSION,
+            },
+            indent=2,
+        )
+        + "\n"
+    )
     print(f"Signed {len(jobs)} templates")
 
 
