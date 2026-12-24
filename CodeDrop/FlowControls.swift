@@ -37,6 +37,75 @@ struct FlowButtonStyle: ButtonStyle {
     }
 }
 
+struct CompactPillLabel: View {
+    let title: LocalizedStringKey
+    var prominence: CompactPillButtonStyle.Prominence = .secondary
+
+    init(_ title: LocalizedStringKey, prominence: CompactPillButtonStyle.Prominence = .secondary) {
+        self.title = title
+        self.prominence = prominence
+    }
+
+    var body: some View {
+        Text(title)
+            .font(.subheadline.weight(.semibold))
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
+            .foregroundStyle(prominence == .prominent ? Color.white : DesignTokens.Colors.brandAccent)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 32)
+            .background(
+                prominence == .prominent ? DesignTokens.Colors.action : DesignTokens.Colors.accentSoft,
+                in: Capsule()
+            )
+            .contentShape(.capsule)
+    }
+}
+
+struct CompactPillButtonStyle: ButtonStyle {
+    enum Prominence {
+        case prominent
+        case secondary
+    }
+
+    var prominence: Prominence = .secondary
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.semibold))
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
+            .foregroundStyle(foregroundColor)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 32)
+            .background(backgroundColor, in: Capsule())
+            .opacity(configuration.isPressed ? 0.78 : (isEnabled ? 1 : 0.45))
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.96 : 1)
+            .contentShape(.capsule)
+            .animation(reduceMotion ? nil : DesignTokens.Motion.press, value: configuration.isPressed)
+    }
+
+    private var foregroundColor: Color {
+        switch prominence {
+        case .prominent:
+            return .white
+        case .secondary:
+            return DesignTokens.Colors.brandAccent
+        }
+    }
+
+    private var backgroundColor: Color {
+        switch prominence {
+        case .prominent:
+            return DesignTokens.Colors.action
+        case .secondary:
+            return DesignTokens.Colors.accentSoft
+        }
+    }
+}
+
 /// The mark is a visual cue only. Service names in a message are self-reported.
 struct ServiceGlyph: View {
     let entry: CapturedCode

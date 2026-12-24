@@ -586,6 +586,7 @@ struct ShortcutVisualGuideView: View {
                     ShareLink(item: templateURL) {
                         Label("添加全能自动收码模板", systemImage: "plus")
                             .font(.headline)
+                            .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.glassProminent)
@@ -602,10 +603,10 @@ struct ShortcutVisualGuideView: View {
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .foregroundStyle(DesignTokens.Colors.ink)
         .background { FlowBackground() }
         .navigationTitle("图文设置教程")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .tabBar)
     }
 
     private var currentTemplateURL: URL? {

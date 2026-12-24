@@ -53,7 +53,6 @@ struct OnboardingFlow: View {
                 .scrollBounceBehavior(.basedOnSize)
             }
         }
-        .foregroundStyle(DesignTokens.Colors.ink)
         .background { WaterField(focused: step == .permissions) }
         .sensoryFeedback(.selection, trigger: step)
         .sensoryFeedback(.selection, trigger: triggerMode)
@@ -282,6 +281,7 @@ struct OnboardingFlow: View {
                     .accessibilityHidden(true)
             }
             .font(.headline)
+            .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.glassProminent)
@@ -458,15 +458,12 @@ struct AutoReceiveShortcutPanel: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(
                                     triggerMode == .notification
-                                        ? (isUpdatingCurrentMode ? "更新全能自动收码模板 (v\(targetTemplateVersion))" : "添加全能自动收码模板")
-                                        : (isUpdatingCurrentMode ? "更新\(languagePack.displayName)短信模板 (v\(targetTemplateVersion))" : "添加\(languagePack.displayName)短信模板")
+                                        ? (isUpdatingCurrentMode ? "更新自动收码模板" : "添加自动收码模板")
+                                        : (isUpdatingCurrentMode ? "更新\(languagePack.displayName)短信模板" : "添加\(languagePack.displayName)短信模板")
                                 )
                                     .font(.subheadline.weight(.semibold))
-                                Text(
-                                    triggerMode == .notification
-                                        ? "v\(targetTemplateVersion) · 1 条自动化完成收码、免跳转复制与到期收起"
-                                        : "v\(targetTemplateVersion) · 导入后在「资料库 → 自动化」中打开开关"
-                                )
+                                    .foregroundStyle(DesignTokens.Colors.ink)
+                                Text("导入后在「资料库 → 自动化」打开开关")
                                     .font(.caption)
                                     .foregroundStyle(DesignTokens.Colors.secondaryText)
                             }
@@ -474,13 +471,12 @@ struct AutoReceiveShortcutPanel: View {
                             Spacer(minLength: 6)
 
                             ShareLink(item: template) {
-                                Text(sharedTemplate ? "重新添加" : (isUpdatingCurrentMode ? "更新" : "添加"))
-                                    .font(.subheadline.weight(.semibold))
+                                CompactPillLabel(
+                                    sharedTemplate ? "重新添加" : (isUpdatingCurrentMode ? "更新" : "添加"),
+                                    prominence: .prominent
+                                )
                             }
-                            .buttonStyle(.glassProminent)
-                            .tint(DesignTokens.Colors.action)
-                            .buttonBorderShape(.capsule)
-                            .controlSize(.small)
+                            .buttonStyle(PressFeedbackStyle())
                             .simultaneousGesture(TapGesture().onEnded {
                                 if triggerMode == .notification {
                                     UserDefaults.standard.set(true, forKey: CodeInbox.backupCopyShortcutPreference)
@@ -488,7 +484,7 @@ struct AutoReceiveShortcutPanel: View {
                                 sharedTemplate = true
                             })
                         }
-                        .padding(.vertical, 13)
+                        .padding(.vertical, 14)
 
                         Divider().overlay(DesignTokens.Colors.hairline).padding(.leading, 40)
                     }
@@ -500,9 +496,10 @@ struct AutoReceiveShortcutPanel: View {
                                 PanelStepBadge(number: template == nil ? 1 : 2, completed: passed)
 
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text("一键测试全流程")
+                                    Text("测试自动收码")
                                         .font(.subheadline.weight(.semibold))
-                                    Text("同时验证自动收码、灵动岛与免跳转复制")
+                                        .foregroundStyle(DesignTokens.Colors.ink)
+                                    Text("验证收码与灵动岛免跳转复制")
                                         .font(.caption)
                                         .foregroundStyle(DesignTokens.Colors.secondaryText)
                                         .fixedSize(horizontal: false, vertical: true)
@@ -513,12 +510,15 @@ struct AutoReceiveShortcutPanel: View {
                                 Button {
                                     runReceiveTest()
                                 } label: {
-                                    Text(testingReceive ? "测试中…" : (receiveTestOutcome == nil ? "测试" : "重新测试"))
-                                        .font(.subheadline.weight(.semibold))
+                                    if testingReceive {
+                                        ProgressView()
+                                            .controlSize(.small)
+                                            .frame(width: 36)
+                                    } else {
+                                        Text(receiveTestOutcome == nil ? "测试" : "重测")
+                                    }
                                 }
-                                .buttonStyle(.glass)
-                                .buttonBorderShape(.capsule)
-                                .controlSize(.small)
+                                .buttonStyle(CompactPillButtonStyle(prominence: .secondary))
                                 .disabled(testingReceive)
                             }
 
@@ -620,9 +620,7 @@ struct AutoReceiveShortcutPanel: View {
             Button(notificationActionTitle) {
                 handleNotificationPermission()
             }
-            .font(.caption.weight(.semibold))
-            .buttonStyle(.glass)
-            .buttonBorderShape(.capsule)
+            .buttonStyle(CompactPillButtonStyle(prominence: .secondary))
             .disabled(requestingNotifications)
         }
         .padding(.vertical, 12)
@@ -839,12 +837,8 @@ private struct OnboardingPermissionRow: View {
             } else {
                 Button(action: action) {
                     Text(actionTitle)
-                        .font(.caption.weight(.semibold))
                 }
-                .buttonStyle(.glassProminent)
-                .tint(DesignTokens.Colors.action)
-                .buttonBorderShape(.capsule)
-                .controlSize(.small)
+                .buttonStyle(CompactPillButtonStyle(prominence: .prominent))
                 .disabled(isBusy)
             }
         }

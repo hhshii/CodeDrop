@@ -159,6 +159,7 @@ struct OpenShortcutsButton: View {
         Link(destination: URL(string: "shortcuts://")!) {
             Label("打开快捷指令", systemImage: "arrow.up.forward.app")
                 .font(.headline)
+                .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.glassProminent)

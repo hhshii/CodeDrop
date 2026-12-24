@@ -31,10 +31,15 @@ struct HomeView: View {
                 } description: {
                     Text("请解锁 iPhone 后重试。")
                 } actions: {
-                    Button("重试") { Task { await inbox.restore() } }
-                        .buttonStyle(.glassProminent)
-                        .tint(DesignTokens.Colors.action)
-                        .buttonBorderShape(.capsule)
+                    Button {
+                        Task { await inbox.restore() }
+                    } label: {
+                        Text("重试")
+                            .foregroundStyle(.white)
+                    }
+                    .buttonStyle(.glassProminent)
+                    .tint(DesignTokens.Colors.action)
+                    .buttonBorderShape(.capsule)
                 }
             } else if !inbox.historyLoaded {
                 ProgressView("正在恢复验证码")
@@ -45,7 +50,6 @@ struct HomeView: View {
                 mainDeckContent(entries: entries)
             }
         }
-        .foregroundStyle(DesignTokens.Colors.ink)
         .background { HomeAmbientBackground() }
         .navigationTitle("验证码")
         .toolbarTitleDisplayMode(.inline)

@@ -1501,158 +1501,6 @@
         }
       }
     },
-    "v%lld · 1 条自动化完成收码、免跳转复制与到期收起": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · 1 条自动化完成收码、免跳转复制与到期收起"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · 1 個自動化完成收碼、免切換複製與到期收起"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · One automation to detect, copy, and dismiss codes"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · 1つのオートメーションで検出、コピー、期限切れの処理まで"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · 자동화 하나로 감지, 복사, 만료 처리까지"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · Une automatisation pour détecter, copier et masquer les codes"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · Eine Automation zum Erkennen, Kopieren und Ausblenden"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · Una automatización para detectar, copiar y ocultar códigos"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · Un’automazione per rilevare, copiare e nascondere i codici"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · Uma automação para detectar, copiar e dispensar códigos"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · Одна автоматизация: распознать, скопировать, скрыть"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · أتمتة واحدة للاكتشاف والنسخ والإخفاء"
-          }
-        }
-      }
-    },
-    "v%lld · 导入后在「资料库 → 自动化」中打开开关": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · 导入后在「资料库 → 自动化」中打开开关"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · 匯入後在「資料庫 → 自動化」中打開開關"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · After importing, turn it on in Library → Automation"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · 読み込み後、「ライブラリ → オートメーション」でオンにします"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · 가져온 후 ‘보관함 → 자동화’에서 켜세요"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · Après l’import, activez-le dans Bibliothèque → Automatisation"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · Nach dem Import unter „Mediathek → Automation“ aktivieren"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · Tras importarla, actívala en Biblioteca → Automatización"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · Dopo l’importazione, attivalo in Libreria → Automazione"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · Depois de importar, ative em Biblioteca → Automação"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · После импорта включите в «Медиатека → Автоматизация»"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v%lld · بعد الاستيراد، شغّله من «المكتبة ← الأتمتة»"
-          }
-        }
-      }
-    },
     "【CodeDrop 测试】您的验证码是 %@，用于验证自动识别快捷指令。": {
       "localizations": {
         "zh-Hans": {
@@ -1725,82 +1573,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "[اختبار CodeDrop] رمز التحقق الخاص بك هو %@. يُستخدم لاختبار الاختصار."
-          }
-        }
-      }
-    },
-    "一键测试全流程": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一键测试全流程"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一鍵測試完整流程"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test Everything"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "すべてをテスト"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "전체 과정 테스트"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tout tester"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alles testen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Probar todo"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prova tutto"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Testar Tudo"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Проверить всё"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اختبار كل شيء"
           }
         }
       }
@@ -2033,18 +1805,18 @@
         }
       }
     },
-    "仅在希望读取系统「信息」完整长短信且不想开启通知预览时使用；按当前语言关键词触发。": {
+    "仅在希望读取系统「信息」完整长短信且不想开启通知预览时使用，按当前语言关键词触发。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "仅在希望读取系统「信息」完整长短信且不想开启通知预览时使用；按当前语言关键词触发。"
+            "value": "仅在希望读取系统「信息」完整长短信且不想开启通知预览时使用，按当前语言关键词触发。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "僅在希望讀取「訊息」完整長簡訊且不想開啟通知預覽時使用；依目前語言的關鍵字觸發。"
+            "value": "僅在希望讀取「訊息」完整長簡訊且不想開啟通知預覽時使用，依目前語言的關鍵字觸發。"
           }
         },
         "en": {
@@ -2413,6 +2185,82 @@
         }
       }
     },
+    "仅需 1 条自动化，支持系统「信息」及任意 App 通知。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅需 1 条自动化，支持系统「信息」及任意 App 通知。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只需 1 條自動化，支援「訊息」及任何 App 通知。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Just 1 automation — works with Messages and any app’s notifications."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オートメーション1つで「メッセージ」や任意のアプリ通知に対応。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자동화 1개로 메시지 앱과 모든 앱 알림을 지원합니다."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 seule automatisation pour Messages et les notifications de toute app."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur 1 Automation – funktioniert mit Nachrichten und jeder App-Mitteilung."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo 1 automatización: funciona con Mensajes y las notificaciones de cualquier app."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo 1 automazione: funziona con Messaggi e le notifiche di qualsiasi app."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apenas 1 automação — funciona com o Mensagens e notificações de qualquer app."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всего 1 автоматизация — работает с «Сообщениями» и уведомлениями любых приложений."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أتمتة واحدة فقط — تعمل مع الرسائل وإشعارات أي تطبيق."
+          }
+        }
+      }
+    },
     "今天": {
       "localizations": {
         "zh-Hans": {
@@ -2641,78 +2489,78 @@
         }
       }
     },
-    "你已升级到最新版（v%lld），但旧版自动化（v%lld）近期仍有触发。建议在「快捷指令 → 资料库 → 自动化」中关闭或删除旧模板，避免重复触发。": {
+    "使用中": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你已升级到最新版（v%lld），但旧版自动化（v%lld）近期仍有触发。建议在「快捷指令 → 资料库 → 自动化」中关闭或删除旧模板，避免重复触发。"
+            "value": "使用中"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "你已升級至最新版（v%lld），但舊版自動化（v%lld）近期仍有觸發。建議在「捷徑 → 資料庫 → 自動化」中關閉或刪除舊樣板，以免重複觸發。"
+            "value": "使用中"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You have the latest version (v%lld), but an old automation (v%lld) ran recently. Turn off or delete it in Shortcuts → Library → Automation to avoid duplicates."
+            "value": "Active"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "最新版（v%lld）になっていますが、古いオートメーション（v%lld）が最近実行されました。重複を避けるため、「ショートカット → ライブラリ → オートメーション」でオフにするか削除してください。"
+            "value": "使用中"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "최신 버전(v%lld)을 사용 중이지만 이전 자동화(v%lld)가 최근에 실행되었습니다. 중복 실행을 막으려면 ‘단축어 → 보관함 → 자동화’에서 끄거나 삭제하세요."
+            "value": "사용 중"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous avez la dernière version (v%lld), mais une ancienne automatisation (v%lld) s’est exécutée récemment. Désactivez-la ou supprimez-la dans Raccourcis → Bibliothèque → Automatisation pour éviter les doublons."
+            "value": "Actif"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Du hast die neueste Version (v%lld), aber eine alte Automation (v%lld) wurde kürzlich ausgeführt. Deaktiviere oder lösche sie unter „Kurzbefehle → Mediathek → Automation“, um Doppelungen zu vermeiden."
+            "value": "Aktiv"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tienes la última versión (v%lld), pero una automatización antigua (v%lld) se ha ejecutado hace poco. Desactívala o elimínala en Atajos → Biblioteca → Automatización para evitar duplicados."
+            "value": "En uso"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hai l’ultima versione (v%lld), ma una vecchia automazione (v%lld) è stata eseguita di recente. Disattivala o eliminala in Comandi Rapidi → Libreria → Automazione per evitare duplicati."
+            "value": "In uso"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Você tem a versão mais recente (v%lld), mas uma automação antiga (v%lld) foi executada há pouco. Desative-a ou apague-a em Atalhos → Biblioteca → Automação para evitar duplicações."
+            "value": "Em uso"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "У вас последняя версия (v%lld), но недавно сработала старая автоматизация (v%lld). Отключите или удалите её в «Быстрые команды → Медиатека → Автоматизация», чтобы избежать повторов."
+            "value": "Активно"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لديك أحدث إصدار (v%lld)، لكن أتمتة قديمة (v%lld) عملت مؤخرًا. أوقفها أو احذفها من «الاختصارات ← المكتبة ← الأتمتة» لتجنب التكرار."
+            "value": "قيد الاستخدام"
           }
         }
       }
@@ -3629,78 +3477,78 @@
         }
       }
     },
-    "兼容方案：短信关键词触发": {
+    "兼容": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "兼容方案：短信关键词触发"
+            "value": "兼容"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "相容方案：簡訊關鍵字觸發"
+            "value": "相容"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alternative: Message Keywords"
+            "value": "Fallback"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "代替方法：メッセージのキーワード"
+            "value": "代替"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "대체 방법: 메시지 키워드"
+            "value": "대체"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Autre méthode : mots-clés des messages"
+            "value": "Alternatif"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alternative: Schlüsselwörter in Nachrichten"
+            "value": "Alternativ"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alternativa: palabras clave en mensajes"
+            "value": "Alternativa"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alternativa: parole chiave nei messaggi"
+            "value": "Alternativa"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alternativa: palavras-chave em mensagens"
+            "value": "Alternativa"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Другой способ: ключевые слова"
+            "value": "Запасной"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "بديل: الكلمات المفتاحية في الرسائل"
+            "value": "بديل"
           }
         }
       }
@@ -5681,82 +5529,6 @@
         }
       }
     },
-    "同时验证自动收码、灵动岛与免跳转复制": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "同时验证自动收码、灵动岛与免跳转复制"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "同時驗證自動收碼、動態島與免切換複製"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Checks detection, the Dynamic Island, and in-place copy"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "検出、Dynamic Island、アプリを開かないコピーを確認"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "감지, Dynamic Island, 앱 전환 없는 복사 확인"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vérifie la détection, la Dynamic Island et la copie sans ouvrir l’app"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prüft Erkennung, Dynamic Island und Kopieren ohne App-Wechsel"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comprueba la detección, la Dynamic Island y la copia sin abrir la app"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verifica rilevamento, Dynamic Island e copia senza aprire l’app"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verifica a detecção, a Dynamic Island e a cópia sem abrir o app"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Проверяет распознавание, Dynamic Island и копирование без открытия"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يتحقق من الاكتشاف وDynamic Island والنسخ دون فتح التطبيق"
-          }
-        }
-      }
-    },
     "含旧版": {
       "localizations": {
         "zh-Hans": {
@@ -7349,6 +7121,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "الأنشطة المباشرة"
+          }
+        }
+      }
+    },
+    "导入后在「资料库 → 自动化」打开开关": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入后在「资料库 → 自动化」打开开关"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯入後在「資料庫 → 自動化」打開開關"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After importing, turn it on in Library → Automation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み込み後、「ライブラリ → オートメーション」でオンにします"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가져온 후 ‘보관함 → 자동화’에서 켜세요"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après l’import, activez-le dans Bibliothèque → Automatisation"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach dem Import unter „Mediathek → Automation“ aktivieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tras importarla, actívala en Biblioteca → Automatización"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dopo l’importazione, attivalo in Libreria → Automazione"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depois de importar, ative em Biblioteca → Automação"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "После импорта включите в «Медиатека → Автоматизация»"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد الاستيراد، شغّله من «المكتبة ← الأتمتة»"
           }
         }
       }
@@ -9101,6 +8949,82 @@
         }
       }
     },
+    "建议在「快捷指令 → 自动化」中关闭或删除旧版（v%lld），避免重复触发。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建议在「快捷指令 → 自动化」中关闭或删除旧版（v%lld），避免重复触发。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建議在「捷徑 → 自動化」中關閉或刪除舊版（v%lld），避免重複觸發。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off or delete the old version (v%lld) in Shortcuts → Automation to avoid duplicates."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重複を避けるため、「ショートカット → オートメーション」で旧版（v%lld）をオフまたは削除してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중복 실행을 막으려면 ‘단축어 → 자동화’에서 이전 버전(v%lld)을 끄거나 삭제하세요."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivez ou supprimez l’ancienne version (v%lld) dans Raccourcis → Automatisation pour éviter les doublons."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deaktiviere oder lösche die alte Version (v%lld) unter „Kurzbefehle → Automation“, um Doppelungen zu vermeiden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactiva o elimina la versión anterior (v%lld) en Atajos → Automatización para evitar duplicados."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattiva o elimina la vecchia versione (v%lld) in Comandi Rapidi → Automazione per evitare duplicati."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desative ou apague a versão antiga (v%lld) em Atalhos → Automação para evitar duplicações."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отключите или удалите старую версию (v%lld) в «Быстрые команды → Автоматизация», чтобы избежать повторов."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أوقف الإصدار القديم (v%lld) أو احذفه من «الاختصارات ← الأتمتة» لتجنب التكرار."
+          }
+        }
+      }
+    },
     "开启后，收到验证码时会自动写入剪贴板（45 秒后自动清除）；若不想覆盖当前剪贴板，可关闭并改用灵动岛点按复制或系统自动填充。默认仅限本机剪贴板；开启「允许跨设备粘贴」后，新复制的验证码会通过通用剪贴板同步至 Mac 或 iPad。": {
       "localizations": {
         "zh-Hans": {
@@ -9709,78 +9633,78 @@
         }
       }
     },
-    "快捷指令已是最新版": {
+    "快捷指令已就绪": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "快捷指令已是最新版"
+            "value": "快捷指令已就绪"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "捷徑已是最新版"
+            "value": "捷徑已就緒"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your Shortcut Is Up to Date"
+            "value": "Shortcut Ready"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ショートカットは最新です"
+            "value": "ショートカット準備完了"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "단축어가 최신 버전입니다"
+            "value": "단축어 준비 완료"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre raccourci est à jour"
+            "value": "Raccourci prêt"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein Kurzbefehl ist aktuell"
+            "value": "Kurzbefehl bereit"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu atajo está actualizado"
+            "value": "Atajo listo"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il comando è aggiornato"
+            "value": "Comando pronto"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seu atalho está atualizado"
+            "value": "Atalho pronto"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Установлена последняя версия команды"
+            "value": "Команда готова"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اختصارك محدّث"
+            "value": "الاختصار جاهز"
           }
         }
       }
@@ -10009,82 +9933,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "يتوفر تحديث للاختصار من v%lld إلى v%lld"
-          }
-        }
-      }
-    },
-    "快捷指令模板有更新": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "快捷指令模板有更新"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "捷徑樣板有更新"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shortcut Template Update Available"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ショートカットテンプレートの更新があります"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "단축어 템플릿 업데이트 있음"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nouveau modèle de raccourci disponible"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neue Kurzbefehlvorlage verfügbar"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hay una nueva plantilla de atajo"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nuovo modello di comando disponibile"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Novo modelo de atalho disponível"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Доступен новый шаблон команды"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يتوفر قالب اختصار جديد"
           }
         }
       }
@@ -10617,82 +10465,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "يحدد وقت اختفاء الرموز من Dynamic Island وشاشة القفل"
-          }
-        }
-      }
-    },
-    "推荐方案 · 1 条全能自动化": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "推荐方案 · 1 条全能自动化"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "推薦方案 · 1 個全能自動化"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recommended · One All-in-One Automation"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "おすすめ · オールインワンのオートメーション"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "추천 · 올인원 자동화"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recommandé · Une automatisation tout-en-un"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Empfohlen · Eine All-in-One-Automation"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recomendado · Una automatización todo en uno"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Consigliato · Un’automazione tutto in uno"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recomendado · Uma automação completa"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Рекомендуется · Одна универсальная автоматизация"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "موصى به · أتمتة شاملة واحدة"
           }
         }
       }
@@ -11453,82 +11225,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "ينسخ الرموز الجديدة تلقائيًا (تُمسح بعد 45 ثانية) ويتحقق من إصدار القالب لإعلامك بالتحديثات."
-          }
-        }
-      }
-    },
-    "支持系统「信息」及任意会推送通知的 App，同时内置灵动岛点按免跳转复制与到期自动收起。导入后可在快捷指令里自由追加邮件、Gmail、银行等 App。": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "支持系统「信息」及任意会推送通知的 App，同时内置灵动岛点按免跳转复制与到期自动收起。导入后可在快捷指令里自由追加邮件、Gmail、银行等 App。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "支援系統「訊息」及任何會推送通知的 App，並內建動態島免切換複製與到期自動收起。匯入後可在「捷徑」中自由加入「郵件」、Gmail、銀行等 App。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Works with Messages and any app that sends notifications. Includes copying from the Dynamic Island without opening the app and dismissing expired codes. After importing, you can add Mail, Gmail, banking, and other apps in Shortcuts."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「メッセージ」と、通知を送るすべてのアプリに対応します。アプリを開かないDynamic Islandからのコピーと期限切れの処理も含まれます。読み込み後、「ショートカット」でメール、Gmail、銀行などのアプリを追加できます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "메시지 앱과 알림을 보내는 모든 앱에서 작동합니다. 앱을 열지 않는 Dynamic Island 복사와 만료 코드 정리도 포함됩니다. 가져온 후 단축어 앱에서 Mail, Gmail, 은행 앱 등을 추가할 수 있습니다."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compatible avec Messages et toute app qui envoie des notifications. Inclut la copie depuis la Dynamic Island sans ouvrir l’app et le masquage des codes expirés. Après l’import, vous pouvez ajouter Mail, Gmail, votre banque et d’autres apps dans Raccourcis."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Funktioniert mit „Nachrichten“ und jeder App, die Mitteilungen sendet. Enthält das Kopieren aus der Dynamic Island ohne App-Wechsel und das Ausblenden abgelaufener Codes. Nach dem Import kannst du in „Kurzbefehle“ Mail, Gmail, Banking- und andere Apps hinzufügen."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Funciona con Mensajes y con cualquier app que envíe notificaciones. Incluye la copia desde la Dynamic Island sin abrir la app y la ocultación de códigos caducados. Tras importarla, puedes añadir Mail, Gmail, tu banco y otras apps en Atajos."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Funziona con Messaggi e con qualsiasi app che invia notifiche. Include la copia dalla Dynamic Island senza aprire l’app e la chiusura dei codici scaduti. Dopo l’importazione puoi aggiungere Mail, Gmail, la banca e altre app in Comandi Rapidi."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Funciona com o Mensagens e qualquer app que envie notificações. Inclui a cópia pela Dynamic Island sem abrir o app e a remoção de códigos expirados. Depois de importar, você pode adicionar Mail, Gmail, bancos e outros apps no app Atalhos."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Работает с «Сообщениями» и любыми приложениями с уведомлениями. Включает копирование из Dynamic Island без открытия приложения и скрытие истёкших кодов. После импорта в «Быстрых командах» можно добавить Почту, Gmail, банки и другие приложения."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يعمل مع الرسائل وأي تطبيق يرسل إشعارات. يشمل النسخ من Dynamic Island دون فتح التطبيق وإخفاء الرموز المنتهية. بعد الاستيراد يمكنك إضافة البريد وGmail والبنوك وتطبيقات أخرى في الاختصارات."
           }
         }
       }
@@ -12749,78 +12445,78 @@
         }
       }
     },
-    "旧版快捷指令仍可兼容运行。升级时点击下方添加最新版（v%lld），随后在「快捷指令 → 自动化」中关闭旧版自动化并运行测试即可。": {
+    "旧版仍可兼容。点击下方更新后，在「快捷指令 → 自动化」中关闭旧版即可。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "旧版快捷指令仍可兼容运行。升级时点击下方添加最新版（v%lld），随后在「快捷指令 → 自动化」中关闭旧版自动化并运行测试即可。"
+            "value": "旧版仍可兼容。点击下方更新后，在「快捷指令 → 自动化」中关闭旧版即可。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "舊版捷徑仍可執行。升級時請點一下下方加入最新版（v%lld），再到「捷徑 → 自動化」關閉舊版自動化並執行測試。"
+            "value": "舊版仍可相容。點一下下方更新後，在「捷徑 → 自動化」關閉舊版即可。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your current shortcut still works. To upgrade, add the latest version (v%lld) below, turn off the old one in Shortcuts → Automation, then run the test."
+            "value": "The old version still works. Tap Update below, then turn off the old one in Shortcuts → Automation."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "現在のショートカットも引き続き使えます。アップグレードするには、下の最新版（v%lld）を追加し、「ショートカット → オートメーション」で古いものをオフにしてからテストしてください。"
+            "value": "旧版も引き続き使えます。下から更新した後、「ショートカット → オートメーション」で旧版をオフにしてください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "현재 단축어도 계속 작동합니다. 업그레이드하려면 아래에서 최신 버전(v%lld)을 추가하고 ‘단축어 → 자동화’에서 이전 자동화를 끈 후 테스트하세요."
+            "value": "이전 버전도 계속 작동합니다. 아래에서 업데이트한 뒤 ‘단축어 → 자동화’에서 이전 버전을 끄세요."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre raccourci actuel fonctionne toujours. Pour passer à la dernière version (v%lld), ajoutez-la ci-dessous, désactivez l’ancienne dans Raccourcis → Automatisation, puis lancez le test."
+            "value": "L’ancienne version fonctionne toujours. Touchez Mettre à jour ci-dessous, puis désactivez l’ancienne dans Raccourcis → Automatisation."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein aktueller Kurzbefehl funktioniert weiterhin. Füge zum Aktualisieren unten die neueste Version (v%lld) hinzu, deaktiviere die alte unter „Kurzbefehle → Automation“ und starte den Test."
+            "value": "Die alte Version funktioniert weiterhin. Tippe unten auf Aktualisieren und deaktiviere die alte unter „Kurzbefehle → Automation“."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu atajo actual sigue funcionando. Para actualizar, añade abajo la última versión (v%lld), desactiva la antigua en Atajos → Automatización y ejecuta la prueba."
+            "value": "La versión anterior sigue funcionando. Pulsa Actualizar abajo y desactiva la anterior en Atajos → Automatización."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il comando attuale funziona ancora. Per aggiornare, aggiungi qui sotto l’ultima versione (v%lld), disattiva la vecchia in Comandi Rapidi → Automazione ed esegui la prova."
+            "value": "La vecchia versione funziona ancora. Tocca Aggiorna qui sotto, poi disattiva la vecchia in Comandi Rapidi → Automazione."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seu atalho atual ainda funciona. Para atualizar, adicione a versão mais recente (v%lld) abaixo, desative a antiga em Atalhos → Automação e faça o teste."
+            "value": "A versão antiga continua funcionando. Toque em Atualizar abaixo e desative a antiga em Atalhos → Automação."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Текущая команда по-прежнему работает. Чтобы обновиться, добавьте ниже новую версию (v%lld), отключите старую в «Быстрые команды → Автоматизация» и запустите проверку."
+            "value": "Старая версия по-прежнему работает. Нажмите «Обновить» ниже и отключите старую в «Быстрые команды → Автоматизация»."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يزال اختصارك الحالي يعمل. للترقية، أضِف أحدث إصدار (v%lld) أدناه، ثم أوقف القديم من «الاختصارات ← الأتمتة» وشغّل الاختبار."
+            "value": "لا يزال الإصدار القديم يعمل. اضغط على تحديث أدناه، ثم أوقف القديم في «الاختصارات ← الأتمتة»."
           }
         }
       }
@@ -13661,154 +13357,154 @@
         }
       }
     },
-    "更新%@短信模板 (v%lld)": {
+    "更新%@短信模板": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "更新%@短信模板 (v%lld)"
+            "value": "更新%@短信模板"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "更新%@簡訊樣板 (v%lld)"
+            "value": "更新%@簡訊樣板"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Update %@ Message Template (v%lld)"
+            "value": "Update %@ Message Template"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@のメッセージテンプレートを更新（v%lld）"
+            "value": "%@のメッセージテンプレートを更新"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 메시지 템플릿 업데이트(v%lld)"
+            "value": "%@ 메시지 템플릿 업데이트"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mettre à jour le modèle Messages : %@ (v%lld)"
+            "value": "Mettre à jour le modèle Messages : %@"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nachrichtenvorlage aktualisieren: %@ (v%lld)"
+            "value": "Nachrichtenvorlage aktualisieren: %@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Actualizar plantilla de mensajes: %@ (v%lld)"
+            "value": "Actualizar plantilla de mensajes: %@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aggiorna modello messaggi: %@ (v%lld)"
+            "value": "Aggiorna modello messaggi: %@"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atualizar Modelo de Mensagens: %@ (v%lld)"
+            "value": "Atualizar Modelo de Mensagens: %@"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Обновить шаблон сообщений: %@ (v%lld)"
+            "value": "Обновить шаблон сообщений: %@"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تحديث قالب الرسائل: %@ (v%lld)"
+            "value": "تحديث قالب الرسائل: %@"
           }
         }
       }
     },
-    "更新全能自动收码模板 (v%lld)": {
+    "更新自动收码模板": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "更新全能自动收码模板 (v%lld)"
+            "value": "更新自动收码模板"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "更新全能自動收碼樣板 (v%lld)"
+            "value": "更新自動收碼樣板"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Update All-in-One Template (v%lld)"
+            "value": "Update Auto-Capture Template"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "オールインワンテンプレートを更新（v%lld）"
+            "value": "自動取得テンプレートを更新"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "올인원 템플릿 업데이트(v%lld)"
+            "value": "자동 수신 템플릿 업데이트"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mettre à jour le modèle tout-en-un (v%lld)"
+            "value": "Mettre à jour le modèle de capture"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "All-in-One-Vorlage aktualisieren (v%lld)"
+            "value": "Auto-Erfassungsvorlage aktualisieren"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Actualizar plantilla todo en uno (v%lld)"
+            "value": "Actualizar plantilla automática"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aggiorna modello tutto in uno (v%lld)"
+            "value": "Aggiorna modello automatico"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atualizar Modelo Completo (v%lld)"
+            "value": "Atualizar Modelo Automático"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Обновить универсальный шаблон (v%lld)"
+            "value": "Обновить шаблон автоприёма"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تحديث القالب الشامل (v%lld)"
+            "value": "تحديث قالب الالتقاط التلقائي"
           }
         }
       }
@@ -15561,78 +15257,154 @@
         }
       }
     },
-    "检测到旧版快捷指令仍在运行": {
+    "检测到旧版仍在运行": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "检测到旧版快捷指令仍在运行"
+            "value": "检测到旧版仍在运行"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "偵測到舊版捷徑仍在執行"
+            "value": "偵測到舊版仍在執行"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "An Old Shortcut Is Still Running"
+            "value": "Old Version Still Running"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "古いショートカットがまだ動作しています"
+            "value": "旧版がまだ動作しています"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이전 단축어가 아직 실행 중입니다"
+            "value": "이전 버전이 아직 실행 중"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un ancien raccourci s’exécute encore"
+            "value": "Ancienne version encore active"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein alter Kurzbefehl läuft noch"
+            "value": "Alte Version läuft noch"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aún se ejecuta un atajo antiguo"
+            "value": "Versión anterior aún activa"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un vecchio comando è ancora attivo"
+            "value": "Vecchia versione ancora attiva"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um atalho antigo ainda está em execução"
+            "value": "Versão antiga ainda ativa"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Старая команда всё ещё работает"
+            "value": "Старая версия всё ещё работает"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يزال اختصار قديم يعمل"
+            "value": "الإصدار القديم ما زال يعمل"
+          }
+        }
+      }
+    },
+    "模板有更新": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模板有更新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "樣板有更新"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Template Update"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テンプレートの更新"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "템플릿 업데이트"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à jour du modèle"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorlagen-Update"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualización de plantilla"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiornamento modello"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualização do modelo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновление шаблона"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحديث القالب"
           }
         }
       }
@@ -16853,78 +16625,78 @@
         }
       }
     },
-    "测试中…": {
+    "测试自动收码": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "测试中…"
+            "value": "测试自动收码"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "測試中…"
+            "value": "測試自動收碼"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Testing…"
+            "value": "Test Auto-Capture"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "テスト中…"
+            "value": "自動取得をテスト"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "테스트 중…"
+            "value": "자동 수신 테스트"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Test…"
+            "value": "Tester la capture"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Test läuft …"
+            "value": "Auto-Erfassung testen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Probando…"
+            "value": "Probar captura automática"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prova…"
+            "value": "Prova cattura automatica"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Testando…"
+            "value": "Testar Captura Automática"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Проверка…"
+            "value": "Проверить автоприём"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "جارٍ الاختبار…"
+            "value": "اختبار الالتقاط التلقائي"
           }
         }
       }
@@ -17613,6 +17385,82 @@
         }
       }
     },
+    "添加自动收码模板": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加自动收码模板"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入自動收碼樣板"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Auto-Capture Template"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動取得テンプレートを追加"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자동 수신 템플릿 추가"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter le modèle de capture"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-Erfassungsvorlage hinzufügen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir plantilla automática"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi modello automatico"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar Modelo Automático"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить шаблон автоприёма"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة قالب الالتقاط التلقائي"
+          }
+        }
+      }
+    },
     "添加验证码": {
       "localizations": {
         "zh-Hans": {
@@ -18065,6 +17913,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "مسح البحث"
+          }
+        }
+      }
+    },
+    "演示视频与图文教程": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "演示视频与图文教程"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "示範影片與圖文教學"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video & Illustrated Guide"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デモ動画と図解ガイド"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "데모 영상 및 그림 안내"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vidéo et guide illustré"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo-Video & Anleitung"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video y guía ilustrada"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video e guida illustrata"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vídeo e Guia Ilustrado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видео и руководство"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فيديو ودليل مصوّر"
           }
         }
       }
@@ -19053,6 +18977,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "قالب كلمات الرسائل"
+          }
+        }
+      }
+    },
+    "短信关键词触发": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "短信关键词触发"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "簡訊關鍵字觸發"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message Keywords"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メッセージのキーワード"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메시지 키워드 트리거"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mots-clés des messages"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüsselwörter in Nachrichten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palabras clave en mensajes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parole chiave nei messaggi"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palavras-chave em mensagens"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключевые слова в сообщениях"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكلمات المفتاحية في الرسائل"
           }
         }
       }
@@ -24681,82 +24681,6 @@
         }
       }
     },
-    "重新测试": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重新测试"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重新測試"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test Again"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再テスト"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다시 테스트"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retester"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erneut testen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Probar otra vez"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riprova test"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Testar de Novo"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Проверить снова"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إعادة الاختبار"
-          }
-        }
-      }
-    },
     "重新添加": {
       "localizations": {
         "zh-Hans": {
@@ -24829,6 +24753,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "إضافة مجددًا"
+          }
+        }
+      }
+    },
+    "重测": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重测"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重測"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retest"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再テスト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "재테스트"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retester"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprobar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riprova"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retestar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторить"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعادة"
           }
         }
       }
@@ -25437,6 +25437,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "للنسخ دون فتح التطبيق والتنبيهات الاحتياطية"
+          }
+        }
+      }
+    },
+    "验证收码与灵动岛免跳转复制": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "验证收码与灵动岛免跳转复制"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "驗證收碼與動態島免切換複製"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checks capture and in-place Dynamic Island copy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取得とDynamic Islandからのコピーを確認"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수신 및 Dynamic Island 앱 전환 없는 복사 확인"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifie la capture et la copie depuis Dynamic Island"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüft Erkennung und Kopieren über Dynamic Island"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprueba la captura y la copia en Dynamic Island"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica cattura e copia dalla Dynamic Island"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica captura e cópia pela Dynamic Island"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверяет приём и копирование из Dynamic Island"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتحقق من الالتقاط والنسخ عبر Dynamic Island"
           }
         }
       }

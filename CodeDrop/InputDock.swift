@@ -178,6 +178,7 @@ private struct InputDock: View {
                         } label: {
                             Text(actionTitle)
                                 .font(.headline)
+                                .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.glassProminent)

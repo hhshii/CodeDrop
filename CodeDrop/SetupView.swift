@@ -338,6 +338,7 @@ private struct PermissionCompactSheet: View {
             Button(action: performPrimaryAction) {
                 Text(actionTitle)
                     .font(.headline)
+                    .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.glassProminent)
@@ -869,9 +870,7 @@ struct NotificationPermission: View {
 struct ShortcutSettings: View {
     let inbox: CodeInbox
     @State private var notificationMode: ShortcutTriggerMode = .notification
-    @State private var messageMode: ShortcutTriggerMode = .message
     @State private var languagePack: ShortcutLanguagePack = .systemDefault
-    @State private var showMessageFallback = false
 
     var body: some View {
         SettingsPage {
@@ -883,50 +882,98 @@ struct ShortcutSettings: View {
                 }
             }
 
-            SettingsSection(
-                "推荐方案 · 1 条全能自动化",
-                footer: "支持系统「信息」及任意会推送通知的 App，同时内置灵动岛点按免跳转复制与到期自动收起。导入后可在快捷指令里自由追加邮件、Gmail、银行等 App。"
-            ) {
+            VStack(alignment: .leading, spacing: 10) {
                 AutoReceiveShortcutPanel(
                     inbox: inbox,
                     triggerMode: $notificationMode,
                     languagePack: $languagePack,
-                    showsModePicker: false
+                    showsModePicker: false,
+                    showsGuideVideo: false
                 )
+
+                SettingsNote("仅需 1 条自动化，支持系统「信息」及任意 App 通知。")
+                    .padding(.horizontal, 6)
             }
 
             SettingsCard {
-                DisclosureGroup(isExpanded: $showMessageFallback) {
-                    VStack(alignment: .leading, spacing: 14) {
-                        Text("仅在希望读取系统「信息」完整长短信且不想开启通知预览时使用；按当前语言关键词触发。")
-                            .font(.footnote)
-                            .foregroundStyle(DesignTokens.Colors.secondaryText)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 8)
-
-                        AutoReceiveShortcutPanel(
-                            inbox: inbox,
-                            triggerMode: $messageMode,
-                            languagePack: $languagePack,
-                            showsModePicker: false,
-                            showsGuideVideo: false
-                        )
-                    }
-                    .padding(.bottom, 12)
+                NavigationLink {
+                    ShortcutVisualGuideView()
                 } label: {
-                    SettingsLabel("兼容方案：短信关键词触发", symbol: "message.fill")
-                        .frame(minHeight: DesignTokens.Layout.actionHeight)
+                    SettingsRow("演示视频与图文教程", symbol: "play.rectangle.fill") {
+                        Image(systemName: "chevron.forward")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(DesignTokens.Colors.secondaryText)
+                            .accessibilityHidden(true)
+                    }
                 }
-                .tint(DesignTokens.Colors.secondaryText)
+                .buttonStyle(PressFeedbackStyle())
+
+                SettingsDivider()
+
+                NavigationLink {
+                    MessageShortcutFallbackView(inbox: inbox)
+                } label: {
+                    SettingsRow("短信关键词触发", symbol: "message.fill") {
+                        HStack(spacing: 6) {
+                            messageFallbackBadge
+                            Image(systemName: "chevron.forward")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(DesignTokens.Colors.secondaryText)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                }
+                .buttonStyle(PressFeedbackStyle())
             }
         }
         .navigationTitle("自动收码快捷指令")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .tabBar)
         .task {
             inbox.refreshShortcutVersionStatus()
-            if inbox.shortcutVersionStatus.flavor == .message {
-                showMessageFallback = true
+        }
+    }
+
+    @ViewBuilder
+    private var messageFallbackBadge: some View {
+        switch inbox.shortcutVersionStatus {
+        case .updateAvailable(let flavor, _, let latest) where flavor == .message:
+            WarningStatusPill(text: "可更新 v\(latest)")
+        case .upToDate(let flavor, _) where flavor == .message:
+            StatusPill(text: "使用中", positive: true)
+        default:
+            Text("兼容")
+                .font(.subheadline)
+                .foregroundStyle(DesignTokens.Colors.secondaryText)
+        }
+    }
+}
+
+private struct MessageShortcutFallbackView: View {
+    let inbox: CodeInbox
+    @State private var messageMode: ShortcutTriggerMode = .message
+    @State private var languagePack: ShortcutLanguagePack = .systemDefault
+
+    var body: some View {
+        SettingsPage {
+            VStack(alignment: .leading, spacing: 10) {
+                AutoReceiveShortcutPanel(
+                    inbox: inbox,
+                    triggerMode: $messageMode,
+                    languagePack: $languagePack,
+                    showsModePicker: false,
+                    showsGuideVideo: false
+                )
+
+                SettingsNote("仅在希望读取系统「信息」完整长短信且不想开启通知预览时使用，按当前语言关键词触发。")
+                    .padding(.horizontal, 6)
             }
+        }
+        .navigationTitle("短信关键词触发")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .tabBar)
+        .task {
+            inbox.refreshShortcutVersionStatus()
         }
     }
 }
@@ -934,9 +981,10 @@ struct ShortcutSettings: View {
 private struct ShortcutVersionStatusCard: View {
     let inbox: CodeInbox
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.openURL) private var openURL
 
     private var warningStroke: Color {
-        DesignTokens.Colors.warningText.opacity(colorScheme == .dark ? 0.34 : 0.28)
+        DesignTokens.Colors.warningText.opacity(colorScheme == .dark ? 0.34 : 0.24)
     }
 
     var body: some View {
@@ -958,7 +1006,7 @@ private struct ShortcutVersionStatusCard: View {
                         .accessibilityHidden(true)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("快捷指令已是最新版")
+                        Text("快捷指令已就绪")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(DesignTokens.Colors.ink)
                         Text(flavor.displayName)
@@ -978,21 +1026,21 @@ private struct ShortcutVersionStatusCard: View {
                 .padding(.vertical, 12)
             }
 
-        case .updateAvailable(let flavor, let installed, let latest):
-            VStack(alignment: .leading, spacing: 10) {
+        case .updateAvailable(_, let installed, let latest):
+            VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 10) {
                     Image(systemName: "arrow.triangle.2.circlepath")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(DesignTokens.Colors.warningText)
-                        .frame(width: 30, height: 30)
+                        .frame(width: 28, height: 28)
                         .background(
                             DesignTokens.Colors.warningText.opacity(0.15),
-                            in: .rect(cornerRadius: 9, style: .continuous)
+                            in: .rect(cornerRadius: 8, style: .continuous)
                         )
                         .accessibilityHidden(true)
 
-                    Text("快捷指令模板有更新")
-                        .font(.subheadline.weight(.bold))
+                    Text("模板有更新")
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(DesignTokens.Colors.ink)
 
                     Spacer(minLength: 6)
@@ -1005,13 +1053,8 @@ private struct ShortcutVersionStatusCard: View {
                         .background(DesignTokens.Colors.warningText.opacity(0.14), in: Capsule())
                 }
 
-                Text(ShortcutVersionCatalog.updateHighlights(for: flavor, from: installed))
+                Text("旧版仍可兼容。点击下方更新后，在「快捷指令 → 自动化」中关闭旧版即可。")
                     .font(.footnote)
-                    .foregroundStyle(DesignTokens.Colors.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Text("旧版快捷指令仍可兼容运行。升级时点击下方添加最新版（v\(latest)），随后在「快捷指令 → 自动化」中关闭旧版自动化并运行测试即可。")
-                    .font(.caption)
                     .foregroundStyle(DesignTokens.Colors.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -1024,15 +1067,15 @@ private struct ShortcutVersionStatusCard: View {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(DesignTokens.Colors.warningText)
-                        .frame(width: 30, height: 30)
+                        .frame(width: 28, height: 28)
                         .background(
                             DesignTokens.Colors.warningText.opacity(0.15),
-                            in: .rect(cornerRadius: 9, style: .continuous)
+                            in: .rect(cornerRadius: 8, style: .continuous)
                         )
                         .accessibilityHidden(true)
 
-                    Text("检测到旧版快捷指令仍在运行")
-                        .font(.subheadline.weight(.bold))
+                    Text("检测到旧版仍在运行")
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(DesignTokens.Colors.ink)
 
                     Spacer(minLength: 6)
@@ -1045,27 +1088,25 @@ private struct ShortcutVersionStatusCard: View {
                         .background(DesignTokens.Colors.warningText.opacity(0.14), in: Capsule())
                 }
 
-                Text("你已升级到最新版（v\(latest)），但旧版自动化（v\(legacy)）近期仍有触发。建议在「快捷指令 → 资料库 → 自动化」中关闭或删除旧模板，避免重复触发。")
+                Text("建议在「快捷指令 → 自动化」中关闭或删除旧版（v\(legacy)），避免重复触发。")
                     .font(.footnote)
                     .foregroundStyle(DesignTokens.Colors.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
 
                 HStack(spacing: 10) {
-                    Link(destination: URL(string: "shortcuts://")!) {
+                    Button {
+                        if let url = URL(string: "shortcuts://") {
+                            openURL(url)
+                        }
+                    } label: {
                         Label("打开快捷指令", systemImage: "arrow.up.forward.app")
-                            .font(.caption.weight(.semibold))
                     }
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.capsule)
-                    .controlSize(.small)
+                    .buttonStyle(CompactPillButtonStyle(prominence: .secondary))
 
                     Button("我已清理") {
                         inbox.dismissLegacyDuplicateNotice()
                     }
-                    .font(.caption.weight(.semibold))
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.capsule)
-                    .controlSize(.small)
+                    .buttonStyle(CompactPillButtonStyle(prominence: .secondary))
                 }
             }
             .padding(16)
@@ -1081,7 +1122,7 @@ private struct SettingsPage<Content: View>: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) { content }
+            VStack(alignment: .leading, spacing: 20) { content }
                 .frame(maxWidth: DesignTokens.Layout.column)
                 .padding(.horizontal, DesignTokens.Layout.inset)
                 .padding(.top, 10)
@@ -1089,7 +1130,6 @@ private struct SettingsPage<Content: View>: View {
                 .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .foregroundStyle(DesignTokens.Colors.ink)
         .tint(DesignTokens.Colors.brandAccent)
         .background { FlowBackground() }
     }
