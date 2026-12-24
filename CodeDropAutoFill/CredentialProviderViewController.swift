@@ -302,12 +302,12 @@ private struct AutoFillCodePickerView: View {
         return record.matchScore(for: requestHosts) > 0
     }
 
-    private func sectionHeader(title: String, count: Int) -> some View {
+    private func sectionHeader(title: LocalizedStringKey, count: Int) -> some View {
         HStack(spacing: 6) {
             Text(title)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(AutoFillTheme.secondary)
-            Text("\(count)")
+            Text(verbatim: "\(count)")
                 .font(.caption.weight(.medium))
                 .foregroundStyle(AutoFillTheme.secondary)
                 .monospacedDigit()
@@ -463,7 +463,7 @@ private struct CodeRecordButton: View {
                     .foregroundStyle(AutoFillTheme.secondary)
 
                 if let domain = record.domains.first {
-                    Text("·")
+                    Text(verbatim: "·")
                         .font(.caption)
                         .foregroundStyle(AutoFillTheme.secondary)
                     Text(domain)
@@ -488,33 +488,33 @@ private struct CodeRecordButton: View {
     }
 
     private var statusText: String {
-        guard isActive else { return "已过期" }
+        guard isActive else { return String(localized: "已过期") }
         let remaining = max(1, Int(ceil(record.expiresAt.timeIntervalSince(now))))
         if remaining >= 60 {
             let mins = remaining / 60
             let secs = remaining % 60
-            return secs == 0 ? "剩余 \(mins) 分钟" : "剩余 \(mins) 分 \(secs) 秒"
+            return secs == 0 ? String(localized: "剩余 \(mins) 分钟") : String(localized: "剩余 \(mins) 分 \(secs) 秒")
         }
-        return "剩余 \(remaining) 秒"
+        return String(localized: "剩余 \(remaining) 秒")
     }
 
     private var statusAccessibilityLabel: String {
-        isActive ? statusText : "已过期，仍可轻点填入"
+        isActive ? statusText : String(localized: "已过期，仍可轻点填入")
     }
 
     private var relativeTimeLabel: String {
         let elapsed = max(0, Int(now.timeIntervalSince(record.receivedAt)))
-        if elapsed < 15 { return "刚刚" }
-        if elapsed < 60 { return "\(elapsed) 秒前" }
-        if elapsed < 3600 { return "\(elapsed / 60) 分钟前" }
+        if elapsed < 15 { return String(localized: "刚刚") }
+        if elapsed < 60 { return String(localized: "\(elapsed) 秒前") }
+        if elapsed < 3600 { return String(localized: "\(elapsed / 60) 分钟前") }
         return record.receivedAt.formatted(date: .omitted, time: .shortened)
     }
 }
 
 private struct EmptyCodesCard: View {
     let icon: String
-    let title: String
-    let detail: String
+    let title: LocalizedStringKey
+    let detail: LocalizedStringKey
 
     var body: some View {
         VStack(spacing: 12) {
@@ -645,19 +645,19 @@ private struct AutoFillConfigurationView: View {
 
     private var statusSummary: String {
         if activeCount > 0 {
-            return "已同步 \(activeCount) 条有效验证码"
+            return String(localized: "已同步 \(activeCount) 条有效验证码")
         }
         if storedCount > 0 {
-            return "已就绪 · 最近有 \(storedCount) 条记录"
+            return String(localized: "已就绪 · 最近有 \(storedCount) 条记录")
         }
-        return "已就绪 · 收到验证码后自动同步"
+        return String(localized: "已就绪 · 收到验证码后自动同步")
     }
 }
 
 private struct FeatureRow: View {
     let icon: String
-    let title: String
-    let detail: String
+    let title: LocalizedStringKey
+    let detail: LocalizedStringKey
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {

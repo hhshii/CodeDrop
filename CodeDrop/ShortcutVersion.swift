@@ -18,9 +18,9 @@ enum ShortcutTemplateFlavor: String, Codable, Sendable, Equatable, CaseIterable 
 
     var displayName: String {
         switch self {
-        case .notification: "全能通知模板"
-        case .message: "短信关键词模板"
-        case .legacy: "旧版模板"
+        case .notification: String(localized: "全能通知模板")
+        case .message: String(localized: "短信关键词模板")
+        case .legacy: String(localized: "旧版模板")
         }
     }
 }
@@ -49,14 +49,14 @@ enum ShortcutVersionCatalog {
         switch flavor {
         case .message:
             if installedVersion < 2 {
-                return "支持收码后自动复制（45 秒自动清除），并加入模板版本检测以便后续及时提醒升级。"
+                return String(localized: "支持收码后自动复制（45 秒自动清除），并加入模板版本检测以便后续及时提醒升级。")
             }
-            return "包含最新的短信识别与自动复制流程优化。"
+            return String(localized: "包含最新的短信识别与自动复制流程优化。")
         case .notification, .legacy:
             if installedVersion < 2 {
-                return "合并为 1 条全能自动化（收码、45 秒自动复制、灵动岛免跳转复制与到期收起），并支持后续版本检测。"
+                return String(localized: "合并为 1 条全能自动化（收码、45 秒自动复制、灵动岛免跳转复制与到期收起），并支持后续版本检测。")
             }
-            return "包含最新的自动收码与灵动岛免跳转复制流程优化。"
+            return String(localized: "包含最新的自动收码与灵动岛免跳转复制流程优化。")
         }
     }
 }

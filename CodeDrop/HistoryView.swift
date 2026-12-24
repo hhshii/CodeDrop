@@ -266,7 +266,7 @@ private struct CodeHistoryRow: View {
                 try await inbox.copySaved(entry)
                 guard inbox.copyReceipt?.codeID == entry.id else { return }
                 copyFeedback += 1
-                AccessibilityNotification.Announcement("验证码已复制").post()
+                AccessibilityNotification.Announcement(String(localized: "验证码已复制")).post()
             } catch {
                 failure = (error as? CodeDropError)?.localizedStringResource ?? "请稍后再试。"
                 showFailure = true

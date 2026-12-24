@@ -102,6 +102,9 @@
 		C21FD82B01E2494882A0D001 /* CodeDropMessages-ar.shortcut in Resources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494882A0D002 /* CodeDropMessages-ar.shortcut */; };
 		C21FD82B01E2494885010001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494885010002 /* PrivacyInfo.xcprivacy */; };
 		C21FD82B01E2494885020001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494885020002 /* PrivacyInfo.xcprivacy */; };
+		C21FD82B01E2494886010001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494886010002 /* Localizable.xcstrings */; };
+		C21FD82B01E2494886020001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494886010002 /* Localizable.xcstrings */; };
+		C21FD82B01E2494886030001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494886010002 /* Localizable.xcstrings */; };
 		C21FD82B01E2494884010001 /* GuideAutoReceive.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494884010002 /* GuideAutoReceive.mp4 */; };
 		000000000000000000000064 /* OTPText.swift in Sources */ = {
 			isa = PBXBuildFile;
@@ -325,6 +328,7 @@
 		C21FD82B01E2494882A0D002 /* CodeDropMessages-ar.shortcut */ = {isa = PBXFileReference; lastKnownFileType = file; path = "CodeDropMessages-ar.shortcut"; sourceTree = "<group>"; };
 		C21FD82B01E2494885010002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		C21FD82B01E2494885020002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		C21FD82B01E2494886010002 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		C21FD82B01E2494884010002 /* GuideAutoReceive.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "GuideAutoReceive.mp4"; sourceTree = "<group>"; };
 		000000000000000000000054 /* OTPText.swift */ = {
 			isa = PBXFileReference;
@@ -481,6 +485,7 @@
 				AF0020260000000000000001 /* AutoFillCodeStore.swift */,
 				000000000000000000000009 /* RequestActivityCopyIntent.swift */,
 				000000000000000000000054 /* OTPText.swift */,
+				C21FD82B01E2494886010002 /* Localizable.xcstrings */,
 			);
 			sourceTree = "<group>";
 			path = Shared;
@@ -585,6 +590,17 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				zh-Hans,
+				zh-Hant,
+				en,
+				ja,
+				ko,
+				fr,
+				de,
+				es,
+				it,
+				pt,
+				ru,
+				ar,
 				Base,
 			);
 			mainGroup = 000000000000000000000013 /* Root */;
@@ -605,13 +621,16 @@
 			buildActionMask = 2147483647;
 			files = (
 				C21FD82B01E2494885020001 /* PrivacyInfo.xcprivacy in Resources */,
+				C21FD82B01E2494886020001 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		AF0020260000000000000022 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = ();
+			files = (
+				C21FD82B01E2494886030001 /* Localizable.xcstrings in Resources */,
+			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		00000000000000000000001F /* Resources */ = {
@@ -623,6 +642,7 @@
 				ACBF1D66DCB541EDA114F001 /* ShortcutTemplates in Resources */,
 				C21FD82B01E2494884010001 /* GuideAutoReceive.mp4 in Resources */,
 				C21FD82B01E2494885010001 /* PrivacyInfo.xcprivacy in Resources */,
+				C21FD82B01E2494886010001 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

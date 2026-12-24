@@ -53,10 +53,7 @@ final class CodeInbox {
     static var isAutoCopyOnReceiveEnabled: Bool {
         UserDefaults.standard.object(forKey: autoCopyOnReceivePreference) as? Bool ?? true
     }
-    nonisolated static let copyNotificationTitle = "CodeDrop 剪贴板请求"
-    nonisolated static let receiveTestNotificationTitle = "CodeDrop 收码测试"
     static let expiryPreference = "scheduleActivityExpiry"
-    static let expiryNotificationTitle = "CodeDrop 活动到期"
 
     private(set) var current: CapturedCode?
     private(set) var history: [CapturedCode] = []
@@ -195,11 +192,11 @@ final class CodeInbox {
             flavor: ShortcutTemplateFlavor(rawParameter: templateKind)
         )
         if let fields = Self.parseNotificationFields(text) {
-            if fields.title == Self.expiryNotificationTitle {
+            if AutomationNotification.expiry.matches(fields.title) {
                 await Self.dismissExpiredActivities()
                 return nil
             }
-            if fields.title == Self.copyNotificationTitle {
+            if AutomationNotification.copyRequest.matches(fields.title) {
                 recordCopyStatus("合一自动化已收到剪贴板请求")
                 guard UIApplication.shared.isProtectedDataAvailable, !fields.body.isEmpty else {
                     recordCopyStatus("设备未解锁或请求标识为空")
@@ -207,7 +204,7 @@ final class CodeInbox {
                 }
                 return try? readBackgroundCopy(requestID: fields.body)
             }
-            if fields.title == String(localized: "收到验证码") {
+            if AutomationNotification.codeReceived.matches(fields.title) {
                 return nil
             }
         }
@@ -232,7 +229,7 @@ final class CodeInbox {
             flavor: templateVersion != nil ? .notification : .legacy
         )
         guard let fields = Self.parseNotificationFields(text),
-              fields.title == Self.copyNotificationTitle,
+              AutomationNotification.copyRequest.matches(fields.title),
               !fields.body.isEmpty else {
             return
         }
@@ -660,7 +657,7 @@ final class CodeInbox {
         recordCopyStatus("等待免跳转快捷指令写入剪贴板")
 
         let content = UNMutableNotificationContent()
-        content.title = Self.copyNotificationTitle
+        content.title = AutomationNotification.copyRequest.title
         content.body = request.id
         content.subtitle = now.addingTimeInterval(45).ISO8601Format()
         content.interruptionLevel = .passive
@@ -777,6 +774,11 @@ final class CodeInbox {
         }
     }
 
+    /// Must stay recognizable by `OTPParser` in every language; Tests/Localization checks that.
+    static func receiveTestMessage(code: String) -> String {
+        String(localized: "【CodeDrop 测试】您的验证码是 \(code)，用于验证自动识别快捷指令。")
+    }
+
     /// Posts a simulated verification-code notification from CodeDrop itself to verify
     /// that the user's Notification Trigger shortcut detects and forwards codes into CodeInbox.
     func runReceiveShortcutTest(previousTestID: String? = nil) async -> ReceiveTestOutcome {
@@ -793,8 +795,8 @@ final class CodeInbox {
         let notificationID = "receive-test-\(UUID().uuidString)"
 
         let content = UNMutableNotificationContent()
-        content.title = Self.receiveTestNotificationTitle
-        content.body = "【CodeDrop 测试】您的验证码是 \(testCode)，用于验证自动识别快捷指令。"
+        content.title = AutomationNotification.receiveTest.title
+        content.body = Self.receiveTestMessage(code: testCode)
         content.sound = .default
         content.interruptionLevel = .active
 
@@ -803,7 +805,7 @@ final class CodeInbox {
                 UNNotificationRequest(identifier: notificationID, content: content, trigger: nil)
             )
         } catch {
-            return .failed("无法发送测试通知，请稍后重试。")
+            return .failed(String(localized: "无法发送测试通知，请稍后重试。"))
         }
 
         for _ in 0..<35 {
@@ -1033,7 +1035,7 @@ final class CodeInbox {
     private func scheduleDismissal(for id: String, at deadline: Date) async {
         guard #available(iOS 27.0, *), deadline > .now else { return }
         let content = UNMutableNotificationContent()
-        content.title = Self.expiryNotificationTitle
+        content.title = AutomationNotification.expiry.title
         content.body = String(localized: "验证码的可复制时间已结束。")
         content.interruptionLevel = .passive
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, deadline.timeIntervalSinceNow), repeats: false)
@@ -1082,7 +1084,7 @@ final class CodeInbox {
         guard notificationsAllowed, current?.id == code.id, code.expiresAt > .now else { return false }
 
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "收到验证码")
+        content.title = AutomationNotification.codeReceived.title
         content.body = String(localized: "打开 CodeDrop 复制。")
         content.sound = .default
         let request = UNNotificationRequest(identifier: code.id, content: content, trigger: nil)
@@ -1105,10 +1107,10 @@ private final class ForegroundNotificationPresenter: NSObject, UNUserNotificatio
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
         let title = notification.request.content.title
-        if title == CodeInbox.receiveTestNotificationTitle {
+        if AutomationNotification.receiveTest.matches(title) {
             return [.banner, .list, .sound]
         }
-        if title == CodeInbox.copyNotificationTitle {
+        if AutomationNotification.copyRequest.matches(title) {
             return [.list]
         }
         return []

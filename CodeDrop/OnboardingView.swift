@@ -402,7 +402,7 @@ struct AutoReceiveShortcutPanel: View {
                 .sensoryFeedback(.selection, trigger: triggerMode)
             }
 
-            if showsGuideVideo {
+            if showsGuideVideo && GuideVideoCard.isAvailable {
                 GuideVideoCard(topic: .autoReceive)
             }
 
@@ -752,7 +752,7 @@ private struct PanelStepBadge: View {
                     .frame(width: 28, height: 28)
                     .background(DesignTokens.Colors.successText.opacity(0.15), in: Circle())
             } else {
-                Text("\(number)")
+                Text(verbatim: "\(number)")
                     .font(.caption.weight(.bold).monospacedDigit())
                     .foregroundStyle(DesignTokens.Colors.brandAccent)
                     .frame(width: 28, height: 28)

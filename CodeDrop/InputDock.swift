@@ -42,7 +42,7 @@ struct ManualEntry: View {
     @ViewBuilder private var inputPreview: some View {
         VStack(spacing: 12) {
             if let result = composer.candidate {
-                Text(result.service ?? "识别结果")
+                Text(result.service ?? String(localized: "识别结果"))
                     .font(.headline)
                     .foregroundStyle(DesignTokens.Colors.secondaryText)
                     .multilineTextAlignment(.center)

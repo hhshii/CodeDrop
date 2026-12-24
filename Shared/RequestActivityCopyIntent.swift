@@ -101,7 +101,7 @@ struct WidgetCopyIntent: AppIntent {
         try SharedClipboardRequestStore.save(request)
 
         let content = UNMutableNotificationContent()
-        content.title = "CodeDrop 剪贴板请求"
+        content.title = AutomationNotification.copyRequest.title
         content.body = request.id
         content.subtitle = now.addingTimeInterval(45).ISO8601Format()
         content.interruptionLevel = .passive

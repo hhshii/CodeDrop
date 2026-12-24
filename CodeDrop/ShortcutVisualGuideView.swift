@@ -26,6 +26,11 @@ enum ShortcutGuideTopic: String, CaseIterable, Identifiable {
 struct GuideVideoCard: View {
     let topic: ShortcutGuideTopic
 
+    /// The recording has Chinese captions burned in; other languages rely on the illustrated steps.
+    static var isAvailable: Bool {
+        Bundle.main.preferredLocalizations.first?.hasPrefix("zh") ?? true
+    }
+
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
@@ -424,7 +429,7 @@ struct InlineShortcutVisualSteps: View {
 
     // MARK: - Miniature Screen Mockups
 
-    private func mockShareSheet(highlightedApp: String) -> some View {
+    private func mockShareSheet(highlightedApp: LocalizedStringKey) -> some View {
         VStack(spacing: 10) {
             HStack(spacing: 8) {
                 CodeActivityMark(size: 22)
@@ -567,11 +572,13 @@ struct ShortcutVisualGuideView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                GuideVideoCard(topic: .autoReceive)
+                if GuideVideoCard.isAvailable {
+                    GuideVideoCard(topic: .autoReceive)
+                }
 
                 InlineShortcutVisualSteps(
                     shortcutName: ShortcutCatalog.receiveName,
-                    shortcutDetail: "1 条自动化：收码、自动复制、免跳转复制与到期收起",
+                    shortcutDetail: String(localized: "1 条自动化：收码、自动复制、免跳转复制与到期收起"),
                     step3Subtitle: "只需打开 1 个开关，之后收码与灵动岛点按复制均无需切回 App"
                 )
 

@@ -57,6 +57,33 @@ struct SharedClipboardRequest: Codable, Equatable, Sendable {
     var wasRead = false
 }
 
+/// Notifications that drive the user's shortcut automation. The automation hands the title back
+/// as plain text, and the notification may have been scheduled before the user changed the app
+/// language, so titles are matched against every bundled translation.
+enum AutomationNotification: String, CaseIterable, Sendable {
+    case copyRequest = "CodeDrop 剪贴板请求"
+    case receiveTest = "CodeDrop 收码测试"
+    case expiry = "CodeDrop 活动到期"
+    case codeReceived = "收到验证码"
+
+    var title: String { Bundle.main.localizedString(forKey: rawValue, value: rawValue, table: nil) }
+
+    func matches(_ title: String) -> Bool {
+        title == rawValue || Self.translations[self]?.contains(title) == true
+    }
+
+    private static let translations: [Self: Set<String>] = {
+        let bundles = Bundle.main.localizations.compactMap { language in
+            Bundle.main.path(forResource: language, ofType: "lproj").flatMap(Bundle.init(path:))
+        }
+        return Dictionary(uniqueKeysWithValues: allCases.map { notification in
+            (notification, Set(bundles.map {
+                $0.localizedString(forKey: notification.rawValue, value: notification.rawValue, table: nil)
+            }))
+        })
+    }()
+}
+
 enum SharedClipboardRequestStore {
     private static let service = "app.fawen.codedrop.clipboard-request"
     private static let account = "pending"
