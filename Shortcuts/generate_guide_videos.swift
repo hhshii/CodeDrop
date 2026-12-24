@@ -10,26 +10,22 @@ import Foundation
 
 enum VideoTopic: String {
     case autoReceive = "GuideAutoReceive"
-    case zeroJumpCopy = "GuideZeroJumpCopy"
 
     var templateButtonTitle: String {
         switch self {
         case .autoReceive: "添加通知收码模板"
-        case .zeroJumpCopy: "添加免跳转复制模板"
         }
     }
 
     var shortcutTitle: String {
         switch self {
         case .autoReceive: "验证码自动识别"
-        case .zeroJumpCopy: "验证码复制"
         }
     }
 
     var shortcutSubtitle: String {
         switch self {
         case .autoReceive: "收到通知 → 自动识别验证码"
-        case .zeroJumpCopy: "收到剪贴板请求 → 后台写入剪贴板"
         }
     }
 
@@ -41,13 +37,6 @@ enum VideoTopic: String {
                 "② 轻点「添加快捷指令」保存模板",
                 "③ 打开「资料库 → 自动化」开启开关",
                 "④ 回到页面点「测试」验证通过",
-            ]
-        case .zeroJumpCopy:
-            return [
-                "① 点按添加，在分享菜单选「快捷指令」",
-                "② 轻点「添加快捷指令」保存模板",
-                "③ 打开「资料库 → 自动化」开启开关",
-                "④ 点按灵动岛「复制」，原地不跳转",
             ]
         }
     }
@@ -445,14 +434,10 @@ func drawStep3LibraryToAutomation(topic: VideoTopic, screen: CGRect, t: Double) 
         drawText("自动化", in: CGRect(x: screen.minX + 24, y: screen.minY + 112, width: 200, height: 40), size: 32, weight: .bold)
         drawText("个人", in: CGRect(x: screen.minX + 28, y: screen.minY + 162, width: 100, height: 24), size: 18, weight: .bold, color: Palette.ink)
 
-        let rows: [(title: String, subtitle: String, toggleAt: Double)] = topic == .autoReceive
-            ? [
-                ("我收到 CodeDrop 的通知时", "验证码自动识别", 1.56),
-                ("我收到信息的通知时", "验证码自动识别", 2.12),
-            ]
-            : [
-                ("我收到 CodeDrop 的通知时", "验证码复制", 1.70),
-            ]
+        let rows: [(title: String, subtitle: String, toggleAt: Double)] = [
+            ("我收到 CodeDrop 的通知时", "验证码自动识别", 1.56),
+            ("我收到信息的通知时", "验证码自动识别", 2.12),
+        ]
 
         let rowH: CGFloat = 118
         let card = CGRect(x: screen.minX + 20, y: screen.minY + 196, width: screen.width - 40, height: CGFloat(rows.count) * rowH + 16)
@@ -486,7 +471,7 @@ func drawStep3LibraryToAutomation(topic: VideoTopic, screen: CGRect, t: Double) 
             }
         }
 
-        if topic == .autoReceive, centers.count == 2 {
+        if centers.count == 2 {
             let p1 = centers[0]
             let p2 = centers[1]
             if t < 1.88 {
@@ -496,9 +481,6 @@ func drawStep3LibraryToAutomation(topic: VideoTopic, screen: CGRect, t: Double) 
                 let m = easeInOutCubic(seg(t, 1.88, 2.08))
                 drawFingerTap(at: CGPoint(x: lerp(p1.x, p2.x, m), y: lerp(p1.y, p2.y, m)), tapProgress: seg(t, 2.08, 2.40), alpha: 1.0 - seg(t, 2.48, 2.75))
             }
-        } else if let p1 = centers.first {
-            let m = easeOutCubic(seg(t, 1.32, 1.64))
-            drawFingerTap(at: CGPoint(x: lerp(screen.midX, p1.x, m), y: lerp(screen.minY + 420, p1.y, m)), tapProgress: seg(t, 1.65, 2.02), alpha: pushP * (1.0 - seg(t, 2.25, 2.60)))
         }
 
         ctx.restoreGState()
@@ -508,87 +490,48 @@ func drawStep3LibraryToAutomation(topic: VideoTopic, screen: CGRect, t: Double) 
 // MARK: - Step 4: Live Verification Result
 
 func drawStep4Verify(topic: VideoTopic, screen: CGRect, t: Double) {
-    if topic == .autoReceive {
-        let islandP = easeOutCubic(seg(t, 1.10, 1.55))
-        let islandW = lerp(116, screen.width - 36, islandP)
-        let islandH = lerp(32, 124, islandP)
-        let island = CGRect(x: screen.midX - islandW / 2, y: screen.minY + 14, width: islandW, height: islandH)
-        fillRoundedRect(island, radius: lerp(16, 36, islandP), color: Palette.islandDark)
-        strokeRoundedRect(island, radius: lerp(16, 36, islandP), color: NSColor.white.withAlphaComponent(0.14), lineWidth: 1)
+    let islandP = easeOutCubic(seg(t, 1.10, 1.55))
+    let islandW = lerp(116, screen.width - 36, islandP)
+    let islandH = lerp(32, 124, islandP)
+    let island = CGRect(x: screen.midX - islandW / 2, y: screen.minY + 14, width: islandW, height: islandH)
+    fillRoundedRect(island, radius: lerp(16, 36, islandP), color: Palette.islandDark)
+    strokeRoundedRect(island, radius: lerp(16, 36, islandP), color: NSColor.white.withAlphaComponent(0.14), lineWidth: 1)
 
-        if islandP > 0.65 {
-            let a = CGFloat((islandP - 0.65) / 0.35)
-            NSGraphicsContext.current!.cgContext.saveGState()
-            NSGraphicsContext.current!.cgContext.setAlpha(a)
-            drawCodeDropIcon(in: CGRect(x: island.minX + 20, y: island.minY + 16, width: 28, height: 28))
-            drawText("CodeDrop 测试", in: CGRect(x: island.minX + 22, y: island.minY + 54, width: 180, height: 20), size: 15, weight: .medium, color: Palette.secondary)
-            drawText("482 916", in: CGRect(x: island.minX + 22, y: island.minY + 76, width: 190, height: 36), size: 30, weight: .bold, color: .white, monospacedDigits: true)
-            let copyBtn = CGRect(x: island.maxX - 102, y: island.minY + 66, width: 82, height: 40)
-            fillRoundedRect(copyBtn, radius: 20, color: Palette.accent)
-            drawText("复制", in: CGRect(x: copyBtn.minX, y: copyBtn.minY + 10, width: copyBtn.width, height: 22), size: 16, weight: .bold, color: .white, alignment: .center)
-            NSGraphicsContext.current!.cgContext.restoreGState()
-        }
-
-        let card = CGRect(x: screen.minX + 20, y: screen.minY + 178, width: screen.width - 40, height: 174)
-        fillRoundedRect(card, radius: 26, color: Palette.cardBg)
-        drawText("测试识别验证码", in: CGRect(x: card.minX + 22, y: card.minY + 24, width: 220, height: 26), size: 19, weight: .bold)
-        drawText("弹出模拟通知并检验识别", in: CGRect(x: card.minX + 22, y: card.minY + 52, width: 240, height: 20), size: 14.5, color: Palette.secondary)
-
-        let testBtn = CGRect(x: card.maxX - 96, y: card.minY + 26, width: 74, height: 38)
-        fillRoundedRect(testBtn, radius: 19, color: Palette.accentSoft)
-        drawText("测试", in: CGRect(x: testBtn.minX, y: testBtn.minY + 9, width: testBtn.width, height: 22), size: 16, weight: .bold, color: Palette.accent, alignment: .center)
-
-        if t > 1.65 {
-            let ok = CGRect(x: card.minX + 20, y: card.minY + 98, width: card.width - 40, height: 54)
-            fillRoundedRect(ok, radius: 16, color: Palette.successSoft)
-            drawText("✓  测试通过：已识别 482916", in: CGRect(x: ok.minX + 16, y: ok.minY + 16, width: ok.width - 32, height: 24), size: 16.5, weight: .bold, color: Palette.success)
-        }
-
-        let unlocked = t > 1.80
-        let nextBtn = CGRect(x: screen.minX + 20, y: card.maxY + 22, width: screen.width - 40, height: 58)
-        fillRoundedRect(nextBtn, radius: 29, color: unlocked ? Palette.accent : Palette.cardElevated)
-        drawText(unlocked ? "下一步  →" : "完成上方测试后继续", in: CGRect(x: nextBtn.minX, y: nextBtn.minY + 17, width: nextBtn.width, height: 24), size: 18, weight: .bold, color: unlocked ? .white : Palette.secondary, alignment: .center)
-
-        let m = easeOutCubic(seg(t, 0.10, 0.48))
-        drawFingerTap(at: CGPoint(x: lerp(screen.midX, testBtn.midX, m), y: lerp(screen.minY + 380, testBtn.midY, m)), tapProgress: seg(t, 0.52, 0.98), alpha: 1.0 - seg(t, 1.25, 1.60))
-    } else {
-        let island = CGRect(x: screen.minX + 18, y: screen.minY + 14, width: screen.width - 36, height: 126)
-        fillRoundedRect(island, radius: 36, color: Palette.islandDark)
-        strokeRoundedRect(island, radius: 36, color: NSColor.white.withAlphaComponent(0.14), lineWidth: 1)
+    if islandP > 0.65 {
+        let a = CGFloat((islandP - 0.65) / 0.35)
+        NSGraphicsContext.current!.cgContext.saveGState()
+        NSGraphicsContext.current!.cgContext.setAlpha(a)
         drawCodeDropIcon(in: CGRect(x: island.minX + 20, y: island.minY + 16, width: 28, height: 28))
         drawText("CodeDrop 测试", in: CGRect(x: island.minX + 22, y: island.minY + 54, width: 180, height: 20), size: 15, weight: .medium, color: Palette.secondary)
-
-        let copied = t > 1.30
-        if copied {
-            drawText("已原地复制验证码", in: CGRect(x: island.minX + 22, y: island.minY + 80, width: 220, height: 28), size: 22, weight: .bold, color: Palette.success)
-            drawSymbol("checkmark.circle.fill", center: CGPoint(x: island.maxX - 44, y: island.minY + 84), pointSize: 32, weight: .semibold, color: .white, secondaryColor: Palette.success)
-        } else {
-            drawText("482 916", in: CGRect(x: island.minX + 22, y: island.minY + 76, width: 190, height: 36), size: 30, weight: .bold, color: .white, monospacedDigits: true)
-            let copyBtn = CGRect(x: island.maxX - 102, y: island.minY + 66, width: 82, height: 40)
-            fillRoundedRect(copyBtn, radius: 20, color: Palette.accent)
-            drawText("复制", in: CGRect(x: copyBtn.minX, y: copyBtn.minY + 10, width: copyBtn.width, height: 22), size: 16, weight: .bold, color: .white, alignment: .center)
-        }
-
-        // Underlying page stays completely still (zero app switch!)
-        let form = CGRect(x: screen.minX + 20, y: screen.minY + 180, width: screen.width - 40, height: 226)
-        fillRoundedRect(form, radius: 26, color: Palette.cardBg)
-        drawText("留在当前页面 · 零跳转", in: CGRect(x: form.minX + 22, y: form.minY + 24, width: form.width - 44, height: 26), size: 18, weight: .bold)
-
-        let field = CGRect(x: form.minX + 22, y: form.minY + 68, width: form.width - 44, height: 58)
-        fillRoundedRect(field, radius: 16, color: Palette.cardElevated)
-        strokeRoundedRect(field, radius: 16, color: copied ? Palette.success : Palette.accent, lineWidth: 2)
-        drawText(copied ? "482916" : "等待粘贴验证码…", in: CGRect(x: field.minX + 18, y: field.minY + 16, width: field.width - 36, height: 28), size: 22, weight: .bold, color: copied ? Palette.ink : Palette.secondary, monospacedDigits: true)
-
-        if copied {
-            let badge = CGRect(x: form.minX + 22, y: form.minY + 148, width: form.width - 44, height: 52)
-            fillRoundedRect(badge, radius: 16, color: Palette.successSoft)
-            drawText("✓  全程未唤醒 App，直接粘贴完成", in: CGRect(x: badge.minX, y: badge.minY + 15, width: badge.width, height: 22), size: 16, weight: .bold, color: Palette.success, alignment: .center)
-        }
-
-        let target = CGPoint(x: island.maxX - 61, y: island.minY + 86)
-        let m = easeOutCubic(seg(t, 0.22, 0.80))
-        drawFingerTap(at: CGPoint(x: lerp(screen.midX, target.x, m), y: lerp(screen.minY + 340, target.y, m)), tapProgress: seg(t, 0.86, 1.36), alpha: 1.0 - seg(t, 1.65, 2.0))
+        drawText("482 916", in: CGRect(x: island.minX + 22, y: island.minY + 76, width: 190, height: 36), size: 30, weight: .bold, color: .white, monospacedDigits: true)
+        let copyBtn = CGRect(x: island.maxX - 102, y: island.minY + 66, width: 82, height: 40)
+        fillRoundedRect(copyBtn, radius: 20, color: Palette.accent)
+        drawText("复制", in: CGRect(x: copyBtn.minX, y: copyBtn.minY + 10, width: copyBtn.width, height: 22), size: 16, weight: .bold, color: .white, alignment: .center)
+        NSGraphicsContext.current!.cgContext.restoreGState()
     }
+
+    let card = CGRect(x: screen.minX + 20, y: screen.minY + 178, width: screen.width - 40, height: 174)
+    fillRoundedRect(card, radius: 26, color: Palette.cardBg)
+    drawText("测试识别验证码", in: CGRect(x: card.minX + 22, y: card.minY + 24, width: 220, height: 26), size: 19, weight: .bold)
+    drawText("弹出模拟通知并检验识别", in: CGRect(x: card.minX + 22, y: card.minY + 52, width: 240, height: 20), size: 14.5, color: Palette.secondary)
+
+    let testBtn = CGRect(x: card.maxX - 96, y: card.minY + 26, width: 74, height: 38)
+    fillRoundedRect(testBtn, radius: 19, color: Palette.accentSoft)
+    drawText("测试", in: CGRect(x: testBtn.minX, y: testBtn.minY + 9, width: testBtn.width, height: 22), size: 16, weight: .bold, color: Palette.accent, alignment: .center)
+
+    if t > 1.65 {
+        let ok = CGRect(x: card.minX + 20, y: card.minY + 98, width: card.width - 40, height: 54)
+        fillRoundedRect(ok, radius: 16, color: Palette.successSoft)
+        drawText("✓  测试通过：已识别 482916", in: CGRect(x: ok.minX + 16, y: ok.minY + 16, width: ok.width - 32, height: 24), size: 16.5, weight: .bold, color: Palette.success)
+    }
+
+    let unlocked = t > 1.80
+    let nextBtn = CGRect(x: screen.minX + 20, y: card.maxY + 22, width: screen.width - 40, height: 58)
+    fillRoundedRect(nextBtn, radius: 29, color: unlocked ? Palette.accent : Palette.cardElevated)
+    drawText(unlocked ? "下一步  →" : "完成上方测试后继续", in: CGRect(x: nextBtn.minX, y: nextBtn.minY + 17, width: nextBtn.width, height: 24), size: 18, weight: .bold, color: unlocked ? .white : Palette.secondary, alignment: .center)
+
+    let m = easeOutCubic(seg(t, 0.10, 0.48))
+    drawFingerTap(at: CGPoint(x: lerp(screen.midX, testBtn.midX, m), y: lerp(screen.minY + 380, testBtn.midY, m)), tapProgress: seg(t, 0.52, 0.98), alpha: 1.0 - seg(t, 1.25, 1.60))
 }
 
 // MARK: - Ultra-Compact H.265 (HEVC) Writer
@@ -663,6 +606,5 @@ func generateVideo(topic: VideoTopic, outputURL: URL) throws {
 
 let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
 let outDir = root.appendingPathComponent("CodeDrop")
-for topic in [VideoTopic.autoReceive, VideoTopic.zeroJumpCopy] {
-    try generateVideo(topic: topic, outputURL: outDir.appendingPathComponent("\(topic.rawValue).mp4"))
-}
+let topic = VideoTopic.autoReceive
+try generateVideo(topic: topic, outputURL: outDir.appendingPathComponent("\(topic.rawValue).mp4"))

@@ -14,6 +14,7 @@ struct PressFeedbackStyle: ButtonStyle {
 struct FlowButtonStyle: ButtonStyle {
     var tint: Color = DesignTokens.Colors.action
     var foreground: Color = .white
+    var border: Color = .clear
     @Environment(\.isEnabled) private var enabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -24,10 +25,11 @@ struct FlowButtonStyle: ButtonStyle {
             .foregroundStyle(enabled ? foreground : DesignTokens.Colors.secondaryText)
             .padding(.horizontal, 21)
             .padding(.vertical, 8)
-            .frame(minHeight: DesignTokens.Layout.actionHeight)
+            .frame(minHeight: DesignTokens.Layout.primaryHeight)
             .background {
                 Capsule().fill(enabled ? tint : DesignTokens.Colors.ink.opacity(0.08))
                     .overlay { Capsule().fill(.black.opacity(configuration.isPressed ? 0.12 : 0)) }
+                    .overlay { Capsule().strokeBorder(border, lineWidth: 0.85) }
             }
             .contentShape(.capsule)
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
@@ -160,7 +162,7 @@ private struct ServiceVisualIdentity {
     static func resolve(for entry: CapturedCode) -> ServiceVisualIdentity {
         if let rawService = entry.service?.trimmingCharacters(in: .whitespacesAndNewlines), !rawService.isEmpty {
             let lowered = rawService.lowercased()
-            for rule in semanticRules where rule.keywords.contains(where: { lowered.contains($0) }) {
+            for rule in semanticRules where rule.keywords.contains(where: { matches($0, in: lowered) }) {
                 return ServiceVisualIdentity(palette: rule.palette, emblem: .symbol(rule.symbol))
             }
             // Deterministic geometric emblem keyed to service name so the same sender always shares one signature mark.
@@ -175,6 +177,27 @@ private struct ServiceVisualIdentity {
             return ServiceVisualIdentity(palette: indigo, emblem: .symbol("key.horizontal.fill"))
         }
         return ServiceVisualIdentity(palette: azure, emblem: .geometric(.overlappingCards))
+    }
+
+    /// Latin keywords must start a word ("ups" is not in "groups", "chase" is not in "purchase"),
+    /// and short ones must also end it ("ems" is not in "emsisoft"). "bank" and "mail" are common
+    /// suffixes ("Commerzbank", "Hotmail"), and Chinese has no word boundaries.
+    private static func matches(_ keyword: String, in name: String) -> Bool {
+        guard keyword.utf8.allSatisfy({ $0 < 128 }), keyword != "bank", keyword != "mail" else {
+            return name.contains(keyword)
+        }
+        func isWordCharacter(_ character: Character) -> Bool {
+            character.isASCII && (character.isLetter || character.isNumber)
+        }
+        var search = name.startIndex..<name.endIndex
+        while let match = name.range(of: keyword, range: search) {
+            let startsWord = match.lowerBound == name.startIndex
+                || !isWordCharacter(name[name.index(before: match.lowerBound)])
+            let endsWord = match.upperBound == name.endIndex || !isWordCharacter(name[match.upperBound])
+            if startsWord && (endsWord || keyword.count > 3) { return true }
+            search = match.upperBound..<name.endIndex
+        }
+        return false
     }
 
     private static func stableHash(_ text: String) -> UInt64 {

@@ -69,7 +69,6 @@ final class CodeInbox {
     private(set) var copyShortcutVerified = UserDefaults.standard.bool(forKey: CodeInbox.copyShortcutVerifiedKey)
     private(set) var shortcutVersionStatus: ShortcutVersionStatus = .notConfigured
     private(set) var isShortcutUpdateSnoozed = false
-    var isReceiveShortcutReady: Bool { receiveShortcutVerified || latestShortcutCode != nil }
     var isCopyShortcutReady: Bool { copyShortcutVerified && notificationsAllowed }
     var shouldShowHomeShortcutUpdateBanner: Bool {
         shortcutVersionStatus.needsUpdate && !isShortcutUpdateSnoozed
@@ -143,7 +142,8 @@ final class CodeInbox {
                     current = code
                     scheduleExpiration(for: code)
                 } else {
-                    await expire(code)
+                    // The snapshot and AutoFill stores are synchronized once, below.
+                    await expire(code, syncsStores: false)
                 }
             } else {
                 current = nil
@@ -377,6 +377,12 @@ final class CodeInbox {
         return activity.activityState == .active || activity.activityState == .stale
     }
 
+    /// Publishes the clipboard scope to the widget, which copies without launching the app.
+    func refreshWidgetClipboardScope() {
+        guard historyLoaded, WidgetCodeStore.load().localCopyOnly != Self.localCopyOnly else { return }
+        syncWidgetSnapshot(reloadTimeline: false)
+    }
+
     func refreshIslandLayout() async {
         for activity in Activity<CodeActivityAttributes>.activities {
             var state = activity.content.state
@@ -495,7 +501,7 @@ final class CodeInbox {
         history = updatedHistory
         OTPParser.clearTemplates()
         if lastAutomaticActivity?.attributes.codeID == id { lastAutomaticActivity = nil }
-        if copyReceipt?.codeID == id { clearCopyReceipt() }
+        if copyReceipt?.codeID == id || widgetCopyReceipt?.codeID == id { clearCopyReceipt() }
         if current?.id == id {
             expirationTask?.cancel()
             expirationTask = nil
@@ -754,79 +760,6 @@ final class CodeInbox {
         notificationCenter.removeDeliveredNotifications(withIdentifiers: [request.id])
     }
 
-    enum FlowTestOutcome: Equatable {
-        case fullSuccess(testCodeID: String)
-        case shortcutNotResponding(testCodeID: String, liveActivityStarted: Bool)
-        case missingNotifications(testCodeID: String, liveActivityStarted: Bool)
-        case failed(String)
-
-        var testCodeID: String? {
-            switch self {
-            case .fullSuccess(let id),
-                 .shortcutNotResponding(let id, _),
-                 .missingNotifications(let id, _):
-                return id
-            case .failed:
-                return nil
-            }
-        }
-    }
-
-    /// Runs a real end-to-end verification: starts a Live Activity on the Dynamic Island
-    /// and invokes the zero-jump copy notification automation to confirm background clipboard write.
-    func runEndToEndFlowTest(previousTestID: String? = nil) async -> FlowTestOutcome {
-        if let previousTestID {
-            try? await deleteHistory(id: previousTestID)
-        }
-        await refreshSystemStatus()
-
-        let testID = "codedrop-test-\(UUID().uuidString)"
-        let liveActivityStarted: Bool
-        do {
-            liveActivityStarted = try await receive(
-                "【CodeDrop 测试】验证码 482916，用于验证灵动岛与免跳转复制。",
-                fromAutomation: false,
-                id: testID
-            )
-        } catch {
-            return .failed("无法启动测试验证码，请解锁 iPhone 后重试。")
-        }
-
-        guard notificationsAllowed else {
-            return .missingNotifications(testCodeID: testID, liveActivityStarted: liveActivityStarted)
-        }
-
-        do {
-            let requestID = try await requestShortcutCopy(id: testID)
-            var pickedUp = false
-            for _ in 0..<25 {
-                try? await Task.sleep(for: .milliseconds(100))
-                guard let currentRequest = pendingRequest(), currentRequest.id == requestID else {
-                    pickedUp = true
-                    break
-                }
-                if currentRequest.wasRead {
-                    pickedUp = true
-                    break
-                }
-            }
-            if pickedUp {
-                for _ in 0..<15 {
-                    if pendingRequest()?.id != requestID { break }
-                    try? await Task.sleep(for: .milliseconds(80))
-                }
-                markCopyShortcutVerified()
-                return .fullSuccess(testCodeID: testID)
-            }
-            if pendingRequest()?.id == requestID {
-                cancelBackgroundCopy()
-            }
-            return .shortcutNotResponding(testCodeID: testID, liveActivityStarted: liveActivityStarted)
-        } catch {
-            return .shortcutNotResponding(testCodeID: testID, liveActivityStarted: liveActivityStarted)
-        }
-    }
-
     func cleanupFlowTest(id: String?) async {
         guard let id else { return }
         try? await deleteHistory(id: id)
@@ -1043,7 +976,8 @@ final class CodeInbox {
             copiedCodeID: copiedCodeID,
             copiedAt: copiedAt,
             copiedUntil: copiedUntil,
-            zeroJumpCopyReady: isWidgetZeroJumpReady
+            zeroJumpCopyReady: isWidgetZeroJumpReady,
+            localCopyOnly: Self.localCopyOnly
         )
         WidgetCodeStore.save(snapshot)
         if reloadTimeline {
@@ -1081,7 +1015,7 @@ final class CodeInbox {
         }
     }
 
-    private func expire(_ code: CapturedCode) async {
+    private func expire(_ code: CapturedCode, syncsStores: Bool = true) async {
         guard current == nil || current?.id == code.id else { return }
         if copyReceipt?.codeID == code.id { clearCopyReceipt() }
         current = nil
@@ -1089,8 +1023,10 @@ final class CodeInbox {
         cancelBackgroundCopy()
         notificationCenter.removePendingNotificationRequests(withIdentifiers: [code.id])
         notificationCenter.removeDeliveredNotifications(withIdentifiers: [code.id])
-        syncWidgetSnapshot()
-        await AutoFillBridge.sync(history: history)
+        if syncsStores {
+            syncWidgetSnapshot()
+            await AutoFillBridge.sync(history: history)
+        }
         await Self.endActivities(for: [code.id])
     }
 

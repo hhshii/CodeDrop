@@ -45,7 +45,6 @@ SWIFT_SOURCES = [
     "CodeDrop/OTPLexiconAutomaton.swift",
     "CodeDrop/OTPGBDTModel.swift",
     "CodeDrop/OTPCandidateScorer.swift",
-    "CodeDrop/OTPEntityTagger.swift",
     "CodeDrop/CodeHistory.swift",
     "CodeDrop/AppleIntelligenceOTP.swift",
     "Benchmark/SwiftEval/main.swift",

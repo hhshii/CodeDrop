@@ -19,11 +19,6 @@ enum ShortcutGuideTopic: String, CaseIterable, Identifiable {
         }
     }
 
-    var videoCaption: LocalizedStringKey {
-        switch self {
-        case .autoReceive: "演示：添加模板 → 自动化打开开关 → 测试识别"
-        }
-    }
 }
 
 /// Interactive walkthrough video player backed by AVPlayer with tap-to-pause,
@@ -37,7 +32,7 @@ struct GuideVideoCard: View {
     @State private var controller = GuideVideoController()
 
     var body: some View {
-        let cardShape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        let cardShape = RoundedRectangle(cornerRadius: DesignTokens.Layout.cardRadius, style: .continuous)
 
         VStack(spacing: 0) {
             // Video Viewport (3:2 aspect matching 960x640 asset)
@@ -46,7 +41,7 @@ struct GuideVideoCard: View {
                     GuideVideoLayerView(player: player)
                         .aspectRatio(3 / 2, contentMode: .fit)
                 } else {
-                    Color(red: 0.945, green: 0.968, blue: 1.0)
+                    DesignTokens.Colors.accentSoft
                         .aspectRatio(3 / 2, contentMode: .fit)
                         .overlay {
                             ProgressView()
@@ -76,7 +71,7 @@ struct GuideVideoCard: View {
             .accessibilityHint(controller.isPlaying ? "轻点暂停演示视频" : "轻点继续播放演示视频")
 
             // Clean single-row playback control bar
-            HStack(spacing: 12) {
+            HStack(spacing: 6) {
                 Button {
                     controller.togglePlayback()
                 } label: {
@@ -85,6 +80,7 @@ struct GuideVideoCard: View {
                         .foregroundStyle(DesignTokens.Colors.brandAccent)
                         .frame(width: 32, height: 32)
                         .background(DesignTokens.Colors.accentSoft, in: Circle())
+                        .minimumTouchTarget()
                 }
                 .buttonStyle(PressFeedbackStyle())
                 .accessibilityLabel(controller.isPlaying ? "暂停演示视频" : "播放演示视频")
@@ -110,7 +106,17 @@ struct GuideVideoCard: View {
                             }
                     )
                 }
-                .frame(height: 24)
+                .frame(height: DesignTokens.Layout.touchTarget)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("播放进度")
+                .accessibilityValue(Text(verbatim: controller.timeLabel))
+                .accessibilityAdjustableAction { direction in
+                    switch direction {
+                    case .increment: controller.seek(toFraction: min(1, controller.progress + 0.1))
+                    case .decrement: controller.seek(toFraction: max(0, controller.progress - 0.1))
+                    @unknown default: break
+                    }
+                }
 
                 Text(controller.timeLabel)
                     .font(.caption2.monospacedDigit())
@@ -125,12 +131,13 @@ struct GuideVideoCard: View {
                         .foregroundStyle(DesignTokens.Colors.secondaryText)
                         .frame(width: 28, height: 28)
                         .background(DesignTokens.Colors.ink.opacity(0.07), in: Circle())
+                        .minimumTouchTarget()
                 }
                 .buttonStyle(PressFeedbackStyle())
                 .accessibilityLabel("重播演示视频")
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
             .background(DesignTokens.Colors.elevatedSurface)
         }
         .clipShape(cardShape)
@@ -412,13 +419,7 @@ struct InlineShortcutVisualSteps: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(DesignTokens.Colors.elevatedSurface, in: .rect(cornerRadius: 22, style: .continuous))
-        .overlay {
-            if isDark {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
-            }
-        }
+        .cardSurface()
     }
 
     // MARK: - Miniature Screen Mockups

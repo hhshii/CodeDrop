@@ -103,15 +103,15 @@ python3 Training/train.py --model format-33
 
 ### 2. 历史 Core ML `MLWordTagger` 基线评估（`Training/TrainWordTagger.swift`）
 
-早期基于 Create ML `MLWordTagger` + Natural Language `NLTagger` 的实体标注基线工具，保留用于离线对比旧模型 [`CodeDrop/OTPEntities.mlmodel`](../CodeDrop/OTPEntities.mlmodel) 与当前规则/GBDT 管线的表现：
+早期基于 Create ML `MLWordTagger` + Natural Language `NLTagger` 的实体标注基线工具，保留用于离线对比旧模型 [`Training/OTPEntities.mlmodel`](OTPEntities.mlmodel)（已不随 App 打包） 与当前规则/GBDT 管线的表现：
 
 ```sh
 codedrop_tag_train=$(mktemp -d)
 swiftc -swift-version 6 -parse-as-library -module-cache-path "$codedrop_tag_train/cache" \
   Shared/OTPText.swift \
-  CodeDrop/{OTPParser,OTPContextRanker,OTPLexiconAutomaton,OTPGBDTModel,OTPCandidateScorer,OTPEntityTagger,CodeHistory}.swift \
-  Training/TrainWordTagger.swift -o "$codedrop_tag_train/train"
-"$codedrop_tag_train/train" --evaluate Training/templates.json CodeDrop/OTPEntities.mlmodel
+  CodeDrop/{OTPParser,OTPContextRanker,OTPLexiconAutomaton,OTPGBDTModel,OTPCandidateScorer,CodeHistory}.swift \
+  Training/{OTPEntityTagger,TrainWordTagger}.swift -o "$codedrop_tag_train/train"
+"$codedrop_tag_train/train" --evaluate Training/templates.json Training/OTPEntities.mlmodel
 ```
 
 `--evaluate` 仅读取已有 `.mlmodel` 并在全量合成模板上打印对比结果；如需离线重训基线 `.mlmodel`，去掉 `--evaluate` 并指定临时输出路径：

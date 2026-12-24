@@ -44,12 +44,9 @@ struct SetupView: View {
                     Button {
                         activePermissionSheet = .autoFill
                     } label: {
-                        SettingsRow("系统自动填充（无剪贴板）", symbol: "key.fill") {
-                            if inbox.autoFillEnabled {
-                                StatusPill(text: "已开启", positive: true)
-                            } else {
-                                ExternalStatus(text: "未开启")
-                            }
+                        SettingsRow("系统自动填充", symbol: "key.fill") {
+                            DisclosureStatus(text: inbox.autoFillEnabled ? "已开启" : "未开启",
+                                             positive: inbox.autoFillEnabled)
                         }
                     }
                     .buttonStyle(PressFeedbackStyle())
@@ -69,10 +66,7 @@ struct SetupView: View {
                         showingOnboarding = true
                     } label: {
                         SettingsRow("重新查看引导", symbol: "hand.wave.fill") {
-                            Image(systemName: "chevron.forward")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(DesignTokens.Colors.secondaryText)
-                                .accessibilityHidden(true)
+                            DisclosureChevron()
                         }
                     }
                     .buttonStyle(PressFeedbackStyle())
@@ -100,6 +94,7 @@ struct SetupView: View {
                     .tint(DesignTokens.Colors.brandAccent)
                     .frame(minHeight: DesignTokens.Layout.actionHeight)
                     .padding(.vertical, 4)
+                    .onChange(of: localCopyOnly) { inbox.refreshWidgetClipboardScope() }
                 }
             }
 
@@ -123,10 +118,7 @@ struct SetupView: View {
                         SettingsRow("灵动岛停留时长", symbol: "clock") {
                             HStack(spacing: 6) {
                                 Text(duration.label).monospacedDigit()
-                                Image(systemName: "chevron.forward")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(DesignTokens.Colors.secondaryText)
-                                    .accessibilityHidden(true)
+                                DisclosureChevron()
                             }
                             .foregroundStyle(DesignTokens.Colors.brandAccent)
                         }
@@ -152,10 +144,7 @@ struct SetupView: View {
                         SettingsRow("自动收码快捷指令", symbol: "bolt.fill") {
                             HStack(spacing: 6) {
                                 shortcutStatusBadge
-                                Image(systemName: "chevron.forward")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(DesignTokens.Colors.secondaryText)
-                                    .accessibilityHidden(true)
+                                DisclosureChevron()
                             }
                         }
                     }
@@ -166,10 +155,7 @@ struct SetupView: View {
                         ShortcutVisualGuideView()
                     } label: {
                         SettingsRow("图文设置教程", symbol: "book.pages.fill") {
-                            Image(systemName: "chevron.forward")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(DesignTokens.Colors.secondaryText)
-                                .accessibilityHidden(true)
+                            DisclosureChevron()
                         }
                     }
                     .buttonStyle(PressFeedbackStyle())
@@ -319,29 +305,35 @@ private struct PermissionCompactSheet: View {
             .padding(.top, 6)
             .padding(.trailing, 8)
 
-            PermissionFeatureDemoView(kind: kind)
-                .padding(.horizontal, 22)
+            ScrollView {
+                VStack(spacing: 16) {
+                    PermissionFeatureDemoView(kind: kind)
 
-            VStack(spacing: 8) {
-                HStack(spacing: 8) {
-                    Text(title)
-                        .font(.title3.weight(.bold))
-                        .foregroundStyle(DesignTokens.Colors.ink)
+                    VStack(spacing: 8) {
+                        let titleLayout = typeSize.isAccessibilitySize
+                            ? AnyLayout(VStackLayout(spacing: 6))
+                            : AnyLayout(HStackLayout(spacing: 8))
+                        titleLayout {
+                            Text(title)
+                                .font(.title3.weight(.bold))
+                                .foregroundStyle(DesignTokens.Colors.ink)
 
-                    StatusPill(text: statusText, positive: isPositive)
+                            StatusPill(text: statusText, positive: isPositive)
+                        }
+
+                        Text(summary)
+                            .font(.subheadline)
+                            .foregroundStyle(DesignTokens.Colors.secondaryText)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 6)
+                    }
                 }
-
-                Text(summary)
-                    .font(.subheadline)
-                    .foregroundStyle(DesignTokens.Colors.secondaryText)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 6)
+                .padding(.horizontal, 22)
+                .padding(.bottom, 14)
             }
-            .padding(.horizontal, 22)
-            .padding(.top, 16)
-
-            Spacer(minLength: 14)
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicators(.hidden)
 
             Button(action: performPrimaryAction) {
                 Text(actionTitle)
@@ -357,7 +349,7 @@ private struct PermissionCompactSheet: View {
             .padding(.bottom, 8)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .presentationDetents(typeSize.isAccessibilitySize ? [.medium, .large] : [.height(compactHeight)])
+        .presentationDetents(typeSize >= .xxLarge ? [.medium, .large] : [.height(compactHeight)])
         .presentationDragIndicator(.hidden)
         .task { await inbox.refreshSystemStatus() }
         .onChange(of: scenePhase) { _, phase in
@@ -793,11 +785,8 @@ struct AutomationStatusRows: View {
                 present(.liveActivity)
             } label: {
                 SettingsRow("实时活动", symbol: "rectangle.topthird.inset.filled") {
-                    if inbox.liveActivitiesEnabled {
-                        StatusPill(text: "已开启", positive: true)
-                    } else {
-                        ExternalStatus(text: "已关闭")
-                    }
+                    DisclosureStatus(text: inbox.liveActivitiesEnabled ? "已开启" : "已关闭",
+                                     positive: inbox.liveActivitiesEnabled)
                 }
             }
             .buttonStyle(PressFeedbackStyle())
@@ -850,13 +839,7 @@ struct NotificationPermission: View {
             }
         } label: {
             SettingsRow("备用通知", symbol: "bell.badge.fill") {
-                if inbox.notificationStatus == .notDetermined {
-                    ExternalStatus(text: requesting ? "请求中…" : "未开启")
-                } else if inbox.notificationsAllowed {
-                    StatusPill(text: status, positive: true)
-                } else {
-                    ExternalStatus(text: status)
-                }
+                DisclosureStatus(text: requesting ? "请求中…" : status, positive: inbox.notificationsAllowed)
             }
         }
         .buttonStyle(PressFeedbackStyle())
@@ -893,6 +876,12 @@ struct ShortcutSettings: View {
     var body: some View {
         SettingsPage {
             ShortcutVersionStatusCard(inbox: inbox)
+
+            if !ShortcutCatalog.hasAnyTemplate {
+                SettingsSection("手动创建自动化", footer: "当前系统版本不支持直接导入模板，请按上面的步骤在快捷指令中创建。") {
+                    ManualShortcutSetup()
+                }
+            }
 
             SettingsSection(
                 "推荐方案 · 1 条全能自动化",
@@ -946,6 +935,10 @@ private struct ShortcutVersionStatusCard: View {
     let inbox: CodeInbox
     @Environment(\.colorScheme) private var colorScheme
 
+    private var warningStroke: Color {
+        DesignTokens.Colors.warningText.opacity(colorScheme == .dark ? 0.34 : 0.28)
+    }
+
     var body: some View {
         switch inbox.shortcutVersionStatus {
         case .notConfigured:
@@ -986,7 +979,6 @@ private struct ShortcutVersionStatusCard: View {
             }
 
         case .updateAvailable(let flavor, let installed, let latest):
-            let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {
                     Image(systemName: "arrow.triangle.2.circlepath")
@@ -1024,16 +1016,9 @@ private struct ShortcutVersionStatusCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(16)
-            .background(DesignTokens.Colors.elevatedSurface, in: shape)
-            .overlay {
-                shape.strokeBorder(
-                    DesignTokens.Colors.warningText.opacity(colorScheme == .dark ? 0.34 : 0.28),
-                    lineWidth: 1
-                )
-            }
+            .cardSurface(stroke: warningStroke)
 
         case .legacyDuplicateActive(_, let latest, let legacy):
-            let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {
                     Image(systemName: "exclamationmark.triangle.fill")
@@ -1084,13 +1069,7 @@ private struct ShortcutVersionStatusCard: View {
                 }
             }
             .padding(16)
-            .background(DesignTokens.Colors.elevatedSurface, in: shape)
-            .overlay {
-                shape.strokeBorder(
-                    DesignTokens.Colors.warningText.opacity(colorScheme == .dark ? 0.34 : 0.28),
-                    lineWidth: 1
-                )
-            }
+            .cardSurface(stroke: warningStroke)
         }
     }
 }
@@ -1149,7 +1128,6 @@ private struct SettingsSection<Content: View>: View {
 
 private struct SettingsCard<Content: View>: View {
     @ViewBuilder var content: Content
-    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -1157,13 +1135,7 @@ private struct SettingsCard<Content: View>: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 2)
-        .background(DesignTokens.Colors.elevatedSurface, in: .rect(cornerRadius: 22, style: .continuous))
-        .overlay {
-            if colorScheme == .dark {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
-            }
-        }
+        .cardSurface()
     }
 }
 
@@ -1227,25 +1199,27 @@ private struct SettingsLabel: View {
     }
 }
 
+/// Not being set up yet is neutral. Red is reserved for failures.
 private struct StatusPill: View {
     let text: LocalizedStringKey
     let positive: Bool
 
+    private var tint: Color {
+        positive ? DesignTokens.Colors.successText : DesignTokens.Colors.secondaryText
+    }
+
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: positive ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
+            Image(systemName: positive ? "checkmark.circle.fill" : "circle.dashed")
                 .font(.caption2.weight(.semibold))
                 .accessibilityHidden(true)
             Text(text)
                 .font(.caption.weight(.semibold))
         }
-        .foregroundStyle(positive ? DesignTokens.Colors.successText : DesignTokens.Colors.error)
+        .foregroundStyle(tint)
         .padding(.horizontal, 9)
         .padding(.vertical, 4)
-        .background(
-            (positive ? DesignTokens.Colors.successText : DesignTokens.Colors.error).opacity(0.12),
-            in: Capsule()
-        )
+        .background(tint.opacity(0.12), in: Capsule())
     }
 }
 
@@ -1267,14 +1241,31 @@ private struct WarningStatusPill: View {
     }
 }
 
-private struct ExternalStatus: View {
-    let text: LocalizedStringKey
+private struct DisclosureChevron: View {
     var body: some View {
-        HStack(spacing: 4) {
-            Text(text).font(.subheadline)
-            Image(systemName: "arrow.up.right").font(.caption.bold()).accessibilityHidden(true)
+        Image(systemName: "chevron.forward")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(DesignTokens.Colors.secondaryText)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Current value of a row that opens an in-app sheet.
+private struct DisclosureStatus: View {
+    let text: LocalizedStringKey
+    let positive: Bool
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if positive {
+                StatusPill(text: text, positive: true)
+            } else {
+                Text(text)
+                    .font(.subheadline)
+                    .foregroundStyle(DesignTokens.Colors.secondaryText)
+            }
+            DisclosureChevron()
         }
-        .foregroundStyle(DesignTokens.Colors.secondaryText)
     }
 }
 

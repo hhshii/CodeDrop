@@ -31,7 +31,7 @@ EOF
 xcrun --sdk iphonesimulator swiftc -parse-as-library -swift-version 6 -sdk "$sdk" -target arm64-apple-ios26.0-simulator \
   -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker "$work/entitlements.plist" \
   -module-cache-path "$work/cache" Shared/OTPText.swift Shared/CodeActivityAttributes.swift Shared/WidgetCodeStore.swift Shared/AutoFillCodeStore.swift \
-  CodeDrop/{AppleIntelligenceOTP,AutoFillBridge,CodeComposer,CodeHistory,CodeInbox,OTPParser,OTPContextRanker,OTPLexiconAutomaton,OTPGBDTModel,OTPCandidateScorer,OTPEntityTagger,ReceiveCodeIntent,ShortcutVersion}.swift \
+  CodeDrop/{AppleIntelligenceOTP,AutoFillBridge,CodeComposer,CodeHistory,CodeInbox,OTPParser,OTPContextRanker,OTPLexiconAutomaton,OTPGBDTModel,OTPCandidateScorer,ReceiveCodeIntent,ShortcutVersion}.swift \
   Tests/CopyLifecycle/ScenarioApp.swift -o "$app/CopyScenario"
 plutil -create xml1 "$app/Info.plist"
 for pair in "CFBundleIdentifier:$bundle" CFBundleExecutable:CopyScenario CFBundleName:CopyScenario CFBundleVersion:1 CFBundleShortVersionString:1.0 CFBundlePackageType:APPL MinimumOSVersion:26.0; do

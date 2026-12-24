@@ -46,7 +46,7 @@ export function PrivacyPage() {
           title: "4. 本机存储、系统自动填充与历史记录",
           paragraphs: [
             "为了在概览、灵动岛、小组件、系统自动填充扩展（CodeDropAutoFill / ASCredentialProviderExtension）与历史记录中展示近期验证码，CodeDrop 仅在您的设备受保护本地容器与硬件加密的本机专用共享钥匙串（Keychain）中保存近期记录（历史最多 200 条）。系统自动填充可与 Apple 密码、1Password 等密码管理器并存，仅将验证码用于键盘栏直填。每条记录仅包含：提取出的验证码、识别到的来源服务名（如有）、来源类型（快捷指令或手动）以及接收与到期时间。",
-            "通知与短信完整正文绝不会被写入历史记录或持久化存储。您可以随时在「历史」页面向左轻扫删除单条记录，或点击右上角清除按钮一键清空所有历史、自动填充缓存与当前验证码；卸载 App 亦会移除本地数据。",
+            "通知与短信完整正文绝不会被写入历史记录或持久化存储。您可以随时在「全部历史」页面向左轻扫删除单条记录，或点击右上角清除按钮一键清空所有历史、自动填充缓存与当前验证码；卸载 App 亦会移除本地数据。",
           ],
         },
         {
@@ -121,7 +121,7 @@ export function PrivacyPage() {
           title: "4. Local Storage, System AutoFill & History",
           paragraphs: [
             "To surface recent codes across the app, Live Activities, Widgets, and the optional System AutoFill extension (CodeDropAutoFill / ASCredentialProviderExtension), CodeDrop stores recent records strictly on your device using protected local storage and a hardware-encrypted, device-only shared iOS Keychain group (up to 200 history records). System AutoFill coexists with Apple Passwords and 1Password to insert codes directly from the keyboard bar. Each entry contains only the extracted code, optional detected service name, capture source (shortcut or manual), and timestamps.",
-            "Full SMS and notification bodies are never written to history or persisted to disk. You can swipe to delete any individual code or clear all history, AutoFill records, and active codes at any time inside the History tab. Uninstalling the app removes local storage.",
+            "Full SMS and notification bodies are never written to history or persisted to disk. You can swipe to delete any individual code or clear all history, AutoFill records, and active codes at any time in All History. Uninstalling the app removes local storage.",
           ],
         },
         {
@@ -254,7 +254,7 @@ export function PrivacyPage() {
           <div className="flex flex-wrap gap-2.5">
             <a
               href={`mailto:${SITE_CONFIG.supportEmail}?subject=CodeDrop%20Privacy`}
-              className="pressable inline-flex h-10 items-center rounded-full bg-[var(--action)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--action-hover)] no-underline"
+              className="pressable inline-flex min-h-[44px] items-center rounded-full bg-[var(--action-fill)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--action-fill-hover)] no-underline"
             >
               {isZh ? "发送邮件" : "Email Support"}
             </a>
@@ -262,7 +262,7 @@ export function PrivacyPage() {
               href={SITE_CONFIG.issuesUrl}
               target="_blank"
               rel="noreferrer"
-              className="pressable inline-flex h-10 items-center rounded-full border border-[var(--hairline-strong)] px-4 text-[13px] font-medium text-[var(--ink)] hover:border-[var(--action)] no-underline"
+              className="pressable inline-flex min-h-[44px] items-center rounded-full border border-[var(--hairline-strong)] px-4 text-[13px] font-medium text-[var(--ink)] hover:border-[var(--action)] no-underline"
             >
               GitHub Issues
             </a>

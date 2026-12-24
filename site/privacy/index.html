@@ -20,7 +20,10 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script>
       (function () {
-        var t = localStorage.getItem("codedrop-theme");
+        var t = null;
+        try {
+          t = localStorage.getItem("codedrop-theme");
+        } catch (e) {}
         var dark =
           t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches);
         if (dark) document.documentElement.classList.add("dark");

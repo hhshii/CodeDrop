@@ -138,7 +138,7 @@ struct CodeDropCodesWidget: Widget {
             CodeDropWidgetView(entry: entry)
         }
         .configurationDisplayName("验证码")
-        .description("在桌面查看当前有效验证码，点按即可直接复制。")
+        .description("在桌面查看最近的验证码，点按即可直接复制。")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -147,6 +147,11 @@ private struct CodeDropWidgetView: View {
     let entry: CodeDropCodesEntry
     @Environment(\.widgetFamily) private var family
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    /// Tinted and clear Home Screens keep only the alpha channel, so an opaque fill
+    /// behind an opaque label becomes one solid block. Those modes need translucent fills.
+    private var isFullColor: Bool { renderingMode == .fullColor }
 
     var body: some View {
         let recent = entry.recentCodes
@@ -192,7 +197,8 @@ private struct CodeDropWidgetView: View {
     }
 
     private var rowSurface: Color {
-        scheme == .dark
+        guard isFullColor else { return .primary.opacity(0.12) }
+        return scheme == .dark
             ? Color.white.opacity(0.08)
             : Color(red: 242 / 255, green: 242 / 255, blue: 247 / 255)
     }
@@ -285,7 +291,7 @@ private struct CodeDropWidgetView: View {
             HStack(spacing: 14) {
                 CodeActivityMark(size: 46)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("暂无有效验证码")
+                    Text("等待验证码")
                         .font(.headline)
                         .foregroundStyle(primaryInk)
                     if let service = entry.snapshot.latestShortcutService,
@@ -498,11 +504,16 @@ private struct CodeDropWidgetView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
         }
-        .foregroundStyle(copied ? successTint : .white)
+        .foregroundStyle(copied ? successTint : (isFullColor ? Color.white : Color.primary))
         .padding(.horizontal, style.horizontalPadding)
         .padding(.vertical, style.verticalPadding)
         .frame(maxWidth: expands ? .infinity : nil)
-        .background(copied ? successTint.opacity(0.14) : CodeActivityStyle.copyButtonTint, in: Capsule())
+        .background(copyButtonFill(copied: copied), in: Capsule())
         .contentShape(Capsule())
+    }
+
+    private func copyButtonFill(copied: Bool) -> Color {
+        if copied { return successTint.opacity(0.14) }
+        return isFullColor ? CodeActivityStyle.copyButtonTint : .primary.opacity(0.22)
     }
 }

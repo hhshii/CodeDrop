@@ -255,7 +255,7 @@ export function DynamicIslandShowcase() {
     >
       {/* Interactive Surface Switcher */}
       <div
-        role="tablist"
+        role="group"
         aria-label={isZh ? "切换手机预览界面" : "Switch phone preview surface"}
         className="mb-3 inline-flex items-center gap-0.5 rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-surface)]/90 p-1 shadow-2xs"
       >
@@ -265,12 +265,11 @@ export function DynamicIslandShowcase() {
             <button
               key={mode.key}
               type="button"
-              role="tab"
-              aria-selected={selected}
+              aria-pressed={selected}
               onClick={() => handleSelectMode(mode.key)}
-              className={`pressable rounded-full px-3 py-1 text-[12px] font-medium transition-colors cursor-pointer ${
+              className={`pressable min-h-[36px] rounded-full px-3.5 text-[12px] font-medium transition-colors cursor-pointer ${
                 selected
-                  ? "bg-[var(--action)] text-white font-semibold shadow-2xs"
+                  ? "bg-[var(--action-fill)] text-white font-semibold shadow-2xs"
                   : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
               }`}
             >
@@ -337,30 +336,22 @@ export function DynamicIslandShowcase() {
                 {/* Inline Dynamic Island */}
                 <div className="relative z-20 flex flex-col items-center px-2.5 pt-0.5">
                   <div
-                    onClick={() => setIslandExpanded((v) => !v)}
-                    role="button"
-                    tabIndex={isIsland ? 0 : -1}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        setIslandExpanded((v) => !v);
-                      }
-                    }}
-                    aria-label={
-                      isZh
-                        ? islandExpanded
-                          ? "点击收起灵动岛"
-                          : "点击展开灵动岛"
-                        : islandExpanded
-                          ? "Collapse Dynamic Island"
-                          : "Expand Dynamic Island"
-                    }
-                    className={`island-spring relative w-full cursor-pointer select-none overflow-hidden bg-[#060608] text-[#f5f5f7] shadow-[0_12px_28px_-8px_rgba(0,0,0,0.65)] ring-1 ring-white/12 ${
+                    className={`island-spring relative w-full select-none overflow-hidden bg-[#060608] text-[#f5f5f7] shadow-[0_12px_28px_-8px_rgba(0,0,0,0.65)] ring-1 ring-white/12 ${
                       islandExpanded
                         ? "max-w-[292px] sm:max-w-[308px] rounded-[28px] px-3.5 py-2.5"
                         : "max-w-[188px] rounded-full px-3 py-1.5"
                     }`}
                   >
+                    {/* Sits under the content so the copy button is a sibling, not nested */}
+                    <button
+                      type="button"
+                      tabIndex={isIsland ? 0 : -1}
+                      onClick={() => setIslandExpanded((v) => !v)}
+                      aria-expanded={islandExpanded}
+                      aria-label={isZh ? "灵动岛详情" : "Dynamic Island details"}
+                      className="absolute inset-0 cursor-pointer rounded-[inherit] focus-visible:-outline-offset-2"
+                    />
+
                     {/* Subtle optical camera lens dot */}
                     <span
                       aria-hidden="true"
@@ -368,7 +359,7 @@ export function DynamicIslandShowcase() {
                     />
 
                     {islandExpanded ? (
-                      <div>
+                      <div className="pointer-events-none relative">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-1.5 min-w-0">
                             <BrandMark size={19} variant="droplet" className="shrink-0" />
@@ -415,11 +406,8 @@ export function DynamicIslandShowcase() {
                               <button
                                 type="button"
                                 tabIndex={isIsland ? 0 : -1}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleCopy(active);
-                                }}
-                                className="pressable shrink-0 inline-flex items-center justify-center gap-1 rounded-full bg-[#0066d6] hover:bg-[#0b74e8] px-3 py-1.5 text-[12px] font-semibold text-white cursor-pointer"
+                                onClick={() => handleCopy(active)}
+                                className="pressable pointer-events-auto shrink-0 inline-flex items-center justify-center gap-1 rounded-full bg-[#0066d6] hover:bg-[#0b74e8] px-3 py-1.5 text-[12px] font-semibold text-white cursor-pointer"
                                 aria-label={isZh ? "复制验证码" : "Copy verification code"}
                               >
                                 <svg
@@ -442,7 +430,7 @@ export function DynamicIslandShowcase() {
                         </div>
                       </div>
                     ) : (
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="pointer-events-none relative flex items-center justify-between gap-2">
                         <BrandMark size={16} variant="droplet" />
                         {isCopied ? (
                           <span className="flex items-center gap-1 text-[11px] font-semibold text-[#42d97b]">
@@ -516,7 +504,7 @@ export function DynamicIslandShowcase() {
                       className={`pressable mt-3.5 flex h-[40px] w-full items-center justify-center gap-1.5 rounded-full text-[13px] font-semibold text-white cursor-pointer ${
                         isCopied
                           ? "bg-[var(--success)]"
-                          : "bg-[var(--action)] hover:bg-[var(--action-hover)]"
+                          : "bg-[var(--action-fill)] hover:bg-[var(--action-fill-hover)]"
                       }`}
                     >
                       {isCopied ? (
@@ -718,7 +706,7 @@ export function DynamicIslandShowcase() {
                       className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
                         isFilled
                           ? "bg-[var(--success)] text-white"
-                          : "bg-[var(--action)] text-white"
+                          : "bg-[var(--action-fill)] text-white"
                       }`}
                     >
                       {isFilled ? (isZh ? "已填入" : "Filled") : isZh ? "填入" : "Fill"}
@@ -851,7 +839,13 @@ export function DynamicIslandShowcase() {
                         onClick={() => handleCopy(active)}
                         className="pressable rounded-full bg-[#0066d6] px-3 py-1 text-[11.5px] font-semibold text-white cursor-pointer"
                       >
-                        {isCopied ? (isZh ? "已复制" : "Copied") : isZh ? "解锁复制" : "Copy"}
+                        {isCopied
+                          ? isZh
+                            ? "已复制"
+                            : "Copied"
+                          : isZh
+                            ? "解锁复制"
+                            : "Unlock & Copy"}
                       </button>
                     </div>
                   </div>
@@ -933,7 +927,8 @@ export function DynamicIslandShowcase() {
               key={item.id}
               type="button"
               onClick={() => handleSelectSample(idx)}
-              className={`pressable rounded-full px-2.5 py-1 text-[11px] font-medium cursor-pointer ${
+              aria-pressed={idx === activeIndex}
+              className={`pressable min-h-[32px] rounded-full px-3 text-[11px] font-medium cursor-pointer ${
                 idx === activeIndex
                   ? "bg-[var(--soft)] text-[var(--action)] font-semibold"
                   : "bg-[var(--bg-canvas)] text-[var(--ink-secondary)] hover:text-[var(--ink)]"

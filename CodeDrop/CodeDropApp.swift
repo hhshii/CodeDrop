@@ -24,7 +24,6 @@ private struct AppTabs: View {
     @State private var selection = Section.codes
     @AppStorage(OnboardingFlow.completedKey) private var hasCompletedOnboarding = false
     @State private var showingOnboarding = false
-    @State private var pendingCopyID: String?
     @State private var autoCopyHaptic = 0
 
     var body: some View {
@@ -54,16 +53,16 @@ private struct AppTabs: View {
             let codeID = url.lastPathComponent
             guard !codeID.isEmpty, codeID != "/" else { return }
             selection = .codes
-            pendingCopyID = codeID
-        }
-        .task(id: pendingCopyID) {
-            guard let id = pendingCopyID else { return }
-            pendingCopyID = nil
-            do {
-                try await inbox.completeForegroundCopy(id: id)
-                autoCopyHaptic += 1
-            } catch {
-                // Code may already be copied or expired; HomeView shows current state.
+            // An unstructured task on purpose: `.task(id:)` would be cancelled as soon as its
+            // id is consumed, which skips the wait for the scene to become active and makes
+            // the clipboard write fail on a cold launch.
+            Task {
+                do {
+                    try await inbox.completeForegroundCopy(id: codeID)
+                    autoCopyHaptic += 1
+                } catch {
+                    // Code may already be copied or deleted; HomeView shows current state.
+                }
             }
         }
         .sensoryFeedback(.success, trigger: autoCopyHaptic)

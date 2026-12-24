@@ -9,6 +9,11 @@ enum CodeActivityStyle {
     static let onIsland = Color(red: 245 / 255, green: 245 / 255, blue: 247 / 255)
     static let islandSurface = Color.white.opacity(0.10)
     static let islandSuccess = Color(red: 66 / 255, green: 217 / 255, blue: 123 / 255)
+
+    /// `success-text` from DESIGN.md. The dark green is unreadable on a dark Lock Screen banner.
+    static func successText(for scheme: ColorScheme) -> Color {
+        scheme == .dark ? islandSuccess : Color(red: 21 / 255, green: 110 / 255, blue: 59 / 255)
+    }
 }
 
 struct CodeActivityMark: View {
@@ -100,7 +105,7 @@ struct CodeActivityCopyReceipt: View {
         Image(systemName: "checkmark.circle.fill")
             .font(.title2.weight(.semibold))
             .symbolRenderingMode(.hierarchical)
-            .foregroundStyle(dark ? CodeActivityStyle.islandSuccess : Color(red: 21 / 255, green: 110 / 255, blue: 59 / 255))
+            .foregroundStyle(CodeActivityStyle.successText(for: dark ? .dark : .light))
             .frame(width: 36, height: 36)
             .accessibilityHidden(true)
     }
@@ -127,35 +132,16 @@ struct CodeActivityCopyLabel: View {
     }
 }
 
-struct CodeActivityCountdown: View {
-    let expiresAt: Date
-    var staticText: String? = nil
-
-    var body: some View {
-        Group {
-            if let staticText {
-                Text(verbatim: staticText)
-            } else {
-                let now = Date.now
-                Text(timerInterval: now...max(now, expiresAt), countsDown: true)
-            }
-        }
-        .monospacedDigit()
-        .lineLimit(1)
-        .minimumScaleFactor(0.72)
-        .environment(\.layoutDirection, .leftToRight)
-        .accessibilityLabel("剩余可复制时间")
-    }
-}
-
 /// The Lock Screen deliberately takes no code value, including for accessibility.
 struct CodeLockScreenBannerContent<ActionView: View>: View {
     let service: String?
     let expiresAt: Date
     let isStale: Bool
     let isCopied: Bool
-    var staticCountdown: String? = nil
+    /// False where the system can only open the app to copy (before iOS 27).
+    var showsCopyButton = true
     @ViewBuilder let trailingAction: () -> ActionView
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         HStack(spacing: 14) {
@@ -197,9 +183,9 @@ struct CodeLockScreenBannerContent<ActionView: View>: View {
                 } else if isCopied {
                     Label("已复制到剪贴板", systemImage: "checkmark")
                         .font(.subheadline.weight(.medium))
-                        .foregroundStyle(Color(red: 21 / 255, green: 110 / 255, blue: 59 / 255))
+                        .foregroundStyle(CodeActivityStyle.successText(for: scheme))
                 } else {
-                    Text("轻点右侧一键复制")
+                    Text(showsCopyButton ? "轻点右侧一键复制" : "轻点打开 CodeDrop 复制")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -282,7 +268,7 @@ struct CodeIslandCompactTrailingContent: View {
                 .accessibilityLabel("验证码已过期")
         } else if isCopied {
             Image(systemName: "checkmark.circle.fill")
-                .foregroundStyle(CodeActivityStyle.islandAccent)
+                .foregroundStyle(CodeActivityStyle.islandSuccess)
                 .accessibilityLabel("已复制验证码")
         } else if let value = displayCode {
             IslandDigits(value: value, font: .system(.subheadline, design: .rounded, weight: .bold))

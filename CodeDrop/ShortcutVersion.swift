@@ -77,13 +77,6 @@ enum ShortcutVersionStatus: Equatable, Sendable {
         return false
     }
 
-    var hasAttention: Bool {
-        switch self {
-        case .updateAvailable, .legacyDuplicateActive: true
-        case .notConfigured, .upToDate: false
-        }
-    }
-
     var targetVersion: Int {
         switch self {
         case .notConfigured:
@@ -225,10 +218,6 @@ struct ShortcutVersionTracker {
 
     func snoozeUpdateBanner(for targetVersion: Int) {
         defaults.set(targetVersion, forKey: Keys.snoozedUpdateVersion)
-    }
-
-    func clearSnooze() {
-        defaults.removeObject(forKey: Keys.snoozedUpdateVersion)
     }
 
     func dismissLegacyDuplicateNotice() {

@@ -183,7 +183,7 @@ struct HomeView: View {
         ScrollView {
             VStack(spacing: 16) {
                 HomeTelemetryStrip(
-                    zeroJumpReady: inbox.copyShortcutVerified && inbox.notificationsAllowed,
+                    zeroJumpReady: inbox.isCopyShortcutReady,
                     totalCount: inbox.history.count
                 )
                 .padding(.horizontal, DesignTokens.Layout.inset)
@@ -233,6 +233,7 @@ struct HomeView: View {
                     .padding(.horizontal, DesignTokens.Layout.inset)
             }
             .padding(.bottom, 26)
+            .animation(reduceMotion ? nil : DesignTokens.Motion.feedback, value: duplicateNotice)
             .frame(maxWidth: DesignTokens.Layout.column)
             .frame(maxWidth: .infinity)
         }
@@ -317,15 +318,14 @@ private struct HomeTelemetryStrip: View {
                     .frame(width: 6, height: 6)
 
                 Text(zeroJumpReady ? "免跳转复制已就绪" : "本机离线识别")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.caption.weight(.medium))
                     .foregroundStyle(DesignTokens.Colors.secondaryText)
             }
 
             Spacer(minLength: 8)
 
             Text("共 \(totalCount) 条")
-                .font(.system(size: 11, weight: .medium, design: .monospaced))
-                .monospacedDigit()
+                .font(.caption.monospacedDigit())
                 .foregroundStyle(DesignTokens.Colors.secondaryText)
                 .lineLimit(1)
         }
@@ -336,11 +336,8 @@ private struct HomeTelemetryStrip: View {
 
 private struct AllHistoryEntryRow: View {
     let totalCount: Int
-    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
-
         HStack(spacing: 12) {
             Image(systemName: "clock.arrow.circlepath")
                 .font(.system(size: 15, weight: .semibold))
@@ -359,29 +356,22 @@ private struct AllHistoryEntryRow: View {
 
             Spacer(minLength: 6)
 
-            Text(String(format: "%02d", totalCount))
-                .font(.system(size: 12, weight: .semibold, design: .monospaced))
-                .monospacedDigit()
+            Text(verbatim: "\(totalCount)")
+                .font(.caption.weight(.semibold).monospacedDigit())
                 .foregroundStyle(DesignTokens.Colors.secondaryText)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
                 .background(DesignTokens.Colors.tileSurface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
 
-            Image(systemName: "chevron.right")
+            Image(systemName: "chevron.forward")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(DesignTokens.Colors.secondaryText.opacity(0.65))
                 .accessibilityHidden(true)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
-        .background(DesignTokens.Colors.elevatedSurface, in: shape)
-        .overlay {
-            shape.strokeBorder(
-                colorScheme == .dark ? Color.white.opacity(0.08) : Color.black.opacity(0.04),
-                lineWidth: 0.75
-            )
-        }
-        .contentShape(shape)
+        .cardSurface()
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityHint("查看全部历史验证码")
     }
@@ -415,28 +405,17 @@ private struct EmptyWelcomeHero: View {
             VStack(spacing: 10) {
                 Button(action: openSetup) {
                     Label("配置自动收码", systemImage: "bolt.fill")
-                        .font(.headline)
-                        .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 50)
-                        .background(DesignTokens.Colors.action, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
-                        .shadow(color: DesignTokens.Colors.action.opacity(0.24), radius: 10, y: 4)
                 }
-                .buttonStyle(PressFeedbackStyle())
+                .buttonStyle(FlowButtonStyle())
 
                 Button(action: openGuide) {
                     Label("查看图文教程", systemImage: "book.pages")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(DesignTokens.Colors.ink)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 48)
-                        .background(DesignTokens.Colors.elevatedSurface, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 15, style: .continuous)
-                                .strokeBorder(DesignTokens.Colors.tileBorder, lineWidth: 0.85)
-                        }
                 }
-                .buttonStyle(PressFeedbackStyle())
+                .buttonStyle(FlowButtonStyle(tint: DesignTokens.Colors.elevatedSurface,
+                                             foreground: DesignTokens.Colors.ink,
+                                             border: DesignTokens.Colors.tileBorder))
             }
             .padding(.horizontal, DesignTokens.Layout.inset)
             .padding(.top, 22)
@@ -453,9 +432,7 @@ private struct HomeShortcutUpdateBanner: View {
     var body: some View {
         if inbox.shouldShowHomeShortcutUpdateBanner,
            case .updateAvailable(_, let installed, let latest) = inbox.shortcutVersionStatus {
-            let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
-
-            HStack(spacing: 12) {
+            HStack(spacing: 4) {
                 Button(action: openSetup) {
                     HStack(spacing: 12) {
                         Image(systemName: "arrow.triangle.2.circlepath")
@@ -469,22 +446,14 @@ private struct HomeShortcutUpdateBanner: View {
                             .accessibilityHidden(true)
 
                         VStack(alignment: .leading, spacing: 3) {
-                            HStack(spacing: 6) {
-                                Text("快捷指令有新版本")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(DesignTokens.Colors.ink)
-                                Text(verbatim: "v\(installed) → v\(latest)")
-                                    .font(.caption2.weight(.semibold).monospacedDigit())
-                                    .foregroundStyle(DesignTokens.Colors.warningText)
-                                    .padding(.horizontal, 7)
-                                    .padding(.vertical, 2)
-                                    .background(DesignTokens.Colors.warningText.opacity(0.13), in: Capsule())
-                            }
-
-                            Text("旧版仍可兼容使用，轻点升级至最新版模板")
-                                .font(.caption)
-                                .foregroundStyle(DesignTokens.Colors.secondaryText)
+                            Text("快捷指令有新版本")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(DesignTokens.Colors.ink)
                                 .fixedSize(horizontal: false, vertical: true)
+
+                            Text(verbatim: "v\(installed) → v\(latest)")
+                                .font(.caption.weight(.semibold).monospacedDigit())
+                                .foregroundStyle(DesignTokens.Colors.warningText)
                         }
 
                         Spacer(minLength: 4)
@@ -492,12 +461,14 @@ private struct HomeShortcutUpdateBanner: View {
                         Text("去更新")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(DesignTokens.Colors.brandAccent)
+                            .fixedSize()
                     }
+                    .frame(minHeight: DesignTokens.Layout.touchTarget)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressFeedbackStyle())
                 .accessibilityLabel("快捷指令有新版本，从 v\(installed) 升级到 v\(latest)")
-                .accessibilityHint("打开自动收码快捷指令页面更新模板")
+                .accessibilityHint("旧版仍可使用。打开自动收码快捷指令页面更新模板")
 
                 Button {
                     withAnimation(reduceMotion ? nil : DesignTokens.Motion.feedback) {
@@ -509,23 +480,16 @@ private struct HomeShortcutUpdateBanner: View {
                         .foregroundStyle(DesignTokens.Colors.secondaryText)
                         .frame(width: 28, height: 28)
                         .background(DesignTokens.Colors.tileSurface, in: Circle())
-                        .frame(width: 36, height: 36)
-                        .contentShape(Circle())
+                        .minimumTouchTarget()
                 }
                 .buttonStyle(PressFeedbackStyle())
                 .accessibilityLabel("稍后提醒")
                 .accessibilityHint("隐藏首页提示，之后仍可在设置中更新快捷指令")
             }
             .padding(.leading, 14)
-            .padding(.trailing, 8)
-            .padding(.vertical, 10)
-            .background(DesignTokens.Colors.elevatedSurface, in: shape)
-            .overlay {
-                shape.strokeBorder(
-                    DesignTokens.Colors.warningText.opacity(colorScheme == .dark ? 0.32 : 0.24),
-                    lineWidth: 0.9
-                )
-            }
+            .padding(.trailing, 4)
+            .padding(.vertical, 8)
+            .cardSurface(stroke: DesignTokens.Colors.warningText.opacity(colorScheme == .dark ? 0.32 : 0.24))
             .transition(.opacity.combined(with: .scale(scale: 0.97)))
         }
     }
@@ -533,7 +497,6 @@ private struct HomeShortcutUpdateBanner: View {
 
 private struct HomePermissionAttention: View {
     let inbox: CodeInbox
-    @Environment(\.colorScheme) private var colorScheme
 
     private var needsAttention: Bool {
         !inbox.liveActivitiesEnabled || (inbox.notificationStatus != nil && !inbox.notificationsAllowed)
@@ -550,13 +513,7 @@ private struct HomePermissionAttention: View {
                 AutomationStatusRows(inbox: inbox)
                     .padding(.vertical, 2)
                     .padding(.horizontal, 16)
-                    .background(DesignTokens.Colors.elevatedSurface, in: .rect(cornerRadius: 20, style: .continuous))
-                    .overlay {
-                        if colorScheme == .dark {
-                            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
-                        }
-                    }
+                    .cardSurface()
             }
         }
     }

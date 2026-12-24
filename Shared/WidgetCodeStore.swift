@@ -41,10 +41,8 @@ struct WidgetCodeSnapshot: Codable, Equatable, Sendable {
     var copiedAt: Date? = nil
     var copiedUntil: Date? = nil
     var zeroJumpCopyReady: Bool? = nil
-
-    func activeCodes(at date: Date) -> [WidgetCodeItem] {
-        codes.filter { $0.expiresAt > date }
-    }
+    /// Mirrors the app's clipboard setting. The widget extension cannot read the app's UserDefaults.
+    var localCopyOnly: Bool? = nil
 
     func isCopied(_ id: String, at date: Date) -> Bool {
         copiedCodeID == id && (copiedUntil.map { $0 > date } ?? false)

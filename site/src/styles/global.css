@@ -10,7 +10,9 @@
   --ink: #111113;
   --ink-secondary: #5a5a60;
   --action: #0066d6;
-  --action-hover: #0054b4;
+  /* Fill behind white labels. Dark mode keeps the deep blue: white on the dark link blue is only 2.6:1 */
+  --action-fill: #0066d6;
+  --action-fill-hover: #0054b4;
   --soft: #e6f1ff;
   --success: #187a42;
   --success-text: #156e3b;
@@ -44,7 +46,7 @@
   --ink: #f5f5f7;
   --ink-secondary: #9e9ea6;
   --action: #47a3ff;
-  --action-hover: #64b5ff;
+  --action-fill-hover: #0070eb;
   --soft: #132b4a;
   --success: #187a42;
   --success-text: #42d97b;
@@ -98,6 +100,16 @@
     transition:
       background-color 200ms ease,
       color 200ms ease;
+  }
+
+  /* Keep anchored headings clear of the sticky header */
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--action);
+    outline-offset: 2px;
   }
 
   h1,
@@ -304,14 +316,18 @@
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
+  /* Collapsed answers must not be read by screen readers */
+  visibility: hidden;
   transition:
     grid-template-rows 220ms var(--ease-out),
-    opacity 180ms ease;
+    opacity 180ms ease,
+    visibility 220ms;
 }
 
 .faq-panel[data-open="true"] {
   grid-template-rows: 1fr;
   opacity: 1;
+  visibility: visible;
 }
 
 .faq-panel > div {

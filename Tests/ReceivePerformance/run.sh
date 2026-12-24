@@ -27,7 +27,9 @@ build() {
         for optional_shared in Shared/WidgetCodeStore.swift Shared/AutoFillCodeStore.swift; do
             [[ -f "$optional_shared" ]] && cp "$optional_shared" "$work/$side-src/Shared/"
         done
-        cp CodeDrop/{AppleIntelligenceOTP,CodeHistory,CodeInbox,ReceiveCodeIntent}.swift CodeDrop/OTP*.swift CodeDrop/OTPEntities.mlmodel "$work/$side-src/CodeDrop/"
+        cp CodeDrop/{AppleIntelligenceOTP,CodeHistory,CodeInbox,ReceiveCodeIntent}.swift CodeDrop/OTP*.swift "$work/$side-src/CodeDrop/"
+        # Baselines before the GBDT engine still bundle the entity model.
+        [[ -f CodeDrop/OTPEntities.mlmodel ]] && cp CodeDrop/OTPEntities.mlmodel "$work/$side-src/CodeDrop/"
         [[ -f CodeDrop/AutoFillBridge.swift ]] && cp CodeDrop/AutoFillBridge.swift "$work/$side-src/CodeDrop/"
         [[ -f CodeDrop/ShortcutVersion.swift ]] && cp CodeDrop/ShortcutVersion.swift "$work/$side-src/CodeDrop/"
         cd "$work/$side-src"
@@ -36,7 +38,7 @@ build() {
             Shared/*.swift \
             CodeDrop/*.swift \
             "$here/ReceiveBenchmark.swift" -o "$app/ReceiveBenchmark"
-        xcrun coremlcompiler compile CodeDrop/OTPEntities.mlmodel "$app" > /dev/null
+        [[ ! -f CodeDrop/OTPEntities.mlmodel ]] || xcrun coremlcompiler compile CodeDrop/OTPEntities.mlmodel "$app" > /dev/null
     )
     plutil -create xml1 "$app/Info.plist"
     for pair in "CFBundleIdentifier:$id" CFBundleExecutable:ReceiveBenchmark CFBundleName:ReceiveBenchmark \

@@ -29,12 +29,29 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
+// localStorage throws when the browser blocks site data; the page must still render.
+function readPreference(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function savePreference(key: string, value: string) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // The choice still applies to this visit.
+  }
+}
+
 function detectInitialLang(): Lang {
   if (typeof window === "undefined") return "zh";
   const params = new URLSearchParams(window.location.search);
   const queryLang = params.get("lang");
   if (queryLang === "en" || queryLang === "zh") return queryLang;
-  const saved = window.localStorage.getItem("codedrop-lang");
+  const saved = readPreference("codedrop-lang");
   if (saved === "en" || saved === "zh") return saved;
   const nav = window.navigator.language.toLowerCase();
   return nav.startsWith("zh") ? "zh" : "en";
@@ -51,7 +68,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const setLang = (next: Lang) => {
     setLangState(next);
-    window.localStorage.setItem("codedrop-lang", next);
+    savePreference("codedrop-lang", next);
   };
 
   const toggleLang = () => setLang(lang === "zh" ? "en" : "zh");
@@ -59,7 +76,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const toggleTheme = () => {
     setTheme((prev) => {
       const next: Theme = prev === "dark" ? "light" : "dark";
-      window.localStorage.setItem("codedrop-theme", next);
+      savePreference("codedrop-theme", next);
       document.documentElement.classList.toggle("dark", next === "dark");
       return next;
     });
@@ -83,7 +100,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = (event: MediaQueryListEvent) => {
-      if (!window.localStorage.getItem("codedrop-theme")) {
+      if (!readPreference("codedrop-theme")) {
         const next: Theme = event.matches ? "dark" : "light";
         setTheme(next);
         document.documentElement.classList.toggle("dark", next === "dark");

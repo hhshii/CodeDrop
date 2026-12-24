@@ -94,7 +94,7 @@ export function SupportPage() {
         },
         {
           q: "如何调整灵动岛停留时长、删除单条记录或清空历史？",
-          a: "前往「设置 → 灵动岛与实时活动 → 灵动岛停留时长」，可选择 9 档预设或自定义 30 秒至 60 分钟；到期后实时活动会自动收起，App 内与历史记录仍可随时复制。在底部「历史」页向左轻扫可删除单条记录，点右上角清除按钮可一键清空全部历史、自动填充缓存与当前验证码。",
+          a: "前往「设置 → 灵动岛与实时活动 → 灵动岛停留时长」，可选择 9 档预设或自定义 30 秒至 60 分钟；到期后实时活动会自动收起，App 内与历史记录仍可随时复制。在首页打开「全部历史」，向左轻扫可删除单条记录，点右上角清空按钮可一键清空全部历史、自动填充缓存与当前验证码。",
         },
       ]
     : [
@@ -124,7 +124,7 @@ export function SupportPage() {
         },
         {
           q: "How do I change Live Activity duration or clear history?",
-          a: "Open Settings → Dynamic Island & Live Activities → Live Activity Duration for 9 presets or custom 30s–60m timers; codes dismiss automatically from Dynamic Island when the timer ends while remaining available in-app. In History, swipe left to delete one record or tap Clear to remove all history, AutoFill cache, and active codes.",
+          a: "Open Settings → Dynamic Island & Live Activities → Live Activity Duration for 9 presets or custom 30s–60m timers; codes dismiss automatically from Dynamic Island when the timer ends while remaining available in-app. Open All History from the home screen, then swipe left to delete one record or tap Clear to remove all history, AutoFill cache, and active codes.",
         },
       ];
 
@@ -184,6 +184,7 @@ export function SupportPage() {
                     type="button"
                     onClick={() => setOpenIndex(isOpen ? null : idx)}
                     aria-expanded={isOpen}
+                    aria-controls={`faq-${idx}`}
                     className="flex w-full items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5 text-left cursor-pointer hover:bg-[var(--bg-canvas)]/50 transition-colors"
                   >
                     <span className="text-[14px] sm:text-[15px] font-semibold text-[var(--ink)]">
@@ -205,7 +206,11 @@ export function SupportPage() {
                       <path d="m6 9 6 6 6-6" />
                     </svg>
                   </button>
-                  <div className="faq-panel" data-open={isOpen ? "true" : "false"}>
+                  <div
+                    id={`faq-${idx}`}
+                    className="faq-panel"
+                    data-open={isOpen ? "true" : "false"}
+                  >
                     <div>
                       <div className="px-4 pb-4 sm:px-6 sm:pb-5 pt-0 text-[14px] leading-[1.75] text-[var(--ink-secondary)]">
                         {item.a}
@@ -264,7 +269,7 @@ export function SupportPage() {
             <div className="mt-5 flex flex-wrap gap-2.5">
               <a
                 href={`mailto:${SITE_CONFIG.supportEmail}?subject=CodeDrop%20Support`}
-                className="pressable inline-flex h-10 items-center rounded-full bg-[var(--action)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--action-hover)] no-underline"
+                className="pressable inline-flex min-h-[44px] items-center rounded-full bg-[var(--action-fill)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--action-fill-hover)] no-underline"
               >
                 {SITE_CONFIG.supportEmail}
               </a>
@@ -272,7 +277,7 @@ export function SupportPage() {
                 href={SITE_CONFIG.issuesUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="pressable inline-flex h-10 items-center rounded-full border border-[var(--hairline-strong)] px-4 text-[13px] font-medium text-[var(--ink)] hover:border-[var(--action)] no-underline"
+                className="pressable inline-flex min-h-[44px] items-center rounded-full border border-[var(--hairline-strong)] px-4 text-[13px] font-medium text-[var(--ink)] hover:border-[var(--action)] no-underline"
               >
                 GitHub Issues
               </a>

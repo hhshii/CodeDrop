@@ -18,7 +18,8 @@ struct CodeDropActivity: Widget {
                 service: context.state.service,
                 expiresAt: context.state.expiresAt,
                 isStale: context.isStale,
-                isCopied: context.state.copied == true
+                isCopied: context.state.copied == true,
+                showsCopyButton: Self.canCopyInPlace(context.state)
             ) {
                 if #available(iOS 27.0, *), context.state.backgroundCopyEnabled == true {
                     CopyButton(codeID: context.attributes.codeID)
@@ -76,6 +77,11 @@ struct CodeDropActivity: Widget {
             .keylineTint(CodeActivityStyle.islandAccent.opacity(0.65))
             .widgetURL(URL(string: "codedrop://copy/\(context.attributes.codeID)"))
         }
+    }
+
+    private static func canCopyInPlace(_ state: CodeActivityAttributes.ContentState) -> Bool {
+        if #available(iOS 27.0, *) { return state.backgroundCopyEnabled == true }
+        return false
     }
 }
 

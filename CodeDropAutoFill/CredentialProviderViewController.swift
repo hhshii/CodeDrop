@@ -363,13 +363,15 @@ private struct SearchField: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(AutoFillTheme.secondary)
-                        .frame(minWidth: 32, minHeight: 32)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("清除搜索")
             }
         }
-        .padding(.horizontal, 12)
+        .padding(.leading, 12)
+        .padding(.trailing, text.isEmpty ? 12 : 0)
         .frame(minHeight: 44)
         .background(AutoFillTheme.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay {

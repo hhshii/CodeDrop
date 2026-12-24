@@ -9,7 +9,7 @@
 		ACBF1D66DCB541EDA114F001 /* ShortcutTemplates in Resources */ = {isa = PBXBuildFile; fileRef = ACBF1D66DCB541EDA114F002 /* ShortcutTemplates */; };
 		5C0316A90CE94340B47F504D /* CodeComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0316A90CE94340B47F504E /* CodeComposer.swift */; };
 		71AA526246D2448DA793BA10 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 71AA526246D2448DA793BA11 /* AppIcon.icon */; };
-		C21FD82B01E2494880D2FABC /* RippleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494880D2FABD /* RippleView.swift */; };
+		C21FD82B01E2494880D2FABC /* WaterField.swift in Sources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494880D2FABD /* WaterField.swift */; };
 		C21FD82B01E2494880D2ED01 /* ShortcutSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494880D2ED02 /* ShortcutSetup.swift */; };
 		C21FD82B01E2494883040001 /* ShortcutVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494883040002 /* ShortcutVersion.swift */; };
 		C21FD82B01E2494880D2AA01 /* FlowControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494880D2AA02 /* FlowControls.swift */; };
@@ -100,14 +100,12 @@
 		C21FD82B01E2494882A0B001 /* CodeDropMessages-pt.shortcut in Resources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494882A0B002 /* CodeDropMessages-pt.shortcut */; };
 		C21FD82B01E2494882A0C001 /* CodeDropMessages-ru.shortcut in Resources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494882A0C002 /* CodeDropMessages-ru.shortcut */; };
 		C21FD82B01E2494882A0D001 /* CodeDropMessages-ar.shortcut in Resources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494882A0D002 /* CodeDropMessages-ar.shortcut */; };
+		C21FD82B01E2494885010001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494885010002 /* PrivacyInfo.xcprivacy */; };
+		C21FD82B01E2494885020001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494885020002 /* PrivacyInfo.xcprivacy */; };
 		C21FD82B01E2494884010001 /* GuideAutoReceive.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494884010002 /* GuideAutoReceive.mp4 */; };
 		000000000000000000000064 /* OTPText.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = 000000000000000000000054 /* OTPText.swift */;
-		};
-		000000000000000000000065 /* OTPEntityTagger.swift in Sources */ = {
-			isa = PBXBuildFile;
-			fileRef = 000000000000000000000055 /* OTPEntityTagger.swift */;
 		};
 		00000000000000000000006A /* AppleIntelligenceOTP.swift in Sources */ = {
 			isa = PBXBuildFile;
@@ -207,7 +205,7 @@
 		ACBF1D66DCB541EDA114F002 /* ShortcutTemplates */ = {isa = PBXFileReference; lastKnownFileType = folder; path = ShortcutTemplates; sourceTree = "<group>"; };
 		5C0316A90CE94340B47F504E /* CodeComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeComposer.swift; sourceTree = "<group>"; };
 		71AA526246D2448DA793BA11 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
-		C21FD82B01E2494880D2FABD /* RippleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RippleView.swift; sourceTree = "<group>"; };
+		C21FD82B01E2494880D2FABD /* WaterField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterField.swift; sourceTree = "<group>"; };
 		C21FD82B01E2494880D2ED02 /* ShortcutSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutSetup.swift; sourceTree = "<group>"; };
 		C21FD82B01E2494883040002 /* ShortcutVersion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutVersion.swift; sourceTree = "<group>"; };
 		C21FD82B01E2494880D2AA02 /* FlowControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowControls.swift; sourceTree = "<group>"; };
@@ -325,18 +323,13 @@
 		C21FD82B01E2494882A0B002 /* CodeDropMessages-pt.shortcut */ = {isa = PBXFileReference; lastKnownFileType = file; path = "CodeDropMessages-pt.shortcut"; sourceTree = "<group>"; };
 		C21FD82B01E2494882A0C002 /* CodeDropMessages-ru.shortcut */ = {isa = PBXFileReference; lastKnownFileType = file; path = "CodeDropMessages-ru.shortcut"; sourceTree = "<group>"; };
 		C21FD82B01E2494882A0D002 /* CodeDropMessages-ar.shortcut */ = {isa = PBXFileReference; lastKnownFileType = file; path = "CodeDropMessages-ar.shortcut"; sourceTree = "<group>"; };
+		C21FD82B01E2494885010002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		C21FD82B01E2494885020002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		C21FD82B01E2494884010002 /* GuideAutoReceive.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "GuideAutoReceive.mp4"; sourceTree = "<group>"; };
-		C21FD82B01E2494884020002 /* GuideZeroJumpCopy.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "GuideZeroJumpCopy.mp4"; sourceTree = "<group>"; };
 		000000000000000000000054 /* OTPText.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = OTPText.swift;
-			sourceTree = "<group>";
-		};
-		000000000000000000000055 /* OTPEntityTagger.swift */ = {
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = OTPEntityTagger.swift;
 			sourceTree = "<group>";
 		};
 		00000000000000000000005A /* AppleIntelligenceOTP.swift */ = {
@@ -373,12 +366,6 @@
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = ClipboardIntents.swift;
-			sourceTree = "<group>";
-		};
-		000000000000000000000058 /* OTPEntities.mlmodel */ = {
-			isa = PBXFileReference;
-			lastKnownFileType = file.mlmodel;
-			path = OTPEntities.mlmodel;
 			sourceTree = "<group>";
 		};
 		000000000000000000000059 /* CodeDropBackgroundCopy.shortcut */ = {
@@ -436,7 +423,7 @@
 			children = (
 				000000000000000000000001 /* CodeDropApp.swift */,
 				000000000000000000000074 /* DesignTokens.swift */,
-				C21FD82B01E2494880D2FABD /* RippleView.swift */,
+				C21FD82B01E2494880D2FABD /* WaterField.swift */,
 				C21FD82B01E2494880D2ED02 /* ShortcutSetup.swift */,
 				C21FD82B01E2494883040002 /* ShortcutVersion.swift */,
 				C21FD82B01E2494880D2AA02 /* FlowControls.swift */,
@@ -453,13 +440,11 @@
 				000000000000000000000059 /* CodeDropBackgroundCopy.shortcut */,
 				00000000000000000000005B /* CodeDropExpiry.shortcut */,
 				ACBF1D66DCB541EDA114F002 /* ShortcutTemplates */,
-				000000000000000000000058 /* OTPEntities.mlmodel */,
 				000000000000000000000057 /* ClipboardIntents.swift */,
 				000000000000000000000056 /* OTPContextRanker.swift */,
 				00000000000000000000005C /* OTPLexiconAutomaton.swift */,
 				00000000000000000000005D /* OTPGBDTModel.swift */,
 				00000000000000000000005E /* OTPCandidateScorer.swift */,
-				000000000000000000000055 /* OTPEntityTagger.swift */,
 				00000000000000000000005A /* AppleIntelligenceOTP.swift */,
 				000000000000000000000006 /* CodeInbox.swift */,
 				AF0020260000000000000002 /* AutoFillBridge.swift */,
@@ -482,7 +467,7 @@
 				C21FD82B01E2494882A0C002 /* CodeDropMessages-ru.shortcut */,
 				C21FD82B01E2494882A0D002 /* CodeDropMessages-ar.shortcut */,
 				C21FD82B01E2494884010002 /* GuideAutoReceive.mp4 */,
-				C21FD82B01E2494884020002 /* GuideZeroJumpCopy.mp4 */,
+				C21FD82B01E2494885010002 /* PrivacyInfo.xcprivacy */,
 			);
 			sourceTree = "<group>";
 			path = CodeDrop;
@@ -506,6 +491,7 @@
 				00000000000000000000000A /* CodeDropActivity.swift */,
 				C21FD82B01E2494883020002 /* CodeDropWidget.swift */,
 				00000000000000000000000C /* Info.plist */,
+				C21FD82B01E2494885020002 /* PrivacyInfo.xcprivacy */,
 			);
 			sourceTree = "<group>";
 			path = CodeDropActivity;
@@ -617,7 +603,9 @@
 		000000000000000000000072 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = ();
+			files = (
+				C21FD82B01E2494885020001 /* PrivacyInfo.xcprivacy in Resources */,
+			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		AF0020260000000000000022 /* Resources */ = {
@@ -634,6 +622,7 @@
 				71AA526246D2448DA793BA10 /* AppIcon.icon in Resources */,
 				ACBF1D66DCB541EDA114F001 /* ShortcutTemplates in Resources */,
 				C21FD82B01E2494884010001 /* GuideAutoReceive.mp4 in Resources */,
+				C21FD82B01E2494885010001 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -646,7 +635,7 @@
 			files = (
 				000000000000000000000014 /* CodeDropApp.swift in Sources */,
 				000000000000000000000073 /* DesignTokens.swift in Sources */,
-				C21FD82B01E2494880D2FABC /* RippleView.swift in Sources */,
+				C21FD82B01E2494880D2FABC /* WaterField.swift in Sources */,
 				C21FD82B01E2494880D2ED01 /* ShortcutSetup.swift in Sources */,
 				C21FD82B01E2494883040001 /* ShortcutVersion.swift in Sources */,
 				C21FD82B01E2494880D2AA01 /* FlowControls.swift in Sources */,
@@ -665,7 +654,6 @@
 				000000000000000000000078 /* OTPLexiconAutomaton.swift in Sources */,
 				00000000000000000000006C /* OTPGBDTModel.swift in Sources */,
 				00000000000000000000006D /* OTPCandidateScorer.swift in Sources */,
-				000000000000000000000065 /* OTPEntityTagger.swift in Sources */,
 				00000000000000000000006A /* AppleIntelligenceOTP.swift in Sources */,
 				000000000000000000000064 /* OTPText.swift in Sources */,
 				000000000000000000000019 /* CodeInbox.swift in Sources */,

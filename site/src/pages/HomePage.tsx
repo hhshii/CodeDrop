@@ -320,7 +320,7 @@ export function HomePage() {
                   <div className="text-[17px] sm:text-[18px] font-bold text-[var(--ink)] font-code">
                     {"< 2 µs"}
                   </div>
-                  <div className="mt-0.5 text-[11px] sm:text-[12px] text-[var(--ink-secondary)]">
+                  <div className="mt-0.5 text-[12px] text-[var(--ink-secondary)]">
                     {isZh ? "本机识别打分" : "On-device scoring"}
                   </div>
                 </div>
@@ -328,7 +328,7 @@ export function HomePage() {
                   <div className="text-[17px] sm:text-[18px] font-bold text-[var(--ink)] font-code">
                     0 KB
                   </div>
-                  <div className="mt-0.5 text-[11px] sm:text-[12px] text-[var(--ink-secondary)]">
+                  <div className="mt-0.5 text-[12px] text-[var(--ink-secondary)]">
                     {isZh ? "数据上传" : "Data uploaded"}
                   </div>
                 </div>
@@ -336,7 +336,7 @@ export function HomePage() {
                   <div className="text-[17px] sm:text-[18px] font-bold text-[var(--ink)] font-code">
                     45 s
                   </div>
-                  <div className="mt-0.5 text-[11px] sm:text-[12px] text-[var(--ink-secondary)]">
+                  <div className="mt-0.5 text-[12px] text-[var(--ink-secondary)]">
                     {isZh ? "剪贴板自动清除" : "Clipboard expiry"}
                   </div>
                 </div>
@@ -344,7 +344,7 @@ export function HomePage() {
                   <div className="text-[17px] sm:text-[18px] font-bold text-[var(--ink)] font-code">
                     28+
                   </div>
-                  <div className="mt-0.5 text-[11px] sm:text-[12px] text-[var(--ink-secondary)]">
+                  <div className="mt-0.5 text-[12px] text-[var(--ink-secondary)]">
                     {isZh ? "种语言识别" : "Languages"}
                   </div>
                 </div>
@@ -469,13 +469,13 @@ export function HomePage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 lg:min-w-[420px]">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 lg:min-w-[460px]">
                 {engineStats.map((stat) => (
                   <div
                     key={stat.label}
                     className="rounded-2xl border border-[var(--hairline)] bg-[var(--bg-canvas)] px-3.5 py-3"
                   >
-                    <div className="font-code text-[16px] sm:text-[17px] font-bold text-[var(--ink)]">
+                    <div className="font-code whitespace-nowrap text-[16px] font-bold text-[var(--ink)]">
                       {stat.value}
                     </div>
                     <div className="mt-0.5 text-[11px] text-[var(--ink-secondary)]">
@@ -542,7 +542,7 @@ export function HomePage() {
                 <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap gap-2.5 sm:gap-3">
                   <a
                     href="/privacy/"
-                    className="pressable inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[var(--action)] px-5 text-[14px] font-semibold text-white hover:bg-[var(--action-hover)] no-underline"
+                    className="pressable inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[var(--action-fill)] px-5 text-[14px] font-semibold text-white hover:bg-[var(--action-fill-hover)] no-underline"
                   >
                     <span>{isZh ? "阅读完整隐私政策" : "Read Full Privacy Policy"}</span>
                   </a>
@@ -595,7 +595,7 @@ export function HomePage() {
                   href={SITE_CONFIG.appStoreUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="pressable inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-full bg-[var(--action)] px-6 py-2.5 text-[14px] sm:text-[15px] font-semibold text-white hover:bg-[var(--action-hover)] no-underline"
+                  className="pressable inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-full bg-[var(--action-fill)] px-6 py-2.5 text-[14px] sm:text-[15px] font-semibold text-white hover:bg-[var(--action-fill-hover)] no-underline"
                 >
                   {isZh ? "在 App Store 获取 CodeDrop" : "Get CodeDrop on the App Store"}
                 </a>
@@ -604,7 +604,7 @@ export function HomePage() {
                   href={SITE_CONFIG.githubUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="pressable inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[var(--action)] px-6 py-2.5 text-center text-[14px] sm:text-[15px] font-semibold text-white hover:bg-[var(--action-hover)] no-underline"
+                  className="pressable inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[var(--action-fill)] px-6 py-2.5 text-center text-[14px] sm:text-[15px] font-semibold text-white hover:bg-[var(--action-fill-hover)] no-underline"
                 >
                   <span>
                     {isZh

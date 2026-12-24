@@ -33,16 +33,52 @@ enum DesignTokens {
     enum Layout {
         static let column: CGFloat = 560
         static let inset: CGFloat = 20
+        /// Minimum height of a settings row.
         static let actionHeight: CGFloat = 52
+        /// Minimum height of a full-width primary button.
+        static let primaryHeight: CGFloat = 54
         static let touchTarget: CGFloat = 44
+        /// Shared corner radius for grouped cards on every screen.
+        static let cardRadius: CGFloat = 22
     }
 
     enum Motion {
         static let press = Animation.snappy(duration: 0.12, extraBounce: 0)
         static let feedback = Animation.smooth(duration: 0.20)
         static let spatial = Animation.spring(duration: 0.36, bounce: 0.08)
-        static let mechanicalFlip = Animation.spring(duration: 0.34, bounce: 0.14)
         static let confirmSweep = Animation.timingCurve(0.23, 1.0, 0.32, 1.0, duration: 0.24)
+    }
+}
+
+/// The one card treatment used by Home, Settings, onboarding and the guide, so
+/// fill, corner radius and hairline cannot drift apart between screens.
+private struct CardSurface: ViewModifier {
+    let radius: CGFloat
+    let stroke: Color?
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        let hairline = colorScheme == .dark ? Color.white.opacity(0.08) : Color.black.opacity(0.04)
+        content
+            .background(DesignTokens.Colors.elevatedSurface, in: shape)
+            .overlay {
+                shape
+                    .strokeBorder(stroke ?? hairline, lineWidth: stroke == nil ? 0.75 : 1)
+                    .allowsHitTesting(false)
+            }
+    }
+}
+
+extension View {
+    func cardSurface(radius: CGFloat = DesignTokens.Layout.cardRadius, stroke: Color? = nil) -> some View {
+        modifier(CardSurface(radius: radius, stroke: stroke))
+    }
+
+    /// Keeps a compact control visually small while meeting the 44 pt touch target.
+    func minimumTouchTarget() -> some View {
+        frame(minWidth: DesignTokens.Layout.touchTarget, minHeight: DesignTokens.Layout.touchTarget)
+            .contentShape(Rectangle())
     }
 }
 

@@ -37,7 +37,7 @@ struct WidgetCopyIntent: AppIntent {
         }
 
         let now = Date.now
-        if writeToClipboard(code.value) {
+        if writeToClipboard(code.value, localOnly: snapshot.localCopyOnly ?? true) {
             if let old = SharedClipboardRequestStore.load() {
                 SharedClipboardRequestStore.clear()
                 let center = UNUserNotificationCenter.current()
@@ -131,14 +131,14 @@ struct WidgetCopyIntent: AppIntent {
 
     #if CODEDROP_WIDGET
     @MainActor
-    private func writeToClipboard(_ value: String) -> Bool {
+    private func writeToClipboard(_ value: String, localOnly: Bool) -> Bool {
         let markerType = "app.fawen.codedrop.copy-receipt"
         let marker = Data(UUID().uuidString.utf8)
         let pasteboard = UIPasteboard.general
         let expiration = Date.now.addingTimeInterval(45)
         pasteboard.setItems(
             [[UTType.plainText.identifier: value, markerType: marker]],
-            options: [.localOnly: true, .expirationDate: expiration]
+            options: [.localOnly: localOnly, .expirationDate: expiration]
         )
         return pasteboard.data(forPasteboardType: markerType) == marker
     }

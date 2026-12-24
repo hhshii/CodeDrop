@@ -14,7 +14,7 @@ struct IslandLayoutSelector: View {
             choice(.inline, title: "并排", detail: "紧凑完整显示", sample: "482916")
         }
         .padding(5)
-        .background(DesignTokens.Colors.elevatedSurface, in: .rect(cornerRadius: 22, style: .continuous))
+        .background(DesignTokens.Colors.elevatedSurface, in: .rect(cornerRadius: DesignTokens.Layout.cardRadius, style: .continuous))
         .animation(reduceMotion ? nil : DesignTokens.Motion.spatial, value: selection)
         .sensoryFeedback(.selection, trigger: selection)
         .accessibilityElement(children: .contain)
@@ -59,7 +59,7 @@ struct IslandLayoutSelector: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
                 if selected {
-                    RoundedRectangle(cornerRadius: 15, style: .continuous)
+                    RoundedRectangle(cornerRadius: DesignTokens.Layout.cardRadius - 5, style: .continuous)
                         .fill(DesignTokens.Colors.accentSoft)
                         .matchedGeometryEffect(id: "style", in: highlight)
                 }

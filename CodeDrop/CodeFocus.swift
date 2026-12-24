@@ -100,18 +100,18 @@ private struct HeroSplitFlapCard: View {
 
                 Spacer(minLength: 6)
 
-                Text(sourceTag)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(isCopied ? DesignTokens.Colors.successText : DesignTokens.Colors.secondaryText)
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 5)
-                    .background(
-                        isCopied
-                            ? DesignTokens.Colors.success.opacity(colorScheme == .dark ? 0.22 : 0.12)
-                            : DesignTokens.Colors.tileSurface,
-                        in: RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    )
-                    .fixedSize()
+                if !typeSize.isAccessibilitySize {
+                    Text(sourceTag)
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(DesignTokens.Colors.secondaryText)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 5)
+                        .background(
+                            DesignTokens.Colors.tileSurface,
+                            in: RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        )
+                        .fixedSize()
+                }
             }
 
             // Primary focal element: 3D Kinetic Split-Flap digit tiles
@@ -430,7 +430,7 @@ private struct KineticCopyButton: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 15, style: .continuous)
+        let shape = Capsule()
 
         Button(action: action) {
             ZStack {
@@ -439,11 +439,11 @@ private struct KineticCopyButton: View {
                     Image(systemName: "doc.on.doc")
                         .font(.subheadline.weight(.semibold))
                     Text("复制验证码")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.headline)
                 }
                 .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .frame(height: 50)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: DesignTokens.Layout.primaryHeight)
                 .background(DesignTokens.Colors.action, in: shape)
 
                 // Confirmed Sweep Layer (System Green clipped left-to-right via Animatable Shape)
@@ -451,11 +451,11 @@ private struct KineticCopyButton: View {
                     Image(systemName: "checkmark")
                         .font(.subheadline.weight(.bold))
                     Text("已写入剪贴板")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.headline)
                 }
                 .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .frame(height: 50)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: DesignTokens.Layout.primaryHeight)
                 .background(DesignTokens.Colors.success, in: shape)
                 .clipShape(HorizontalRevealClip(progress: isCopied ? 1 : 0))
             }
@@ -495,20 +495,18 @@ private struct RecentCodesSection: View {
     let copy: (CapturedCode) -> Void
     let delete: (CapturedCode) -> Void
 
-    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
-
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Text("近期验证码")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(DesignTokens.Colors.secondaryText)
 
-                Text(String(format: "%02d", allRecentCount))
-                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                Text(verbatim: "\(allRecentCount)")
+                    .font(.caption2.weight(.semibold).monospacedDigit())
                     .foregroundStyle(DesignTokens.Colors.secondaryText)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
@@ -526,13 +524,14 @@ private struct RecentCodesSection: View {
                         }
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(DesignTokens.Colors.brandAccent)
-                        .frame(minHeight: 32)
-                        .contentShape(Rectangle())
+                        .minimumTouchTarget()
                     }
                     .buttonStyle(PressFeedbackStyle())
                 }
             }
             .padding(.horizontal, 4)
+            // Absorb the extra touch height so the header keeps its visual rhythm.
+            .padding(.vertical, canToggleExpand ? -8 : 0)
 
             VStack(spacing: 0) {
                 ForEach(Array(visibleEntries.enumerated()), id: \.element.id) { idx, entry in
@@ -556,18 +555,13 @@ private struct RecentCodesSection: View {
 
                     if idx < visibleEntries.count - 1 {
                         Divider()
-                            .padding(.leading, 60)
+                            .overlay(DesignTokens.Colors.hairline)
+                            .padding(.leading, typeSize.isAccessibilitySize ? 14 : 60)
                     }
                 }
             }
-            .background(DesignTokens.Colors.elevatedSurface, in: shape)
-            .clipShape(shape)
-            .overlay {
-                shape.strokeBorder(
-                    colorScheme == .dark ? Color.white.opacity(0.08) : Color.black.opacity(0.04),
-                    lineWidth: 0.75
-                )
-            }
+            .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Layout.cardRadius, style: .continuous))
+            .cardSurface()
             .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: isExpanded)
         }
     }
@@ -580,12 +574,20 @@ private struct RecentCodeRow: View {
     let delete: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        let stacked = typeSize.isAccessibilitySize
+        let layout = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+            : AnyLayout(HStackLayout(spacing: 12))
+
         Button(action: copy) {
-            HStack(spacing: 12) {
-                ServiceGlyph(entry: entry, size: 34)
+            layout {
+                if !stacked {
+                    ServiceGlyph(entry: entry, size: 34)
+                }
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.displayOrigin)
@@ -600,7 +602,7 @@ private struct RecentCodeRow: View {
                         .fixedSize()
                 }
 
-                Spacer(minLength: 8)
+                if !stacked { Spacer(minLength: 8) }
 
                 // Mechanical mini code plate
                 HStack(spacing: 6) {
@@ -610,14 +612,21 @@ private struct RecentCodeRow: View {
                             .foregroundStyle(DesignTokens.Colors.successText)
                     }
 
-                    Text(verbatim: isCopied ? "已复制" : entry.groupedDisplayValue)
-                        .font(.system(size: 16, weight: .bold, design: .monospaced))
-                        .monospacedDigit()
-                        .foregroundStyle(isCopied ? DesignTokens.Colors.successText : DesignTokens.Colors.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                        .environment(\.layoutDirection, .leftToRight)
-                        .privacySensitive()
+                    if isCopied {
+                        Text("已复制")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(DesignTokens.Colors.successText)
+                            .lineLimit(1)
+                    } else {
+                        Text(verbatim: entry.groupedDisplayValue)
+                            .font(.system(.callout, design: .rounded, weight: .bold))
+                            .monospacedDigit()
+                            .foregroundStyle(DesignTokens.Colors.ink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                            .environment(\.layoutDirection, .leftToRight)
+                            .privacySensitive()
+                    }
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 7)
@@ -638,6 +647,7 @@ private struct RecentCodeRow: View {
                 }
                 .animation(reduceMotion ? nil : DesignTokens.Motion.feedback, value: isCopied)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 14)
             .padding(.vertical, 11)
             .contentShape(Rectangle())
@@ -681,7 +691,7 @@ struct WalletPreview: View {
                         .foregroundStyle(DesignTokens.Colors.ink)
                     Spacer(minLength: 4)
                     Text("自动识别")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.caption2.weight(.semibold))
                         .foregroundStyle(DesignTokens.Colors.brandAccent)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 3)

@@ -1,8 +1,18 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { SITE_CONFIG, useApp } from "../lib/appContext.tsx";
+import { SITE_CONFIG, useApp, type Lang } from "../lib/appContext.tsx";
 import { BrandMark } from "./BrandMark.tsx";
 
 export type ActivePage = "home" | "privacy" | "support" | "terms";
+
+const PAGE_TITLES: Record<ActivePage, Record<Lang, string>> = {
+  home: {
+    zh: "CodeDrop — 灵动岛验证码一键复制与无剪贴板自动填充",
+    en: "CodeDrop — One-tap verification codes in Dynamic Island",
+  },
+  support: { zh: "帮助与支持 — CodeDrop", en: "Help & Support — CodeDrop" },
+  privacy: { zh: "隐私政策 — CodeDrop", en: "Privacy Policy — CodeDrop" },
+  terms: { zh: "使用条款 — CodeDrop", en: "Terms of Use — CodeDrop" },
+};
 
 interface SiteLayoutProps {
   active: ActivePage;
@@ -24,6 +34,10 @@ export function SiteLayout({ active, children }: SiteLayoutProps) {
     ...navItems,
     { key: "terms", href: "/terms/", label: isZh ? "使用条款" : "Terms of Use" },
   ];
+
+  useEffect(() => {
+    document.title = PAGE_TITLES[active][lang];
+  }, [active, lang]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -61,7 +75,7 @@ export function SiteLayout({ active, children }: SiteLayoutProps) {
                   key={item.key}
                   href={item.href}
                   aria-current={isCurrent ? "page" : undefined}
-                  className={`rounded-full px-3.5 py-1.5 text-[14px] font-medium whitespace-nowrap transition-colors ${
+                  className={`rounded-full px-3.5 py-2 text-[14px] font-medium whitespace-nowrap transition-colors ${
                     isCurrent
                       ? "bg-[var(--soft)] text-[var(--action)]"
                       : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
@@ -78,7 +92,7 @@ export function SiteLayout({ active, children }: SiteLayoutProps) {
             <button
               type="button"
               onClick={toggleLang}
-              className="pressable inline-flex h-8 sm:h-8 items-center rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-surface)] px-2.5 text-[12px] font-medium text-[var(--ink)] hover:border-[var(--action)] cursor-pointer"
+              className="pressable inline-flex h-10 sm:h-9 items-center rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-surface)] px-3 text-[13px] font-medium text-[var(--ink)] hover:border-[var(--action)] cursor-pointer"
               aria-label={isZh ? "Switch to English" : "切换到简体中文"}
             >
               {isZh ? "EN" : "中文"}
@@ -87,7 +101,7 @@ export function SiteLayout({ active, children }: SiteLayoutProps) {
             <button
               type="button"
               onClick={toggleTheme}
-              className="pressable inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-surface)] text-[var(--ink)] hover:border-[var(--action)] cursor-pointer"
+              className="pressable inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-surface)] text-[var(--ink)] hover:border-[var(--action)] cursor-pointer"
               aria-label={
                 theme === "dark"
                   ? isZh
@@ -142,7 +156,7 @@ export function SiteLayout({ active, children }: SiteLayoutProps) {
                     ? "打开导航菜单"
                     : "Open navigation menu"
               }
-              className="pressable sm:hidden inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-surface)] text-[var(--ink)] hover:border-[var(--action)] cursor-pointer"
+              className="pressable sm:hidden inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-surface)] text-[var(--ink)] hover:border-[var(--action)] cursor-pointer"
             >
               {mobileMenuOpen ? (
                 <svg
@@ -229,7 +243,7 @@ export function SiteLayout({ active, children }: SiteLayoutProps) {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 text-[13px] text-[var(--ink-secondary)]">
+            <div className="flex flex-wrap items-center gap-x-5 text-[13px] text-[var(--ink-secondary)] [&>a]:py-2">
               <a href="/" className="hover:text-[var(--ink)] transition-colors">
                 {isZh ? "首页" : "Home"}
               </a>

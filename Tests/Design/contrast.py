@@ -22,7 +22,7 @@ def hex_color(channels):
 
 semantic = {"canvas": "groupedBackground", "surface": "elevatedSurface", "ink": "ink",
             "secondary": "secondaryText", "soft": "accentSoft",
-            "success-text": "successText", "error": "error"}
+            "success-text": "successText", "warning": "warningText", "error": "error"}
 for role, prop in semantic.items():
     light, dark = re.search(fr"let {prop} = adaptive\(0x(\w+), 0x(\w+)\)", tokens).groups()
     verify(role, "#" + light)
@@ -58,7 +58,7 @@ pairs = [("surface", "action"), ("surface", "success")]
 for suffix in ("", "-dark"):
     link = "link-dark" if suffix else "action"
     pairs.extend((fg + suffix, bg + suffix)
-                 for fg in ("ink", "secondary", "success-text", "error") for bg in ("canvas", "surface"))
+                 for fg in ("ink", "secondary", "success-text", "warning", "error") for bg in ("canvas", "surface"))
     pairs.extend((link, bg + suffix) for bg in ("canvas", "surface", "soft"))
 for pair in pairs:
     if contrast(pair) < 4.5:

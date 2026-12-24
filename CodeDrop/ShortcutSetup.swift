@@ -107,9 +107,6 @@ enum ShortcutCatalog {
     }()
 
     static var receiveName: String { names[0] }
-    static var copyName: String { names[1] }
-    static var copyTemplate: URL? { url(for: "CodeDropBackgroundCopy", title: copyName) }
-    static var expiryTemplate: URL? { url(for: "CodeDropExpiry", title: names[2]) }
 
     fileprivate static func url(for resource: String, title: String) -> URL? {
         guard let file = Bundle.main.resourceURL?
@@ -136,134 +133,6 @@ enum ShortcutCatalog {
     }
 }
 
-/// Interactive selector supporting both Notification Trigger (recommended, 1 rule, all languages)
-/// and per-language Message Trigger (compact keyword set matched to current system language).
-struct ShortcutAutomationContent: View {
-    @Binding var mode: ShortcutTriggerMode
-    @Binding var language: ShortcutLanguagePack
-    var showsActionButton: Bool = true
-    var onTemplateShared: (() -> Void)? = nil
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Picker("触发方式", selection: $mode) {
-                ForEach(ShortcutTriggerMode.allCases) { item in
-                    Text(item.title).tag(item)
-                }
-            }
-            .pickerStyle(.segmented)
-            .sensoryFeedback(.selection, trigger: mode)
-
-            Group {
-                switch mode {
-                case .notification:
-                    notificationCard
-                case .message:
-                    messageCard
-                }
-            }
-            .animation(reduceMotion ? nil : DesignTokens.Motion.feedback, value: mode)
-
-            if showsActionButton {
-                actionButton
-            }
-        }
-    }
-
-    private var notificationCard: some View {
-        NumberedThreeStepsCard(
-            step1Title: "点击添加",
-            step1Detail: "轻点下方按钮打开分享菜单",
-            step2Title: "选择快捷指令并保存",
-            step2Detail: "选择「快捷指令」并确认添加",
-            step3Title: "在自动化中打开开关",
-            step3Detail: "在快捷指令「资料库 → 自动化」中打开开关"
-        )
-    }
-
-    private var messageCard: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 10) {
-                Text("短信关键词语言")
-                    .font(.subheadline.weight(.semibold))
-                Spacer(minLength: 8)
-                Menu {
-                    ForEach(ShortcutLanguagePack.allCases) { pack in
-                        Button {
-                            language = pack
-                        } label: {
-                            if pack == language {
-                                Label(pack.displayName, systemImage: "checkmark")
-                            } else {
-                                Text(pack.displayName)
-                            }
-                        }
-                    }
-                } label: {
-                    HStack(spacing: 5) {
-                        Text(language.displayName)
-                            .font(.subheadline.weight(.semibold))
-                        Image(systemName: "chevron.up.chevron.down")
-                            .font(.caption2.weight(.semibold))
-                            .accessibilityHidden(true)
-                    }
-                    .foregroundStyle(DesignTokens.Colors.brandAccent)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 7)
-                    .background(DesignTokens.Colors.accentSoft, in: Capsule())
-                }
-                .sensoryFeedback(.selection, trigger: language)
-                .accessibilityLabel("选择短信关键词语言")
-            }
-
-            NumberedThreeStepsCard(
-                step1Title: "点击添加",
-                step1Detail: "轻点下方按钮添加「\(language.displayName)」模板",
-                step2Title: "选择快捷指令并保存",
-                step2Detail: "选择「快捷指令」并确认添加",
-                step3Title: "在自动化中打开开关",
-                step3Detail: "在快捷指令「资料库 → 自动化」中打开开关"
-            )
-        }
-    }
-
-    @ViewBuilder
-    private var actionButton: some View {
-        if let template = ShortcutCatalog.template(for: mode, language: language) {
-            ShareLink(item: template) {
-                Label(
-                    mode == .notification
-                        ? "添加全能自动收码模板"
-                        : "添加\(language.displayName)短信模板",
-                    systemImage: "plus"
-                )
-                .font(.headline)
-                .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.glassProminent)
-            .tint(DesignTokens.Colors.action)
-            .buttonBorderShape(.capsule)
-            .controlSize(.large)
-            .simultaneousGesture(TapGesture().onEnded { onTemplateShared?() })
-            .accessibilityHint("打开分享菜单，随后需要在快捷指令中完成添加与启用")
-        } else {
-            OpenShortcutsButton()
-        }
-    }
-}
-
-/// Standalone setup block used inside Settings.
-struct ShortcutSetup: View {
-    @State private var mode: ShortcutTriggerMode = .notification
-    @State private var language: ShortcutLanguagePack = .systemDefault
-
-    var body: some View {
-        ShortcutAutomationContent(mode: $mode, language: $language)
-    }
-}
-
 struct ManualShortcutSetup: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -278,11 +147,7 @@ struct ManualShortcutSetup: View {
                              detail: "保存并启用。若希望在锁屏时自动接收，请在快捷指令隐私设置中允许锁定时运行。")
             }
             .padding(16)
-            .background(DesignTokens.Colors.elevatedSurface, in: .rect(cornerRadius: 20, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .strokeBorder(DesignTokens.Colors.hairline, lineWidth: 1)
-            }
+            .cardSurface()
 
             OpenShortcutsButton()
         }
@@ -300,26 +165,6 @@ struct OpenShortcutsButton: View {
         .tint(DesignTokens.Colors.action)
         .buttonBorderShape(.capsule)
         .controlSize(.large)
-    }
-}
-
-private struct KeywordChipGrid: View {
-    let keywords: [String]
-    private let columns = [GridItem(.adaptive(minimum: 74), spacing: 8)]
-
-    var body: some View {
-        LazyVGrid(columns: columns, alignment: .leading, spacing: 8) {
-            ForEach(keywords, id: \.self) { word in
-                Text(word)
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(DesignTokens.Colors.ink)
-                    .lineLimit(1)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .frame(maxWidth: .infinity)
-                    .background(DesignTokens.Colors.accentSoft.opacity(0.75), in: Capsule())
-            }
-        }
     }
 }
 

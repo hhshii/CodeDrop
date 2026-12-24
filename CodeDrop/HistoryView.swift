@@ -15,6 +15,9 @@ struct HistoryView: View {
                     Text("请解锁 iPhone 后重试。")
                 } actions: {
                     Button("重试") { Task { await inbox.restore() } }
+                        .buttonStyle(.glassProminent)
+                        .tint(DesignTokens.Colors.action)
+                        .buttonBorderShape(.capsule)
                 }
             } else if !inbox.historyLoaded {
                 ProgressView("正在读取历史")
