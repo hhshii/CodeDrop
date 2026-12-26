@@ -7,8 +7,7 @@ HAN = re.compile(r"[\u4e00-\u9fff]")
 
 # Recognition data, not interface text.
 DATA_FILES = {
-    "OTPParser.swift", "OTPContextRanker.swift", "OTPLexiconAutomaton.swift", "OTPGBDTModel.swift",
-    "OTPCandidateScorer.swift", "OTPText.swift", "AutoFillCodeStore.swift", "AppleIntelligenceOTP.swift",
+    "OTPParser.swift", "AutoFillCodeStore.swift", "AppleIntelligenceOTP.swift",
 }
 # Interpolated integers; everything else is a string.
 INTEGERS = re.compile(
@@ -46,7 +45,7 @@ def source_keys():
         data = False
         for number, line in enumerate(path.read_text().splitlines(), 1):
             # Keyword tables: multi-line array or dictionary literals of plain strings.
-            if path.name == "CodeHistory.swift" and number > 66 or re.match(r"\s*\(\[", line):
+            if re.match(r"\s*\(\[", line):
                 continue
             if SKIP.search(line):
                 continue

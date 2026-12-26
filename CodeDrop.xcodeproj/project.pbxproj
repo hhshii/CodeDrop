@@ -106,29 +106,13 @@
 		C21FD82B01E2494886020001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494886010002 /* Localizable.xcstrings */; };
 		C21FD82B01E2494886030001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494886010002 /* Localizable.xcstrings */; };
 		C21FD82B01E2494884010001 /* GuideAutoReceive.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = C21FD82B01E2494884010002 /* GuideAutoReceive.mp4 */; };
-		000000000000000000000064 /* OTPText.swift in Sources */ = {
-			isa = PBXBuildFile;
-			fileRef = 000000000000000000000054 /* OTPText.swift */;
-		};
 		00000000000000000000006A /* AppleIntelligenceOTP.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = 00000000000000000000005A /* AppleIntelligenceOTP.swift */;
 		};
-		000000000000000000000066 /* OTPContextRanker.swift in Sources */ = {
+		F10020260000000000000003 /* OtpXtract in Frameworks */ = {
 			isa = PBXBuildFile;
-			fileRef = 000000000000000000000056 /* OTPContextRanker.swift */;
-		};
-		000000000000000000000078 /* OTPLexiconAutomaton.swift in Sources */ = {
-			isa = PBXBuildFile;
-			fileRef = 00000000000000000000005C /* OTPLexiconAutomaton.swift */;
-		};
-		00000000000000000000006C /* OTPGBDTModel.swift in Sources */ = {
-			isa = PBXBuildFile;
-			fileRef = 00000000000000000000005D /* OTPGBDTModel.swift */;
-		};
-		00000000000000000000006D /* OTPCandidateScorer.swift in Sources */ = {
-			isa = PBXBuildFile;
-			fileRef = 00000000000000000000005E /* OTPCandidateScorer.swift */;
+			productRef = F10020260000000000000002 /* OtpXtract */;
 		};
 		000000000000000000000067 /* ClipboardIntents.swift in Sources */ = {
 			isa = PBXBuildFile;
@@ -330,40 +314,10 @@
 		C21FD82B01E2494885020002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		C21FD82B01E2494886010002 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		C21FD82B01E2494884010002 /* GuideAutoReceive.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "GuideAutoReceive.mp4"; sourceTree = "<group>"; };
-		000000000000000000000054 /* OTPText.swift */ = {
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = OTPText.swift;
-			sourceTree = "<group>";
-		};
 		00000000000000000000005A /* AppleIntelligenceOTP.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = AppleIntelligenceOTP.swift;
-			sourceTree = "<group>";
-		};
-		000000000000000000000056 /* OTPContextRanker.swift */ = {
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = OTPContextRanker.swift;
-			sourceTree = "<group>";
-		};
-		00000000000000000000005C /* OTPLexiconAutomaton.swift */ = {
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = OTPLexiconAutomaton.swift;
-			sourceTree = "<group>";
-		};
-		00000000000000000000005D /* OTPGBDTModel.swift */ = {
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = OTPGBDTModel.swift;
-			sourceTree = "<group>";
-		};
-		00000000000000000000005E /* OTPCandidateScorer.swift */ = {
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = OTPCandidateScorer.swift;
 			sourceTree = "<group>";
 		};
 		000000000000000000000057 /* ClipboardIntents.swift */ = {
@@ -411,6 +365,17 @@
 		};
 /* End PBXFileReference section */
 
+/* Begin PBXFrameworksBuildPhase section */
+		F10020260000000000000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F10020260000000000000003 /* OtpXtract in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
 /* Begin PBXGroup section */
 		00000000000000000000000F /* Products */ = {
 			isa = PBXGroup;
@@ -445,10 +410,6 @@
 				00000000000000000000005B /* CodeDropExpiry.shortcut */,
 				ACBF1D66DCB541EDA114F002 /* ShortcutTemplates */,
 				000000000000000000000057 /* ClipboardIntents.swift */,
-				000000000000000000000056 /* OTPContextRanker.swift */,
-				00000000000000000000005C /* OTPLexiconAutomaton.swift */,
-				00000000000000000000005D /* OTPGBDTModel.swift */,
-				00000000000000000000005E /* OTPCandidateScorer.swift */,
 				00000000000000000000005A /* AppleIntelligenceOTP.swift */,
 				000000000000000000000006 /* CodeInbox.swift */,
 				AF0020260000000000000002 /* AutoFillBridge.swift */,
@@ -484,7 +445,6 @@
 				C21FD82B01E2494883010002 /* WidgetCodeStore.swift */,
 				AF0020260000000000000001 /* AutoFillCodeStore.swift */,
 				000000000000000000000009 /* RequestActivityCopyIntent.swift */,
-				000000000000000000000054 /* OTPText.swift */,
 				C21FD82B01E2494886010002 /* Localizable.xcstrings */,
 			);
 			sourceTree = "<group>";
@@ -562,6 +522,7 @@
 			buildConfigurationList = 00000000000000000000002B /* CodeDrop target settings */;
 			buildPhases = (
 				00000000000000000000001D /* Sources */,
+				F10020260000000000000004 /* Frameworks */,
 				00000000000000000000001F /* Resources */,
 				000000000000000000000021 /* Embed App Extensions */,
 			);
@@ -572,6 +533,9 @@
 				AF0020260000000000000028 /* PBXTargetDependency */,
 			);
 			name = CodeDrop;
+			packageProductDependencies = (
+				F10020260000000000000002 /* OtpXtract */,
+			);
 			productName = CodeDrop;
 			productReference = 00000000000000000000000D /* CodeDrop.app */;
 			productType = "com.apple.product-type.application";
@@ -604,6 +568,9 @@
 				Base,
 			);
 			mainGroup = 000000000000000000000013 /* Root */;
+			packageReferences = (
+				F10020260000000000000001 /* XCRemoteSwiftPackageReference "OtpXtract" */,
+			);
 			productRefGroup = 00000000000000000000000F /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -670,12 +637,7 @@
 				000000000000000000000017 /* SetupView.swift in Sources */,
 				000000000000000000000018 /* OTPParser.swift in Sources */,
 				000000000000000000000067 /* ClipboardIntents.swift in Sources */,
-				000000000000000000000066 /* OTPContextRanker.swift in Sources */,
-				000000000000000000000078 /* OTPLexiconAutomaton.swift in Sources */,
-				00000000000000000000006C /* OTPGBDTModel.swift in Sources */,
-				00000000000000000000006D /* OTPCandidateScorer.swift in Sources */,
 				00000000000000000000006A /* AppleIntelligenceOTP.swift in Sources */,
-				000000000000000000000064 /* OTPText.swift in Sources */,
 				000000000000000000000019 /* CodeInbox.swift in Sources */,
 				AF0020260000000000000013 /* AutoFillBridge.swift in Sources */,
 				000000000000000000000062 /* HistoryView.swift in Sources */,
@@ -737,6 +699,7 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
@@ -759,7 +722,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = CodeDrop/CodeDrop.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				DEVELOPMENT_TEAM = ZT785TJU38;
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -783,7 +746,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = CodeDrop/CodeDrop.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				DEVELOPMENT_TEAM = ZT785TJU38;
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -807,7 +770,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = CodeDropActivity/CodeDropActivity.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				DEVELOPMENT_TEAM = ZT785TJU38;
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -827,7 +790,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = CodeDropActivity/CodeDropActivity.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				DEVELOPMENT_TEAM = ZT785TJU38;
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -848,7 +811,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = CodeDropAutoFill/CodeDropAutoFill.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				DEVELOPMENT_TEAM = ZT785TJU38;
 				ENABLE_DEBUG_DYLIB = NO;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -869,7 +832,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = CodeDropAutoFill/CodeDropAutoFill.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				DEVELOPMENT_TEAM = ZT785TJU38;
 				ENABLE_DEBUG_DYLIB = NO;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -924,6 +887,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		F10020260000000000000001 /* XCRemoteSwiftPackageReference "OtpXtract" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/hhshii/OtpXtract.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.0.2;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		F10020260000000000000002 /* OtpXtract */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F10020260000000000000001 /* XCRemoteSwiftPackageReference "OtpXtract" */;
+			productName = OtpXtract;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 000000000000000000000033 /* Project object */;
 }

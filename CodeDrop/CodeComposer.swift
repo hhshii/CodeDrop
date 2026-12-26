@@ -19,8 +19,8 @@ final class CodeComposer {
             issue = nil
             let input = trimmed
             if !input.isEmpty,
-               case .found(let value, let service) = OTPParser.recognize(in: input, acceptsBareCode: true) {
-                candidate = Candidate(value: value, service: service)
+               case .found(let match) = OTPParser.recognize(in: input, acceptsBareCode: true) {
+                candidate = Candidate(value: match.code, service: match.service)
             } else { candidate = nil }
         }
     }

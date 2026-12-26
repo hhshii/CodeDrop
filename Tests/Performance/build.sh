@@ -4,11 +4,8 @@ cd "$(dirname "$0")/../.."
 src=$1
 out=$2
 shift 2
-extra=()
-for f in OTPLexiconAutomaton OTPGBDTModel OTPCandidateScorer OTPEntityTagger; do
-  [[ -f "$src/CodeDrop/$f.swift" ]] && extra+=("$src/CodeDrop/$f.swift")
-done
+otpx_dir=$(bash Tests/build-otpxtract.sh macos)
 swiftc -O -whole-module-optimization -swift-version 6 -module-cache-path "$(dirname "$out")/cache" "$@" \
-  "$src"/Shared/OTPText.swift "$src"/CodeDrop/{OTPParser,OTPContextRanker,CodeHistory}.swift \
-  "${extra[@]}" \
+  -I "$otpx_dir" -L "$otpx_dir" -lOtpXtract \
+  "$src"/CodeDrop/{OTPParser,CodeHistory}.swift \
   Tests/OTPParser/CodeFixtures.swift Tests/Performance/main.swift -o "$out"

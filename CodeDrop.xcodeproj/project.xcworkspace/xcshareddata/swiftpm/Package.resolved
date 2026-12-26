@@ -1,0 +1,15 @@
+{
+  "originHash" : "7b8ee781d38a805756d9614afe07a2b6d41b1cae0c9c2aa27c92988e6ef7a96d",
+  "pins" : [
+    {
+      "identity" : "otpxtract",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/hhshii/OtpXtract.git",
+      "state" : {
+        "revision" : "c73c5cfa2f978117587a603ea1eadb11051bfc07",
+        "version" : "0.0.2"
+      }
+    }
+  ],
+  "version" : 3
+}

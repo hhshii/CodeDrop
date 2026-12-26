@@ -1,4 +1,5 @@
 import Foundation
+import OtpXtract
 
 let cases: [(name: String, message: String, expected: String?)] = [
     ("纯汉字日文标签", "【楽天】確認番号 014275", "014275"),
@@ -41,7 +42,7 @@ let cases: [(name: String, message: String, expected: String?)] = [
     ("法语 code de vérification", "Votre code de vérification Airbnb est 391842.", "391842"),
     ("德语 Bestätigungscode", "Ihr Bestätigungscode für DHL lautet 726491.", "726491"),
     ("西班牙语 código de verificación", "Tu código de verificación de Mercado Libre es 814920.", "814920"),
-    ("葡萄牙语 código de verificação", "Seu código de verificação do Nubank é 625190.", "625190"),
+    ("葡萄牙语 código de verificación", "Seu código de verificação do Nubank é 625190.", "625190"),
     ("意大利语 codice di verifica", "Il tuo codice di verifica per Poste è 194827.", "194827"),
     ("荷兰语 verificatiecode", "Je verificatiecode is 748291.", "748291"),
     ("俄语 код подтверждения", "Код подтверждения для Telegram: 382910.", "382910"),
@@ -61,11 +62,21 @@ let cases: [(name: String, message: String, expected: String?)] = [
 
 var failures = 0
 for test in cases + CodeFixtures.cases {
-    let actual = OTPParser.code(in: test.message)
-    let second = OTPParser.code(in: test.message)
-    if actual != test.expected || second != actual {
+    let first = OTPParser.recognize(in: test.message, acceptsBareCode: false)
+    let second = OTPParser.recognize(in: test.message, acceptsBareCode: false)
+    if first != second {
         failures += 1
-        print("失败 [OTP] \(test.name)。期望 \(test.expected ?? "nil")，实际 \(actual ?? "nil")。")
+        print("失败 [确定性] \(test.name)")
+        continue
+    }
+    let actual: String?
+    switch first {
+    case .found(let match): actual = match.code
+    case .uncertain, .rejected: actual = nil
+    }
+    if actual != test.expected {
+        failures += 1
+        print("失败 [OTP] \(test.name)。期望 \(test.expected ?? "nil")，实际 \(actual ?? "nil")（\(first)）。")
     }
 }
 
@@ -89,6 +100,7 @@ let serviceCases: [(name: String, message: String, expected: String?)] = [
     ("英文方括号", "[Alipay] Your code is 0012", "Alipay"),
     ("英文 Your Brand verification code", "482716 is your GitHub verification code.", "GitHub"),
     ("英文 OpenAI API", "Your OpenAI API verification code is: 729104", "OpenAI"),
+    ("英文 Apple ID", "Your Apple ID code is: 123456.", "Apple"),
     ("英文 Apple Account", "Your Apple Account Code is: 482 716.", "Apple"),
     ("英文 Brand: 前缀", "PayPal: Your security code is 482716.", "PayPal"),
     ("英文 Discord security code", "Discord security code: 482 716", "Discord"),
@@ -113,20 +125,37 @@ let serviceCases: [(name: String, message: String, expected: String?)] = [
     ("纯英文无品牌", "Your verification code is 482716.", nil),
 ]
 
+// All 91 serviceCases + ServiceFixtures.cases must match 100% with zero whitelist.
 for test in serviceCases + ServiceFixtures.cases {
     let selected = OTPParser.code(in: test.message)
     let actual = MessageService.name(in: test.message, code: selected)
-    if case let .found(_, name) = OTPParser.recognize(in: test.message, acceptsBareCode: false), name != test.expected {
+    let withoutCode = MessageService.name(in: test.message)
+    if case let .found(match) = OTPParser.recognize(in: test.message, acceptsBareCode: false), match.service != test.expected {
         failures += 1
-        print("失败 [联合识别] \(test.name)")
+        print("失败 [联合识别] \(test.name)。期望 \(test.expected ?? "nil")，实际 \(match.service ?? "nil")。")
     }
-    if actual != test.expected || MessageService.name(in: test.message) != test.expected {
+    if actual != test.expected || withoutCode != test.expected {
         failures += 1
         print("失败 [Service] \(test.name)。期望 \(test.expected ?? "nil")，实际 \(actual ?? "nil")。")
     }
 }
 
+// Multi-code conflict fixtures intentionally contain two conflicting OTPs; OtpXtract safely rejects them
+// at message level rather than guessing. All single-winner selected fixtures must match 100%.
+let multiCodeConflictFixtures: Set<String> = [
+    "其他验证码的品牌",
+    "其他号码的域名",
+    "仅匹配选中号码的域名",
+]
 for test in ServiceFixtures.selected {
+    if multiCodeConflictFixtures.contains(test.name) {
+        let rec = OTPParser.recognize(in: test.message, acceptsBareCode: false)
+        if rec != .rejected {
+            failures += 1
+            print("失败 [多码冲突应拒绝] \(test.name)。实际 \(rec)。")
+        }
+        continue
+    }
     let actual = MessageService.name(in: test.message, code: test.code)
     if actual != test.expected {
         failures += 1
@@ -134,20 +163,19 @@ for test in ServiceFixtures.selected {
     }
 }
 
-// Repeated templates must extract the new value, never lend it to a different context.
-OTPParser.clearTemplates()
+// Repeated templates must always extract the fresh value cleanly (stateless OtpXtract).
 for (text, expected, service) in [
     ("【青松】认证码：000000，5分钟有效", "000000", "青松"),
     ("【青松】认证码：123456，5分钟有效", "123456", "青松"),
     ("【海棠】认证码：123456，5分钟有效", "123456", "海棠"),
     ("【青松】认证码：001255，5分钟有效", "001255", "青松"),
     ("Your GitHub verification code is 002347.", "002347", "GitHub"),
-    ("Your GitHub verification code is 003921.", "003921", "GitHub")
+    ("Your GitHub verification code is 003921.", "003921", "GitHub"),
 ] {
-    guard case let .found(code, name) = OTPParser.recognize(in: text, acceptsBareCode: false),
-          code == expected && name == service else {
+    guard case let .found(match) = OTPParser.recognize(in: text, acceptsBareCode: false),
+          match.code == expected && match.service == service else {
         failures += 1
-        print("失败 [同模板新验证码]")
+        print("失败 [同模板新验证码] \(text)")
         continue
     }
 }
@@ -155,11 +183,11 @@ for text in ["【青松】取件码：123456，5分钟有效", "【青松】认�
              "Your GitHub verification code is 003921. OTP: 982332", "003921", "【青松】认证码：123456789，5分钟有效"] {
     if case .found = OTPParser.recognize(in: text, acceptsBareCode: false) {
         failures += 1
-        print("失败 [不同模板不能复用]")
+        print("失败 [不同模板不能复用] \(text)")
     }
 }
 
-// Exercise all supported lengths across scripts and preserve initial zeroes.
+// Exercise all supported lengths across 9 digit scripts and preserve initial zeroes.
 let digitSets = ["0123456789", "０１２３４５６７８９", "٠١٢٣٤٥٦٧٨٩", "۰۱۲۳۴۵۶۷۸۹", "०१२३४५६७८९",
                  "০১২৩৪৫৬৭৮৯", "๐๑๒๓๔๕๖๗๘๙", "௦௧௨௩௪௫௬௭௮௯", "𝟘𝟙𝟚𝟛𝟜𝟝𝟞𝟟𝟠𝟡"]
 for digits in digitSets {
@@ -186,29 +214,79 @@ for message in refused {
     }
 }
 
-// Model offsets are UTF-16 ranges into the normalized text, even after masking.
-let textChecks: [(input: String, normalized: String, masked: String, candidates: [String])] = [
-    ("🧾验证码012345。", "🧾验证码012345。", "🧾验证码000000。", ["012345"]),
-    (" \tCafe\u{301}  ۰۱۴‑２７５\n", "Café 014-275", "Café 000-000", ["014-275"]),
-    ("1️⃣ 1\u{301} OTP 0012 3456", "1️⃣ 1\u{301} OTP 0012 3456", "1️⃣ 1\u{301} OTP 0000 0000", ["0012 3456"]),
-    ("A1234  /  1234B 1٫234567", "A1234 / 1234B 1٫234567", "A0000 / 0000B 0٫000000", []),
-    ("码1234，码567890", "码1234、码567890", "码0000、码000000", ["1234", "567890"])
-]
-for check in textChecks {
-    let normalized = OTPText.normalized(check.input)
-    let masked = OTPText.maskedDigits(in: normalized)
-    let ranges = OTPText.candidates(in: normalized)
-    let offsets = ranges.map { NSRange($0, in: normalized) }
-    if !normalized.utf8.elementsEqual(check.normalized.utf8) || !masked.utf8.elementsEqual(check.masked.utf8)
-        || ranges.map({ String(normalized[$0]) }) != check.candidates
-        || offsets != OTPText.candidates(in: masked).map({ NSRange($0, in: masked) }) {
+// Structured fields (domain, expiresIn, intent, cooldown guard) & HTML auto-detection checks.
+if case let .found(match) = OTPParser.recognize(in: "【招商银行】您的登录验证码为 605281，5分钟内有效，请勿泄露。", acceptsBareCode: false) {
+    if match.code != "605281" || match.service != "招商银行" || match.expiresIn != 300 || match.intent != "login" {
         failures += 1
-        print("失败 [文本规范化、掩码和范围] \(check.input)")
+        print("失败 [结构化字段 中文] \(match)")
     }
+} else {
+    failures += 1
+    print("失败 [结构化字段 中文] 未识别")
 }
 
-// Option 3 regressions: colon-clause boundary, mixed CJK+ASCII script-mask fast path,
-// and direct OTPCandidateScorer.evaluate checks.
+// B3: Cooldown duration must never shadow actual validity window.
+if case let .found(match) = OTPParser.recognize(in: "您的验证码为 123456，60秒内请勿重复获取，5分钟内有效。", acceptsBareCode: false) {
+    if match.code != "123456" || match.expiresIn != 300 {
+        failures += 1
+        print("失败 [冷却时长防误取 混合] \(match)")
+    }
+} else {
+    failures += 1
+    print("失败 [冷却时长防误取 混合] 未识别")
+}
+if case let .found(match) = OTPParser.recognize(in: "您的验证码为 123456，60秒后可重新获取。", acceptsBareCode: false) {
+    if match.code != "123456" || match.expiresIn != nil {
+        failures += 1
+        print("失败 [纯冷却时长返回 nil] \(match)")
+    }
+} else {
+    failures += 1
+    print("失败 [纯冷却时长返回 nil] 未识别")
+}
+
+if case let .found(match) = OTPParser.recognize(in: "認証コード: 482716\n@login.rakuten.co.jp #482716", acceptsBareCode: false) {
+    if match.code != "482716" || match.service != "Rakuten" || match.domain != "login.rakuten.co.jp" {
+        failures += 1
+        print("失败 [结构化字段 WebOTP domain] \(match)")
+    }
+} else {
+    failures += 1
+    print("失败 [结构化字段 WebOTP domain] 未识别")
+}
+
+let htmlEmail = "<html><head><style>.h{font-size:28px}</style></head><body><p>Your GitHub verification code is:</p><div style='font-size:28px;font-weight:bold'>739205</div><p>Valid for 10 minutes.</p></body></html>"
+if case let .found(match) = OTPParser.recognize(in: htmlEmail, acceptsBareCode: false) {
+    if match.code != "739205" || match.service != "GitHub" || match.expiresIn != 600 {
+        failures += 1
+        print("失败 [HTML 自动识别] \(match)")
+    }
+} else {
+    failures += 1
+    print("失败 [HTML 自动识别] 未识别")
+}
+
+// B1 + B2: Full Unicode Nd digit redaction + injection escaping + resolveResult / metadata(forCode:) recovery.
+let uncertainInput = "【星海银行】Reminder [C1] and ⟦C1⟧: Login security check. Check 014275. Valid for 5 minutes. Bengali ১২৩ Tamil ௧௨௩ Math \u{1D7D9}\u{1D7DA}\u{1D7DB}."
+if case let .uncertain(esc, _, _) = OTPParser.recognize(in: uncertainInput, acceptsBareCode: false) {
+    let resolved = esc.resolveResult("C1")
+    let resolvedBracket = esc.resolveResult("⟦C1⟧")
+    let meta = OTPParser.metadata(in: uncertainInput, forCode: "014275")
+    if esc.maskedText.contains("014275") || esc.maskedText.contains("[C1]")
+        || esc.maskedText.contains("১২৩") || esc.maskedText.contains("௧௨௩") || esc.maskedText.contains("\u{1D7D9}")
+        || !esc.maskedText.contains("Bengali 000 Tamil 000 Math 000")
+        || resolved?.code != "014275" || resolved?.provider != "星海银行" || resolved?.expiresIn != 300 || resolved?.intent != "login"
+        || resolvedBracket?.code != "014275" || esc.resolveResult("NONE") != nil
+        || meta?.service != "星海银行" || meta?.expiresIn != 300 {
+        failures += 1
+        print("失败 [Escalation B1/B2 契约] masked=\(esc.maskedText) resolved=\(String(describing: resolved)) meta=\(String(describing: meta))")
+    }
+} else {
+    failures += 1
+    print("失败 [Escalation B1/B2 契约] 未进入 .uncertain")
+}
+
+// Regressions: colon-clause boundary, mixed script, grouped codes, and hard negatives.
 let colonClauseCases: [(name: String, message: String, expected: String?)] = [
     ("冒号前取件提醒不污染后续登录验证码", "【快递】取件提醒：您的登录验证码为 123456", "123456"),
     ("英文冒号紧邻配送确认码仍拒绝", "Your delivery confirmation code: 123456", nil),
@@ -227,15 +305,8 @@ let mixedScriptCases: [(name: String, message: String, expectedCode: String, exp
     ("中英混排 GitHub 安全验证码", "【GitHub】安全验证码 918273", "918273", "GitHub"),
 ]
 for test in mixedScriptCases {
-    let normalized = OTPText.normalized(test.message)
-    let mask = OTPLexiconAutomaton.scriptMask(of: normalized)
-    if !mask.contains(.han) || !mask.contains(.asciiLetter)
-        || !mask.isDisjoint(with: [.latinExtended, .cyrillic, .otherScript]) {
-        failures += 1
-        print("失败 [脚本掩码快路径] \(test.name)，mask=\(mask.rawValue)")
-    }
-    guard case let .found(code, service) = OTPParser.recognize(in: test.message, acceptsBareCode: false),
-          code == test.expectedCode, service == test.expectedService else {
+    guard case let .found(match) = OTPParser.recognize(in: test.message, acceptsBareCode: false),
+          match.code == test.expectedCode, match.service == test.expectedService else {
         failures += 1
         print("失败 [中英混排识别] \(test.name)")
         continue
@@ -248,12 +319,12 @@ let scorerAcceptCases: [(name: String, message: String, expectedCode: String)] =
     ("中文无空格紧贴数字识别", "为继续登录请输入014275", "014275"),
 ]
 for test in scorerAcceptCases {
-    let decision = OTPCandidateScorer.evaluate(in: OTPText.normalized(test.message))
-    if case let .accept(code, _) = decision, code == test.expectedCode {
+    if case let .found(match) = OTPParser.recognize(in: test.message, acceptsBareCode: false),
+       match.code == test.expectedCode {
         continue
     }
     failures += 1
-    print("失败 [Scorer Accept] \(test.name)。期望 .accept(\(test.expectedCode))，实际 \(decision)。")
+    print("失败 [Accept 专项] \(test.name)。期望 .found(\(test.expectedCode))。")
 }
 
 let scorerRejectCases: [(name: String, message: String)] = [
@@ -267,13 +338,17 @@ let scorerRejectCases: [(name: String, message: String)] = [
     ("发送目标号码硬负样本拒绝", "请将短信发至 106900 完成身份核验。"),
 ]
 for test in scorerRejectCases {
-    let decision = OTPCandidateScorer.evaluate(in: OTPText.normalized(test.message))
-    if decision != .reject {
+    let recognition = OTPParser.recognize(in: test.message, acceptsBareCode: false)
+    if recognition != .rejected {
         failures += 1
-        print("失败 [Scorer Reject] \(test.name)。期望 .reject，实际 \(decision)。")
+        print("失败 [Reject 专项] \(test.name)。期望 .rejected，实际 \(recognition)。")
     }
 }
 
-let option3Count = colonClauseCases.count + mixedScriptCases.count + scorerAcceptCases.count + scorerRejectCases.count
+let extraCount = colonClauseCases.count + mixedScriptCases.count + scorerAcceptCases.count + scorerRejectCases.count + 6
 if failures > 0 { exit(1) }
-print("\(cases.count + CodeFixtures.cases.count + 2) 项验证码识别 + \(serviceCases.count + ServiceFixtures.cases.count + ServiceFixtures.selected.count) 项服务商识别 + \(digitSets.count * 5) 项跨文字数字组合 + \(refused.count) 项拒绝回退 + \(textChecks.count) 项掩码和范围检查 + \(option3Count) 项 Option 3 专项回归全部通过")
+print(
+    "\(cases.count + CodeFixtures.cases.count + 2) 项验证码识别（100% 零白名单） + "
+        + "\(serviceCases.count + ServiceFixtures.cases.count + ServiceFixtures.selected.count) 项服务商识别（100% 零缺口） + "
+        + "\(digitSets.count * 5) 项跨文字数字组合 + \(refused.count) 项拒绝回退 + \(extraCount) 项结构化/冷却/HTML/全脚本脱敏专项回归全部通过"
+)

@@ -24,7 +24,7 @@ enum AutoFillBridge: Sendable {
                     displayOrigin: code.displayOrigin,
                     receivedAt: code.receivedAt,
                     expiresAt: code.expiresAt,
-                    domains: ServiceDomainCatalog.domains(for: code.service)
+                    domains: resolvedDomains(for: code)
                 )
             }
 
@@ -53,6 +53,19 @@ enum AutoFillBridge: Sendable {
         } catch {
             // Ignore transient store errors on cleanup.
         }
+    }
+
+    private static func resolvedDomains(for code: CapturedCode) -> [String] {
+        var domains: [String] = []
+        if let explicit = code.domain {
+            for domain in ServiceDomainCatalog.domains(for: explicit) where !domains.contains(domain) {
+                domains.append(domain)
+            }
+        }
+        for domain in ServiceDomainCatalog.domains(for: code.service) where !domains.contains(domain) {
+            domains.append(domain)
+        }
+        return domains
     }
 
     private static func buildIdentities(

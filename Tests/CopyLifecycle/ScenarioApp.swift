@@ -49,16 +49,28 @@ struct ScenarioApp: App {
                     from: Data(#"{"expiresAt":12345,"displayCode":"012345"}"#.utf8))
                 try check(legacyState.layout == nil && legacyState.copied == nil, "restore legacy activity")
                 try await inbox.clearHistory()
-                let candidates = try require(AppleIntelligenceOTP.Candidates("订单 934716，登录时输入 004201，再次输入 004201。"))
-                try check(candidates.values == ["C1": "004201"], "exclude order IDs and preserve leading zero")
-                try check(!candidates.message.contains("934716") && !candidates.message.contains("004201"), "masked input")
-                try check(AppleIntelligenceOTP.Candidates("004201") == nil, "bare automatic input")
+                let uncertainMessage = "【星海银行】Login security check. Check 004201. Valid for 5 minutes."
+                guard case let .uncertain(escalation, bestGuess, _) = OTPParser.recognize(
+                    in: uncertainMessage,
+                    acceptsBareCode: false
+                ) else {
+                    throw Failure(name: "uncertain escalation expected")
+                }
+                try check(bestGuess == "004201" && escalation.candidateMap == ["C1": "004201"], "preserve leading zero in escalation")
+                try check(!escalation.maskedText.contains("004201"), "masked input")
+                let resolvedResult = escalation.resolveResult("C1")
+                try check(
+                    resolvedResult?.code == "004201" && resolvedResult?.provider == "星海银行" && resolvedResult?.expiresIn == 300
+                        && escalation.resolveResult("NONE") == nil,
+                    "escalation resolveResult restores metadata"
+                )
+                try check(OTPParser.recognize(in: "004201", acceptsBareCode: false) == .rejected, "bare automatic input")
                 UserDefaults.standard.set(false, forKey: AppleIntelligenceOTP.preferenceKey)
-                let disabled = await AppleIntelligenceOTP.resolve("登录时输入 004201")
+                let disabled = await AppleIntelligenceOTP.resolve(escalation, in: uncertainMessage)
                 try check(disabled == nil, "disabled Apple Intelligence")
                 if !AppleIntelligenceOTP.isAvailable {
                     UserDefaults.standard.set(true, forKey: AppleIntelligenceOTP.preferenceKey)
-                    let unavailable = await AppleIntelligenceOTP.resolve("登录时输入 004201")
+                    let unavailable = await AppleIntelligenceOTP.resolve(escalation, in: uncertainMessage)
                     try check(unavailable == nil, "unavailable even with saved preference")
                 }
                 UserDefaults.standard.removeObject(forKey: AppleIntelligenceOTP.preferenceKey)
@@ -310,7 +322,7 @@ struct ScenarioApp: App {
             "manual picker retains expired code for explicit tap"
         )
 
-        // End-to-end AutoFillBridge.sync with synthetic CapturedCode history
+        // End-to-end AutoFillBridge.sync with synthetic CapturedCode history (cataloged service + WebOTP domain)
         try await inbox.clearHistory()
         let syntheticCode = CapturedCode(
             id: "sim-bridge-1",
@@ -320,11 +332,23 @@ struct ScenarioApp: App {
             source: .shortcut,
             service: "GitHub"
         )
-        await AutoFillBridge.sync(history: [syntheticCode])
+        let webOtpCode = CapturedCode(
+            id: "sim-bridge-webotp",
+            value: "194820",
+            receivedAt: Date.now.addingTimeInterval(-5),
+            expiresAt: Date.now.addingTimeInterval(120),
+            source: .shortcut,
+            service: "HarborPay",
+            domain: "auth.harborpay.example",
+            expiresIn: 300
+        )
+        await AutoFillBridge.sync(history: [syntheticCode, webOtpCode])
         let synced = AutoFillCodeStore.load()
         try check(
-            synced.count == 1 && synced[0].domains == ["github.com"] && synced[0].value == "064128",
-            "AutoFillBridge.sync persists canonical domains to Keychain"
+            synced.count == 2
+                && synced[0].domains == ["github.com"] && synced[0].value == "064128"
+                && synced[1].domains == ["auth.harborpay.example"] && synced[1].value == "194820",
+            "AutoFillBridge.sync persists canonical and WebOTP domains to Keychain"
         )
         await AutoFillBridge.clear()
         try check(AutoFillCodeStore.load().isEmpty, "AutoFillBridge.clear removes Keychain records")

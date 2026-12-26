@@ -8,7 +8,9 @@ else
   phases=(seed restart deadline autofill shortcutVersion)
 fi
 root=$(cd "$(dirname "$0")/../.." && pwd)
+otpx_dir=$(bash "$root/Tests/build-otpxtract.sh" iphonesimulator)
 work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
 app="$work/CopyScenario.app"
 mkdir -p "$app"
 cd "$root"
@@ -29,9 +31,10 @@ cat > "$work/entitlements.plist" <<EOF
 </plist>
 EOF
 xcrun --sdk iphonesimulator swiftc -parse-as-library -swift-version 6 -sdk "$sdk" -target arm64-apple-ios26.0-simulator \
+  -I "$otpx_dir" -L "$otpx_dir" -lOtpXtract \
   -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker "$work/entitlements.plist" \
-  -module-cache-path "$work/cache" Shared/OTPText.swift Shared/CodeActivityAttributes.swift Shared/WidgetCodeStore.swift Shared/AutoFillCodeStore.swift \
-  CodeDrop/{AppleIntelligenceOTP,AutoFillBridge,CodeComposer,CodeHistory,CodeInbox,OTPParser,OTPContextRanker,OTPLexiconAutomaton,OTPGBDTModel,OTPCandidateScorer,ReceiveCodeIntent,ShortcutVersion}.swift \
+  -module-cache-path "$work/cache" Shared/CodeActivityAttributes.swift Shared/WidgetCodeStore.swift Shared/AutoFillCodeStore.swift \
+  CodeDrop/{AppleIntelligenceOTP,AutoFillBridge,CodeComposer,CodeHistory,CodeInbox,OTPParser,ReceiveCodeIntent,ShortcutVersion}.swift \
   Tests/CopyLifecycle/ScenarioApp.swift -o "$app/CopyScenario"
 plutil -create xml1 "$app/Info.plist"
 for pair in "CFBundleIdentifier:$bundle" CFBundleExecutable:CopyScenario CFBundleName:CopyScenario CFBundleVersion:1 CFBundleShortVersionString:1.0 CFBundlePackageType:APPL MinimumOSVersion:26.0; do

@@ -21,10 +21,16 @@ trap cleanup EXIT
 build() {
     local side=$1 root=$2 app="$work/$1.app" id="$bundle.$1"
     mkdir -p "$app" "$work/$side-src/CodeDrop" "$work/$side-src/Shared"
+    local otpx_flags=()
+    if [[ -f "$root/Tests/build-otpxtract.sh" ]]; then
+        local otpx_dir
+        otpx_dir=$(bash "$root/Tests/build-otpxtract.sh" iphonesimulator)
+        otpx_flags=(-I "$otpx_dir" -L "$otpx_dir" -lOtpXtract)
+    fi
     (
         cd "$root"
-        cp Shared/OTP*.swift Shared/CodeActivityAttributes.swift "$work/$side-src/Shared/"
-        for optional_shared in Shared/WidgetCodeStore.swift Shared/AutoFillCodeStore.swift; do
+        cp Shared/CodeActivityAttributes.swift "$work/$side-src/Shared/"
+        for optional_shared in Shared/OTP*.swift Shared/WidgetCodeStore.swift Shared/AutoFillCodeStore.swift; do
             [[ -f "$optional_shared" ]] && cp "$optional_shared" "$work/$side-src/Shared/"
         done
         cp CodeDrop/{AppleIntelligenceOTP,CodeHistory,CodeInbox,ReceiveCodeIntent}.swift CodeDrop/OTP*.swift "$work/$side-src/CodeDrop/"
@@ -35,6 +41,7 @@ build() {
         cd "$work/$side-src"
         xcrun --sdk iphonesimulator swiftc -parse-as-library -swift-version 6 -O -whole-module-optimization \
             -sdk "$sdk" -target arm64-apple-ios26.0-simulator -module-cache-path "$work/cache" \
+            "${otpx_flags[@]}" \
             Shared/*.swift \
             CodeDrop/*.swift \
             "$here/ReceiveBenchmark.swift" -o "$app/ReceiveBenchmark"

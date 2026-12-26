@@ -267,42 +267,36 @@ final class CodeInbox {
     func receive(_ text: String, fromAutomation: Bool, id: String = UUID().uuidString) async throws -> Bool {
         let now = Date.now
         let generation = historyGeneration
-        guard text.utf16.count <= 4096 else { throw CodeDropError.unrecognizedCode }
+        // Guard upper memory bound before hashing; OtpXtract enforces 4,096 (text) / 262,144 (HTML) scalars.
+        guard text.utf8.count <= 524_288 else { throw CodeDropError.unrecognizedCode }
         let digest = fromAutomation ? SHA256.hash(data: Data(text.utf8)) : nil
         if let duplicate = duplicateResult(digest, at: now) { return duplicate }
-        let value: String
-        let service: String?
+        let match: OTPParser.Match
         switch OTPParser.recognize(in: text, acceptsBareCode: !fromAutomation) {
-        case .found(let code, let name):
-            value = code
-            service = name
-        case .rejected: throw CodeDropError.unrecognizedCode
-        case .unresolved(let normalized):
-            switch OTPContextRanker.evaluate(in: normalized) {
-            case .accept(let code, _):
-                value = code
-            case .reject:
+        case .found(let found):
+            match = found
+        case .rejected:
+            throw CodeDropError.unrecognizedCode
+        case .uncertain(let escalation, _, _):
+            guard let resolved = await AppleIntelligenceOTP.resolve(escalation, in: text),
+                  generation == historyGeneration, !Task.isCancelled,
+                  UserDefaults.standard.bool(forKey: AppleIntelligenceOTP.preferenceKey) else {
                 throw CodeDropError.unrecognizedCode
-            case .grayZone:
-                guard let code = await AppleIntelligenceOTP.resolve(normalized),
-                      generation == historyGeneration, !Task.isCancelled,
-                      UserDefaults.standard.bool(forKey: AppleIntelligenceOTP.preferenceKey) else {
-                    throw CodeDropError.unrecognizedCode
-                }
-                // Another trigger may have finished while the system model ran.
-                if let duplicate = duplicateResult(digest, at: now) { return duplicate }
-                value = code
             }
-            service = MessageService.name(in: normalized, code: value)
+            // Another trigger may have finished while the system model ran.
+            if let duplicate = duplicateResult(digest, at: now) { return duplicate }
+            match = resolved
         }
         let duration = ActivityDuration.selected(in: .standard)
         let code = CapturedCode(
             id: id,
-            value: value,
+            value: match.code,
             receivedAt: now,
             expiresAt: now.addingTimeInterval(duration.timeInterval),
             source: fromAutomation ? .shortcut : .manual,
-            service: service
+            service: match.service,
+            domain: match.domain,
+            expiresIn: match.expiresIn
         )
         do {
             try loadHistoryIfNeeded()
@@ -496,7 +490,6 @@ final class CodeInbox {
         updatedHistory.removeAll { $0.id == id }
         try historyStorage.save(updatedHistory)
         history = updatedHistory
-        OTPParser.clearTemplates()
         if lastAutomaticActivity?.attributes.codeID == id { lastAutomaticActivity = nil }
         if copyReceipt?.codeID == id || widgetCopyReceipt?.codeID == id { clearCopyReceipt() }
         if current?.id == id {
@@ -912,7 +905,6 @@ final class CodeInbox {
         clearCopyReceipt()
         lastAutomaticDigest = nil
         lastAutomaticActivity = nil
-        OTPParser.clearTemplates()
         cancelBackgroundCopy()
         historyLoaded = true
         historyUnavailable = false
